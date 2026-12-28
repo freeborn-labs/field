@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { HTMLVideoAttributes } from 'svelte/elements';
   import { youtubeSource, youtubeEmbed } from './youtube.js';
-  import { slide } from 'svelte/transition';
+  import { fly } from 'svelte/transition';
   import { cubicOut } from 'svelte/easing';
   import { prefersReducedMotion } from 'svelte/motion';
   import FieldProgress from './FieldProgress.svelte';
@@ -321,17 +321,21 @@
         {@render children?.()}
       </video>
       {#if custom}
-        <div class={['chrome', { hiddenBar: idle && !paused && !panel }]}>
+        <div class={['chrome', { hiddenBar: idle && !paused && !panel, menuOpen: !!panel }]}>
           <button
             class="surface"
             type="button"
-            aria-label={paused ? 'Play video' : 'Pause video'}
+            aria-label={panel ? 'Dismiss settings' : paused ? 'Play video' : 'Pause video'}
             onclick={() => {
+              if (panel) {
+                menu(null);
+                return;
+              }
               paused = !paused;
               wake();
             }}
           >
-            {#if paused && buttons.center !== false}<span>
+            {#if !panel && paused && buttons.center !== false}<span>
                 <Play size={26} fill="currentColor" />
               </span>{/if}
           </button>
@@ -435,74 +439,79 @@
           {error} ×
         </button>{/if}
     {/if}
-  </div>
-  {#if custom && panel}
-    <div
-      transition:slide={{ duration: motion, easing: cubicOut }}
-      class="sheet"
-      role="group"
-      aria-label={panel === 'stats' ? 'Stats for nerds' : 'Playback settings'}
-    >
-      <div class="heading">
-        <strong>{panel === 'stats' ? 'Stats for nerds' : 'Playback settings'}</strong>
-        <button
-          bind:this={closeButton}
-          type="button"
-          aria-label="Close panel"
-          onclick={() => menu(null)}
-        >
-          <X size={18} />
-        </button>
-      </div>
-      {#if panel === 'stats' && video}
-        <FieldVideoStats {video} />
-      {:else}
-        <div class="settings">
-          {#if showStats}<button type="button" onclick={() => menu('stats')}>
-              <ChartNoAxesColumn size={18} />Stats for nerds
-            </button>{/if}
-          {#if showSpeed}<label>
-              Speed<select aria-label="Speed" bind:value={playbackRate}>
-                {#each speeds as speed}<option value={speed}>{speed}×</option>{/each}
-              </select>
-            </label>{/if}
-          {#if tracks.length}<label>
-              Captions<select
-                aria-label="Captions"
-                value={caption}
-                onchange={(e) =>
-                  tracks.forEach(
-                    (track, i) =>
-                      (track.mode = i === Number(e.currentTarget.value) ? 'showing' : 'disabled'),
-                  )}
-              >
-                <option value={-1}>Off</option>{#each tracks as track, i}<option value={i}>
-                    {track.label || track.language}
-                  </option>{/each}
-              </select>
-            </label>{/if}
-          {#if showVolume}<label class="mobile">
-              Volume<FieldRange
-                label="Playback volume"
-                min={0}
-                max={1}
-                step={0.01}
-                bind:value={
-                  () => volume,
-                  (v) => {
-                    volume = v;
-                    muted = false;
-                  }
-                }
-              />
-            </label>{/if}
-          {#if pip}<button class="mobile" type="button" onclick={floating}>
-              <PictureInPicture2 size={18} />Picture-in-picture
-            </button>{/if}
+    {#if custom && panel}
+      <div
+        transition:fly={{ y: 10, duration: motion, easing: cubicOut }}
+        class="sheet"
+        role="group"
+        aria-label={panel === 'stats' ? 'Stats for nerds' : 'Playback settings'}
+      >
+        <div class="heading">
+          <strong>{panel === 'stats' ? 'Stats for nerds' : 'Playback settings'}</strong>
+          <button
+            bind:this={closeButton}
+            type="button"
+            aria-label="Close panel"
+            onclick={() => menu(null)}
+          >
+            <X size={18} />
+          </button>
         </div>
-      {/if}
-    </div>
-  {/if}
+        {#key panel}
+          <div class="sheet-body">
+            {#if panel === 'stats' && video}
+              <FieldVideoStats {video} />
+            {:else}
+              <div class="settings">
+                {#if showStats}<button type="button" onclick={() => menu('stats')}>
+                    <ChartNoAxesColumn size={18} />Stats for nerds
+                  </button>{/if}
+                {#if showSpeed}<label>
+                    Speed<select aria-label="Speed" bind:value={playbackRate}>
+                      {#each speeds as speed}<option value={speed}>{speed}×</option>{/each}
+                    </select>
+                  </label>{/if}
+                {#if tracks.length}<label>
+                    Captions<select
+                      aria-label="Captions"
+                      value={caption}
+                      onchange={(e) =>
+                        tracks.forEach(
+                          (track, i) =>
+                            (track.mode =
+                              i === Number(e.currentTarget.value) ? 'showing' : 'disabled'),
+                        )}
+                    >
+                      <option value={-1}>Off</option>{#each tracks as track, i}<option value={i}>
+                          {track.label || track.language}
+                        </option>{/each}
+                    </select>
+                  </label>{/if}
+                {#if showVolume}<label class="mobile">
+                    Volume<FieldRange
+                      label="Playback volume"
+                      min={0}
+                      max={1}
+                      step={0.01}
+                      bind:value={
+                        () => volume,
+                        (v) => {
+                          volume = v;
+                          muted = false;
+                        }
+                      }
+                    />
+                  </label>{/if}
+                {#if pip}<button class="mobile" type="button" onclick={floating}>
+                    <PictureInPicture2 size={18} />Picture-in-picture
+                  </button>{/if}
+              </div>
+            {/if}
+          </div>
+        {/key}
+      </div>
+    {/if}
+  </div>
 </div>
 
 <style>
@@ -527,9 +536,7 @@
     min-height: 0;
     border-radius: 0 !important;
   }
-  .player:fullscreen .sheet {
-    max-height: 38vh;
-  }
+
   .frame {
     position: relative;
     isolation: isolate;
@@ -657,36 +664,59 @@
     margin-inline: 4px 12px;
   }
   .sheet {
-    background: #101f30;
-    border-radius: 18px;
-    margin-top: 8px;
-    padding: 4px 14px 10px;
-    overflow: auto;
-    color-scheme: dark;
-  }
-  .settings {
+    position: absolute;
+    right: 14px;
+    bottom: calc(var(--button-size) + 48px);
+    width: min(236px, 100% - 28px);
+    max-height: calc(100% - var(--button-size) - 64px);
     display: flex;
-    align-items: center;
-    gap: 4px 18px;
-    flex-wrap: wrap;
-    justify-content: space-between;
+    flex-direction: column;
+    background: #101f30f7;
+    box-shadow: 0 6px 24px #07173333;
+    color-scheme: dark;
+    border-radius: 16px;
+    font-size: 13px;
+    overflow: hidden;
+  }
+  .sheet-body {
+    min-height: 0;
+    padding: 0 12px 6px;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
   }
   .settings button {
-    padding: 0 8px;
+    justify-content: flex-start;
+    padding: 0 4px;
+    min-height: 38px;
+    width: 100%;
   }
   .heading {
-    position: sticky;
-    top: -4px;
-    background: #101f30;
-    z-index: 1;
+    padding-left: 12px;
+    padding-right: 4px;
+    border-bottom: 1px solid #ffffff24;
+  }
+  .heading button {
+    min-height: 36px;
+    width: 36px;
+    min-width: 36px;
   }
   .settings label {
-    flex: 1 1 135px;
-    gap: 6px;
-    min-width: 0;
+    gap: 8px;
+    min-height: 38px;
   }
-  .settings label.mobile {
-    flex-basis: 100%;
+  @container (max-width:560px) {
+    .menuOpen .bar {
+      visibility: hidden;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .sheet {
+      bottom: 8px;
+      right: 8px;
+      width: min(216px, 78%);
+      max-height: min(82%, 280px);
+    }
   }
   @container (max-width:560px) {
     .tools .pip {

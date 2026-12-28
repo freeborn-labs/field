@@ -296,7 +296,7 @@ interactive FieldProgress track. You can also pass a configuration object.
 Track styles include `flat`, `match`, `long` and `tapered`. The wave moves during
 playback when animation is enabled. Button dimensions use pixels and durations
 use milliseconds. Set `buttons={{ hover: false }}` to disable pointer effects.
-The settings row opens below the picture. Reduced motion disables transitions.
+Settings open inside the player. Click the picture or press Escape to close them. Reduced motion disables transitions.
 
 Background playback is enabled by default. Field keeps media playing on focus
 changes and integrates with system playback controls where available.

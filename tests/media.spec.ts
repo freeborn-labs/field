@@ -107,7 +107,12 @@ test('Video uses a plain timeline by default and supports a seekable FieldProgre
   const settings = panel.getByRole('group', { name: 'Playback settings' });
   await expect(settings).toBeVisible();
   const box = await media.boundingBox();
-  expect((await settings.boundingBox())!.y).toBeGreaterThanOrEqual(box!.y + box!.height - 1);
+  const menu = (await settings.boundingBox())!;
+  expect(menu.y).toBeGreaterThanOrEqual(box!.y);
+  expect(menu.y + menu.height).toBeLessThanOrEqual(box!.y + box!.height + 1);
+  expect(menu.x).toBeGreaterThan(box!.x + box!.width * 0.15);
+  expect(menu.x + menu.width).toBeLessThanOrEqual(box!.x + box!.width);
+  await expect(panel.getByRole('button', { name: 'Dismiss settings' })).toBeAttached();
   await panel.locator('.stage').screenshot({ path: info.outputPath('video-settings.png') });
 });
 
