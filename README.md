@@ -7,11 +7,11 @@ Field is the Svelte 5 design system for Freeborn Labs. This repository contains 
 Use a Svelte 5.63+ project with Svelte-aware bundling, such as SvelteKit. Choose one command for the versioned GitHub release.
 
 ```sh
-pnpm add https://github.com/freeborn-labs/field/releases/download/v0.15.1/freeborn-labs-field-0.15.1.tgz
+pnpm add https://github.com/freeborn-labs/field/releases/download/v0.16.0/freeborn-labs-field-0.16.0.tgz
 ```
 
 ```sh
-npm install https://github.com/freeborn-labs/field/releases/download/v0.15.1/freeborn-labs-field-0.15.1.tgz
+npm install https://github.com/freeborn-labs/field/releases/download/v0.16.0/freeborn-labs-field-0.16.0.tgz
 ```
 
 Import the shared stylesheet once in your layout or entry point. Field inherits the app font. The showcase uses Inter.
@@ -37,7 +37,7 @@ Import the shared stylesheet once in your layout or entry point. Field inherits 
 | FieldRange                 | label, bind:value, min, max, step, display, disabled                                    |
 | FieldSlider                | label, bind:value, min, max, step, display, disabled, fullWidth                         |
 | FieldTabs                  | label, items, bind:value (one item), flowSpeed                                          |
-| FieldProgress              | label, value (0–100), animated, flowSpeed, trackStyle, dot                              |
+| FieldProgress              | label, value (0–100), animated, flowSpeed, flow, trackStyle, dot, marker                |
 | FieldSuperellipse          | power, size (pixels), children                                                          |
 | FieldSelect                | label, items, bind:value, disabled                                                      |
 | FieldSearch                | label, bind:value, disabled                                                             |
@@ -91,6 +91,40 @@ accessible label. Both share the same 14px dot, keyboard behavior and
 Progress accepts `trackStyle="match"`, `"flat"`, `"long"` or `"tapered"` for the remaining
 track. Tapered wave stretches the crests and settles into a straight line over
 the final quarter of the remaining track. Without `dot`, progress is a read-only indicator.
+
+### Flow presets
+
+Pick a full bar with `flow.preset`, then adjust the filled side (`before`) and remaining side (`after`). The same object works in `FieldVideo` under `progress.flow`.
+
+```svelte
+<FieldProgress
+  label="Uploading"
+  value={40}
+  animated
+  flowSpeed={1.25}
+  flow={{
+    preset: 'Swell',
+    before: { wavelength: 36, amplitude: 5 },
+    after: { wavelength: 112, taper: 75 },
+    thickness: 4,
+    reverse: false,
+  }}
+/>
+```
+
+| Full bar   | Before | After        |
+| ---------- | ------ | ------------ |
+| Classic    | Wave   | Flat         |
+| Continuous | Wave   | Wave         |
+| Swell      | Wave   | Long wave    |
+| Settle     | Wave   | Tapered wave |
+| Ripples    | Ripple | Ripple       |
+| Build      | Flat   | Wave         |
+| Still      | Flat   | Flat         |
+
+With no preset or legacy track style, omitting `after` mirrors `before`. Import `waves` to mix named shapes, for example `flow={{ before: waves.Ripple, after: waves.Flat }}`. Wavelength spans 20–240 CSS pixels, amplitude 0–12 and thickness 2–8. A taper of 75 settles to a line three quarters of the way from the marker to the outer edge. Zero disables tapering. Use `paused` to freeze the current phase. Interactive bars accept `marker="dot"` with `dotSize` or `marker="line"` with `lineWidth` and `lineHeight`.
+
+`FieldTabs` and the SVG component `FieldFlow` accept `wavelength` and `amplitude` in SVG units. Leave both unset to retain the original ribbon motion.
 
 ### Toast
 

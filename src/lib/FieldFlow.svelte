@@ -6,11 +6,15 @@
     amount = 55,
     single = false,
     speed = 1,
+    amplitude,
+    wavelength,
   }: {
     paused: boolean;
     amount?: number;
     single?: boolean;
     speed?: number;
+    amplitude?: number;
+    wavelength?: number;
   } = $props();
   const stopped = $derived(paused || !Number.isFinite(speed) || speed <= 0);
   let ribbon = $state<SVGGElement>();
@@ -39,6 +43,22 @@
   function wave(index: number, amount: number, time: number) {
     const offset = index - 2;
     const y = 60 + offset * 8;
+    if (wavelength !== undefined || amplitude !== undefined) {
+      const period = Number.isFinite(wavelength) ? Math.max(20, Math.min(240, wavelength!)) : 148;
+      const height = Number.isFinite(amplitude)
+        ? Math.max(0, Math.min(12, amplitude!))
+        : amount * 0.11;
+      const k = (2 * Math.PI) / period;
+      const angle = (x: number) => k * (x - 6) - time * 1.5;
+      const at = (x: number) => y - height * Math.sin(angle(x));
+      const slope = (x: number) => -k * height * Math.cos(angle(x));
+      let d = 'M6 ' + at(6);
+      for (let x = 6; x < 154; x += 4) {
+        const h = 4 / 3;
+        d += `C${x + h} ${at(x) + h * slope(x)} ${x + 4 - h} ${at(x + 4) - h * slope(x + 4)} ${x + 4} ${at(x + 4)}`;
+      }
+      return d;
+    }
     const strength = amount / 100;
     const sway = strength * (34 + 9 * Math.sin(time * 0.53));
     const rise = strength * 15 * Math.sin(time * 0.67);

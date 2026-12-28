@@ -10,6 +10,8 @@
     display,
     track,
     dotOffset = 0,
+    markerWidth = 14,
+    markerHeight = 14,
   }: {
     label: string;
     value?: number;
@@ -21,12 +23,19 @@
     /** Custom track drawn between the thumb centers. */
     track?: Snippet;
     dotOffset?: number;
+    markerWidth?: number;
+    markerHeight?: number;
   } = $props();
 
   const portion = $derived(max > min ? Math.max(0, Math.min(1, (value - min) / (max - min))) : 0);
 </script>
 
-<span data-field class={['rail', { custom: !!track }]} style:--portion={portion}>
+<span
+  data-field
+  class={['rail', { custom: !!track }]}
+  style:--portion={portion}
+  style:--radius={markerWidth / 2 + 'px'}
+>
   <input
     type="range"
     aria-label={label}
@@ -43,13 +52,13 @@
     {:else}
       <span class="line"></span>
     {/if}
-    <i class="dot" style:top={'calc(50% + ' + dotOffset + 'px)'}></i>
+    <i class="dot" style:height={markerHeight + 'px'} style:top={'calc(50% + ' + dotOffset + 'px)'}
+    ></i>
   </span>
 </span>
 
 <style>
   .rail {
-    --radius: 7px;
     display: block;
     position: relative;
     height: 44px;
@@ -122,8 +131,7 @@
       inset-inline-start: calc(var(--portion) * 100% - var(--radius));
       transform: translateY(-50%);
       width: calc(2 * var(--radius));
-      height: calc(2 * var(--radius));
-      border-radius: 50%;
+      border-radius: 999px;
       background: currentColor;
     }
     input:focus-visible + .track .dot {

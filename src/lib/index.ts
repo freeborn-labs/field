@@ -1,3 +1,11 @@
+export { default as FieldFlow } from './FieldFlow.svelte';
+export {
+  progressPresets,
+  waves,
+  type ProgressFlow,
+  type Wave,
+  type WavePreset,
+} from './progressFlow.js';
 export type { VideoTheme } from './FieldVideoTheme.svelte';
 export { default as FieldSidebar } from './FieldSidebar.svelte';
 export { default as FieldVideo } from './FieldVideo.svelte';

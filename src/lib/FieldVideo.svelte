@@ -4,6 +4,7 @@
   import { fly } from 'svelte/transition';
   import { cubicOut } from 'svelte/easing';
   import { prefersReducedMotion } from 'svelte/motion';
+  import type { ProgressFlow } from './progressFlow.js';
   import FieldProgress from './FieldProgress.svelte';
   import { tick } from 'svelte';
   import {
@@ -84,7 +85,12 @@
       | {
           animated?: boolean;
           flowSpeed?: number;
+          flow?: ProgressFlow;
           trackStyle?: 'flat' | 'match' | 'long' | 'tapered';
+          marker?: 'dot' | 'line';
+          dotSize?: number;
+          lineWidth?: number;
+          lineHeight?: number;
         };
     theme?: VideoTheme;
     hoverColor?: string;
@@ -367,9 +373,15 @@
                     dot
                     disabled={!length}
                     step={0.01}
-                    animated={!!wave.animated && !paused}
+                    animated={!!wave.animated}
+                    {paused}
                     flowSpeed={wave.flowSpeed}
+                    flow={wave.flow}
                     trackStyle={wave.trackStyle}
+                    marker={wave.marker}
+                    dotSize={wave.dotSize}
+                    lineHeight={wave.lineHeight}
+                    lineWidth={wave.lineWidth}
                     display={clock(currentTime)}
                     bind:value={() => percent, seekPercent}
                   />

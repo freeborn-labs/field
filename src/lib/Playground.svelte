@@ -1,4 +1,6 @@
 <script lang="ts">
+  import FlowControls from './FlowControls.svelte';
+  import { waves, type Wave } from './progressFlow.js';
   import FieldVideoTheme from './FieldVideoTheme.svelte';
   import { youtubeSource } from './youtube.js';
   import { onMount } from 'svelte';
@@ -105,13 +107,6 @@
   const durations = Object.keys(durationTimes) as (keyof typeof durationTimes)[];
   const slides = ['Off', 'Quick', 'Standard', 'Slow'] as const;
   const slideTimes = { Off: 0, Quick: 160, Standard: 300, Slow: 600 };
-  const tracks = {
-    Flat: 'flat',
-    'Long wave': 'long',
-    'Tapered wave': 'tapered',
-    'Match fill': 'match',
-  } as const;
-  const trackNames = Object.keys(tracks) as (keyof typeof tracks)[];
   const videoOptions = [
     ['backgroundPlayback', 'Background playback'],
     ['showStats', 'Stats for nerds'],
@@ -186,11 +181,21 @@
     fullWidth: true,
     period: 'Week',
     flowSpeed: 1.25,
+    wavelength: 148,
+    amplitude: 6,
     progress: 40,
     animated: false,
     progressSpeed: 1,
     progressDot: false,
-    trackStyle: 'Flat' as keyof typeof tracks,
+    marker: 'Dot' as 'Dot' | 'Line',
+    dotSize: 14,
+    lineHeight: 32,
+    lineWidth: 6,
+    before: { ...waves.Wave } as Wave,
+    after: { ...waves.Flat } as Wave,
+    matched: false,
+    thickness: 6,
+    reverse: false,
     shape: 0,
     hover: true,
     count: 0,
@@ -232,7 +237,7 @@
       current = choices.find(([name]) => name === 'Slider')!;
     } else if (preview === 'progress' || preview === 'tapered') {
       if (preview === 'tapered') {
-        demo.trackStyle = 'Tapered wave';
+        demo.after = { ...waves['Tapered wave'] };
         demo.progressDot = true;
       }
       current = choices.find(([name]) => name === 'Progress')!;
@@ -259,10 +264,25 @@
     hoverScale: demo.buttonScale,
     duration: demo.buttonDuration,
   });
-  const trackStyle = $derived(tracks[demo.trackStyle]);
+  const flow = $derived({
+    before: demo.before,
+    ...(demo.matched ? {} : { after: demo.after }),
+    thickness: demo.thickness,
+    reverse: demo.reverse,
+  });
+  const markerOptions = $derived(
+    demo.marker === 'Line'
+      ? { marker: 'line' as const, lineWidth: demo.lineWidth, lineHeight: demo.lineHeight }
+      : { marker: 'dot' as const, dotSize: demo.dotSize },
+  );
+  const markerCode = $derived(
+    demo.marker === 'Line'
+      ? `marker="line" lineWidth={${demo.lineWidth}} lineHeight={${demo.lineHeight}}`
+      : `dotSize={${demo.dotSize}}`,
+  );
   const playerProgress = $derived(
     demo.useProgress
-      ? { trackStyle, animated: demo.animated, flowSpeed: demo.progressSpeed }
+      ? { flow, animated: demo.animated, flowSpeed: demo.progressSpeed, ...markerOptions }
       : false,
   );
   const position = $derived(toastPositions[placements.indexOf(demo.placement)]);
@@ -419,12 +439,12 @@
       case 'Tabs':
         return [
           `let value = $state(${json(demo.period)});`,
-          `<FieldTabs label="Period" items={${json(periods)}} flowSpeed={${demo.flowSpeed}} bind:value />`,
+          `<FieldTabs label="Period" items={${json(periods)}} flowSpeed={${demo.flowSpeed}} wavelength={${demo.wavelength}} amplitude={${demo.amplitude}} bind:value />`,
         ];
       case 'Progress':
         return [
           demo.progressDot ? `let value = $state(${demo.progress});` : '',
-          `<FieldProgress label="Uploading" ${demo.progressDot ? 'bind:value dot' : `value={${demo.progress}}`}${trackStyle === 'match' ? '' : ` trackStyle="${trackStyle}"`}${demo.animated ? ` animated flowSpeed={${demo.progressSpeed}}` : ''} />`,
+          `<FieldProgress label="Uploading" ${demo.progressDot ? `bind:value dot ${markerCode}` : `value={${demo.progress}}`} flow={${json(flow)}}${demo.animated ? ` animated flowSpeed={${demo.progressSpeed}}` : ''} />`,
         ];
       case 'Superellipse':
         return [
@@ -464,6 +484,50 @@
     }
   }
 </script>
+
+{#snippet markerControls()}
+  <div class="track-choice">
+    Marker shape
+    <FieldSelect label="Marker shape" items={['Dot', 'Line']} bind:value={demo.marker} />
+  </div>
+  {#if demo.marker === 'Line'}
+    <FieldSlider
+      fullWidth
+      label="Line height"
+      min={16}
+      max={40}
+      bind:value={demo.lineHeight}
+      display={demo.lineHeight + ' px'}
+    />
+    <FieldSlider
+      fullWidth
+      label="Line thickness"
+      min={2}
+      max={12}
+      bind:value={demo.lineWidth}
+      display={demo.lineWidth + ' px'}
+    />
+  {:else}
+    <FieldSlider
+      fullWidth
+      label="Dot size"
+      min={8}
+      max={28}
+      bind:value={demo.dotSize}
+      display={demo.dotSize + ' px'}
+    />
+  {/if}
+{/snippet}
+
+{#snippet flowControls()}
+  <FlowControls
+    bind:before={demo.before}
+    bind:after={demo.after}
+    bind:matched={demo.matched}
+    bind:reverse={demo.reverse}
+    bind:thickness={demo.thickness}
+  />
+{/snippet}
 
 {#snippet speedSlider(key: 'flowSpeed' | 'progressSpeed')}
   <FieldSlider
@@ -751,6 +815,8 @@
           label="Period"
           items={periods}
           flowSpeed={demo.flowSpeed}
+          wavelength={demo.wavelength}
+          amplitude={demo.amplitude}
           bind:value={demo.period}
         />
         <small>Viewing this {demo.period.toLowerCase()}</small>
@@ -760,8 +826,9 @@
           bind:value={demo.progress}
           animated={demo.animated}
           dot={demo.progressDot}
+          {...markerOptions}
           flowSpeed={demo.progressSpeed}
-          {trackStyle}
+          {flow}
         />
       {:else if selected === 'Superellipse'}
         <FieldSuperellipse power={previewPower} size={demo.size}>FL</FieldSuperellipse>
@@ -882,13 +949,8 @@
           <div class="options video-options">
             <FieldSwitch label="Use FieldProgress" bind:checked={demo.useProgress} />
             {#if demo.useProgress}
-              <label>
-                Track <FieldSelect
-                  label="Video track"
-                  items={trackNames}
-                  bind:value={demo.trackStyle}
-                />
-              </label>
+              {@render flowControls()}
+              {@render markerControls()}
               <FieldSwitch label="Animate during playback" bind:checked={demo.animated} />
               {#if demo.animated}{@render speedSlider('progressSpeed')}{/if}
             {/if}
@@ -998,6 +1060,24 @@
           <FieldSelect label="Priority" items={priorities} bind:value={demo.priority} />
         {:else if selected === 'Tabs'}
           {@render speedSlider('flowSpeed')}
+          <FieldSlider
+            label="Wavelength"
+            fullWidth
+            min={36}
+            max={240}
+            step={2}
+            bind:value={demo.wavelength}
+            display={demo.wavelength + ' units'}
+          />
+          <FieldSlider
+            label="Amplitude"
+            fullWidth
+            min={0}
+            max={12}
+            step={0.5}
+            bind:value={demo.amplitude}
+            display={demo.amplitude + ' units'}
+          />
         {:else if selected === 'Progress'}
           <div class="progress-controls">
             <div class="progress-sliders">
@@ -1007,18 +1087,12 @@
               {/if}
             </div>
             <div class="progress-settings">
-              <div class="track-choice">
-                Remaining track
-                <FieldSelect
-                  label="Remaining track"
-                  items={trackNames}
-                  bind:value={demo.trackStyle}
-                />
-              </div>
-              <FieldSwitch label="Playback dot" bind:checked={demo.progressDot} />
+              <FieldSwitch label="Playback marker" bind:checked={demo.progressDot} />
+              {#if demo.progressDot}{@render markerControls()}{/if}
               <FieldSwitch label="Animate" bind:checked={demo.animated} />
             </div>
           </div>
+          {@render flowControls()}
         {:else if selected === 'Mark'}
           <FieldSwitch label="Hover animation" bind:checked={demo.hover} />
           {#each shapes as entry, i}
@@ -1180,12 +1254,6 @@
     cursor: pointer;
     padding: 10px 0 18px;
     font-weight: 550;
-  }
-  .video-options label {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    justify-content: space-between;
   }
   .embed-actions {
     display: flex;

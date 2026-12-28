@@ -7,7 +7,16 @@
     value = $bindable(),
     label,
     flowSpeed = 1.25,
-  }: { items: string[]; value: string; label: string; flowSpeed?: number } = $props();
+    amplitude,
+    wavelength,
+  }: {
+    items: string[];
+    value: string;
+    label: string;
+    flowSpeed?: number;
+    amplitude?: number;
+    wavelength?: number;
+  } = $props();
   let forward = $state(true);
   function choose(name: string) {
     forward = items.indexOf(name) > items.indexOf(value);
@@ -29,7 +38,13 @@
   {/each}
   <span class="indicator" data-forward={forward} aria-hidden="true">
     <svg viewBox="0 42 160 36" preserveAspectRatio="none" stroke="currentColor" stroke-width="2.4">
-      <FieldFlow single speed={flowSpeed} paused={prefersReducedMotion.current} />
+      <FieldFlow
+        {amplitude}
+        {wavelength}
+        single
+        speed={flowSpeed}
+        paused={prefersReducedMotion.current}
+      />
     </svg>
   </span>
 </div>
