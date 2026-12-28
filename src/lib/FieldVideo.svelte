@@ -322,12 +322,13 @@
               <ChartNoAxesColumn size={18} />Stats for nerds
             </button>{/if}
           {#if showSpeed}<label>
-              Speed<select bind:value={playbackRate}>
+              Speed<select aria-label="Speed" bind:value={playbackRate}>
                 {#each speeds as speed}<option value={speed}>{speed}×</option>{/each}
               </select>
             </label>{/if}
           {#if tracks.length}<label>
               Captions<select
+                aria-label="Captions"
                 value={caption}
                 onchange={(e) =>
                   tracks.forEach(

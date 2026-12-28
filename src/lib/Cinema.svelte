@@ -69,7 +69,7 @@
           />{/if}
       </FieldVideo>
     {/key}
-    <div class="caption">
+    <div class="film-details">
       <div>
         <h3>{film.name}</h3>
         <small>{film.description}</small>
@@ -92,7 +92,7 @@
     flex: 1;
     align-self: center;
   }
-  .caption {
+  .film-details {
     display: flex;
     justify-content: space-between;
     align-items: baseline;

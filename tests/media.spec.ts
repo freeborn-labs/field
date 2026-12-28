@@ -56,9 +56,11 @@ test('Cinema plays Afterlight with Field controls and real playback diagnostics'
   await button('Mute').click();
   await expect(media).toHaveJSProperty('muted', true);
   await button('Player settings').click();
-  await app.getByLabel('Speed', { exact: true }).selectOption({ label: '1.5×' });
+  await app.getByRole('combobox', { name: 'Speed', exact: true }).selectOption({ label: '1.5×' });
   await expect(media).toHaveJSProperty('playbackRate', 1.5);
-  await app.getByLabel('Captions', { exact: true }).selectOption({ label: 'English' });
+  await app
+    .getByRole('combobox', { name: 'Captions', exact: true })
+    .selectOption({ label: 'English' });
   await expect
     .poll(() => media.evaluate((v) => (v as HTMLVideoElement).textTracks[0].mode))
     .toBe('showing');
