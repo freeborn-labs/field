@@ -10,7 +10,7 @@
 
 <script lang="ts">
   import { onDestroy } from 'svelte';
-  import { slide } from 'svelte/transition';
+  import { cubicOut } from 'svelte/easing';
   import { prefersReducedMotion } from 'svelte/motion';
   import { ChevronDown } from '@lucide/svelte';
   import FieldToast from './FieldToast.svelte';
@@ -59,6 +59,16 @@
     if (!items.length) hovered = focused = false;
   });
 
+  function removeCard(node: HTMLElement) {
+    const height = node.offsetHeight;
+    return {
+      duration: motion * 0.65,
+      easing: cubicOut,
+      css: (t: number) =>
+        `height: ${height * t}px; min-height: 0; opacity: ${t}; scale: ${0.9 + t * 0.1}`,
+    };
+  }
+
   function dismiss(id: ToastItem['id']) {
     items = items.filter((item) => item.id !== id);
   }
@@ -80,7 +90,7 @@
       {#if folder}
         <button
           class="summary"
-          out:slide={{ duration: motion * 0.65 }}
+          out:removeCard
           type="button"
           aria-expanded={expanded}
           onkeydown={(event) => {
@@ -96,7 +106,7 @@
       {/if}
       <div class="cards">
         {#each items as item, i (item.id)}
-          <div class="card" inert={folded && i > 0} out:slide={{ duration: motion * 0.65 }}>
+          <div class="card" style:z-index={items.length - i} inert={folded && i > 0} out:removeCard>
             <div class="content">
               <FieldToast
                 message={item.message}
@@ -140,6 +150,14 @@
     max-height: min(60dvh, 480px);
     overflow-y: auto;
     overscroll-behavior: contain;
+    isolation: isolate;
+  }
+  /* Cast one shadow outside the scrollport, away from the clipping edge. */
+  .stack .cards :global(.toast) {
+    box-shadow: none;
+  }
+  .stack .cards {
+    filter: drop-shadow(0 4px 8px #0b253322);
   }
   /* Animate intrinsic row heights so wrapped messages can reverse mid-fold. */
   .card {
@@ -157,7 +175,13 @@
   }
   .content {
     min-height: 0;
-    overflow: clip;
+    /* Keep the complete surface under the preceding card as its slot shrinks. */
+    display: grid;
+    grid-template-rows: max-content;
+    align-content: end;
+  }
+  .bottom .content {
+    align-content: start;
   }
   .card + .card {
     margin-top: 8px;
@@ -169,13 +193,10 @@
     grid-template-rows: 0fr;
     visibility: hidden;
     opacity: 0;
-    transform: scale(0.94) translateY(-8px);
+    transform: scale(0.94);
   }
   .cards .card[inert] {
     margin: 0;
-  }
-  .bottom .card[inert] {
-    transform: scale(0.94) translateY(8px);
   }
   .folded .card:first-child {
     margin-bottom: 12px;
@@ -195,7 +216,15 @@
   .summary[aria-expanded='true'] :global(svg) {
     transform: rotate(180deg);
   }
+  @keyframes arrive {
+    from {
+      transform: translate(var(--dx, 0px), var(--dy, 12px));
+    }
+  }
   @media (prefers-reduced-motion: no-preference) {
+    .stack {
+      animation: arrive var(--fold-time) var(--ease);
+    }
     .summary :global(svg) {
       transition: transform var(--fold-time) var(--ease);
     }
@@ -205,6 +234,9 @@
     }
     .bottom .card {
       --dy: 10px;
+    }
+    .stack .cards .card:first-child {
+      --dy: 0px;
     }
   }
 </style>

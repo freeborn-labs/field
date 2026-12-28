@@ -90,7 +90,7 @@ test('separate notifications fold, preview, pin and dismiss independently', asyn
   await expect(visible).toHaveCount(0);
 });
 
-test('folder cards ease open and closed at the configured speed', async ({ page }) => {
+test('folder cards ease open and closed at the configured speed', async ({ page }, info) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/#components');
   await page.waitForLoadState('networkidle');
@@ -104,14 +104,27 @@ test('folder cards ease open and closed at the configured speed', async ({ page 
   const summary = panel.getByRole('button', { name: '3 notifications' });
   const card = panel.getByRole('group', { name: 'Notifications' }).locator('.card').nth(1);
   await expect(card).toHaveCSS('visibility', 'hidden');
-  await card.evaluate((node) => {
-    node.addEventListener('transitionrun', (event) => {
-      if (event instanceof TransitionEvent && event.propertyName === 'grid-template-rows')
-        node.setAttribute('data-motion-tested', 'yes');
-    });
+  const cards = panel.locator('.cards');
+  await cards.evaluate((node) => {
+    function pause(event: Event) {
+      if (!(event instanceof TransitionEvent) || event.propertyName !== 'grid-template-rows')
+        return;
+      node.removeEventListener('transitionrun', pause);
+      for (const transition of node.getAnimations({ subtree: true })) {
+        transition.pause();
+        transition.currentTime = 100;
+      }
+      node.setAttribute('data-motion-tested', 'yes');
+    }
+    node.addEventListener('transitionrun', pause);
   });
   await summary.hover();
-  await expect(card).toHaveAttribute('data-motion-tested', 'yes');
+  await expect(cards).toHaveAttribute('data-motion-tested', 'yes');
+  await expect(card.locator('.content')).toHaveCSS('overflow', 'visible');
+  await page.screenshot({ path: info.outputPath('mid-fold.png') });
+  await cards.evaluate((node) =>
+    node.getAnimations({ subtree: true }).forEach((animation) => animation.play()),
+  );
   await expect(card).toHaveCSS('opacity', '1');
   await page.mouse.move(0, 0);
   await expect(card).toHaveCSS('visibility', 'hidden');
