@@ -47,3 +47,24 @@ test('workspace marks reflect selection and completion', async ({ page }) => {
   const initial = await position();
   await expect.poll(position).not.toBe(initial);
 });
+
+test('Expression holds its hover pose after morphing', async ({ page }) => {
+  await page.goto('/#foundations');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const button = page.getByRole('button', { name: /Change shape/ });
+  const figure = button.locator('.figure');
+  await button.hover();
+  await button.click();
+  await expect(button).toHaveAccessibleName(/Glint/);
+  await figure.evaluate(async (el) => {
+    await Promise.all(
+      el
+        .getAnimations({ subtree: true })
+        .filter((a) => a instanceof CSSTransition)
+        .map((a) => a.finished),
+    );
+  });
+  await expect(figure).not.toHaveCSS('transform', 'none');
+  await page.mouse.move(0, 0);
+  await expect(figure).toHaveCSS('transform', 'none');
+});

@@ -56,7 +56,7 @@
         view-timeline-name: --bloom;
       }
       .figure {
-        animation: blossom ease-out backwards;
+        animation: blossom ease-out both;
         animation-timeline: --bloom;
         animation-range: entry 0% entry 95%;
       }
@@ -65,7 +65,7 @@
   @keyframes blossom {
     from {
       scale: 0.54;
-      transform: rotate(-55deg);
+      rotate: -55deg;
     }
     78% {
       scale: 1.08;

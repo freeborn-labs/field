@@ -18,11 +18,14 @@
 
 <style>
   button {
+    justify-content: space-between;
+    text-align: left;
     gap: 18px;
   }
   span {
     display: flex;
     align-items: center;
+    flex-shrink: 0;
     width: 48px;
     height: 28px;
     border-radius: 30px;

@@ -96,6 +96,14 @@ test('Midnight fades from Dusk and stays selected in the workspace', async ({ pa
   await page.getByRole('button', { name: 'Appearance' }).click();
   const select = page.getByLabel('Cover light');
   const night = page.locator('[data-light="Midnight"]');
+  const toggle = page.getByRole('switch', { name: 'Compact issue rows' });
+  const toggleRight = await toggle
+    .locator('span')
+    .evaluate((el) => el.getBoundingClientRect().right);
+  expect(toggleRight).toBeCloseTo(
+    await select.evaluate((el) => el.getBoundingClientRect().right),
+    0,
+  );
   await select.selectOption('Dusk');
   await expect(night).toHaveCSS('transition-duration', '0s');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -105,9 +113,10 @@ test('Midnight fades from Dusk and stays selected in the workspace', async ({ pa
     .poll(() => night.evaluate((el) => Number(getComputedStyle(el).opacity)))
     .toBeGreaterThan(0);
   await expect(night).toHaveCSS('opacity', '1');
-  await expect(night).toHaveCSS('background-image', /midnight\.webp/);
+  await expect(night).toHaveCSS('background-image', /meadow\.webp/);
   await page.getByRole('button', { name: 'Workspace' }).click();
   await expect(night).toHaveCSS('opacity', '1');
+  await expect(night).toHaveCSS('filter', /midnight-tone/);
   await page.locator('.sky').screenshot({ path: info.outputPath('midnight.png') });
   await page.getByRole('button', { name: 'Appearance' }).click();
   await select.selectOption('Daylight');
