@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { HTMLVideoAttributes } from 'svelte/elements';
   import { youtubeSource, youtubeEmbed, connectYouTube, type YouTubePlayer } from './youtube.js';
-  import { fly } from 'svelte/transition';
+  import { fly, slide } from 'svelte/transition';
   import { cubicOut } from 'svelte/easing';
   import { prefersReducedMotion } from 'svelte/motion';
   import type { ProgressFlow } from './progressFlow.js';
@@ -14,7 +14,7 @@
     VolumeX,
     Maximize,
     Minimize,
-    Settings2,
+    Settings,
     X,
     ChartNoAxesColumn,
     PictureInPicture2,
@@ -148,12 +148,31 @@
   );
   // Remember the last provider values so polling never echoes a seek or play command.
   let observed = { paused: true, time: 0, volume: 1, muted: false, rate: 1 };
+  let stalled = $state(false);
+  let lastAdvance = 0;
+  let seekDeadline = 0;
+  function resumeYouTube() {
+    if (!remote || !youtube) return;
+    lastAdvance = performance.now();
+    stalled = false;
+    remote.loadVideoById(youtube.id, currentTime);
+  }
   function readPlayer(player: YouTubePlayer) {
     const state = player.getPlayerState();
     duration = player.getDuration();
     buffered = player.getVideoLoadedFraction();
-    observed.paused = paused = state !== 1 && state !== 3;
-    observed.time = currentTime = player.getCurrentTime();
+    const now = performance.now();
+    const time = player.getCurrentTime();
+    // YouTube reports its previous timestamp for a few polls after a seek.
+    // Ignore stale samples until it lands, without locking out a later drag.
+    if (now >= seekDeadline || Math.abs(time - observed.time) < 1) {
+      seekDeadline = 0;
+      if (time !== observed.time || (state !== 1 && state !== 3)) lastAdvance = now;
+      observed.time = currentTime = time;
+      // Buffering alone says nothing about whether the user paused.
+      if (state !== 3) observed.paused = paused = state !== 1;
+    }
+    stalled = !paused && now - lastAdvance > 8000;
     observed.volume = volume = player.getVolume() / 100;
     observed.muted = muted = player.isMuted();
     observed.rate = playbackRate = player.getPlaybackRate();
@@ -183,6 +202,9 @@
   });
   $effect(() => {
     void embed;
+    stalled = false;
+    lastAdvance = performance.now();
+    seekDeadline = 0;
     remote = undefined;
     panel = null;
     error = '';
@@ -196,11 +218,15 @@
   $effect(() => {
     if (!remote) return;
     if (paused !== observed.paused) {
+      lastAdvance = performance.now();
+      stalled = false;
       observed.paused = paused;
       if (paused) remote.pauseVideo();
       else remote.playVideo();
     }
     if (currentTime !== observed.time) {
+      lastAdvance = performance.now();
+      seekDeadline = lastAdvance + 1800;
       observed.time = currentTime;
       remote.seekTo(currentTime, true);
     }
@@ -299,6 +325,12 @@
   function clock(t: number) {
     const s = Math.floor(t || 0);
     return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  }
+  function reveal(node: HTMLElement) {
+    const duration = Math.min(motion, 180);
+    return youtube
+      ? slide(node, { duration, easing: cubicOut })
+      : fly(node, { y: 6, duration, easing: cubicOut });
   }
   async function menu(next: typeof panel) {
     panel = next;
@@ -535,12 +567,13 @@
             <button
               {...buttonShape}
               type="button"
+              class="gear"
               bind:this={trigger}
               aria-label="Player settings"
               aria-expanded={!!panel}
               onclick={() => menu(panel ? null : 'settings')}
             >
-              <Settings2 size={20} />
+              <Settings size={19} />
             </button>
             {#if pip}<button
                 {...buttonShape}
@@ -563,16 +596,17 @@
         </div>
       </div>
     {/if}
+    {#if stalled && remote}
+      <div class="recovery" role="status">
+        Playback stalled
+        <button type="button" onclick={resumeYouTube}>Resume at {clock(currentTime)}</button>
+      </div>
+    {/if}
     {#if error}<button type="button" class="error" onclick={() => (error = '')}>
         {error} ×
       </button>{/if}
     {#if custom && panel}
-      <div
-        transition:fly={{ y: 10, duration: motion, easing: cubicOut }}
-        class="sheet"
-        role="group"
-        aria-label={panelTitle}
-      >
+      <div transition:reveal class="sheet" role="group" aria-label={panelTitle}>
         <div class="heading">
           {#if panel !== 'settings'}<button
               {...buttonShape}
@@ -849,7 +883,33 @@
     pointer-events: none;
   }
   .seek {
-    margin: -5px 4px -14px;
+    margin: -5px 4px -5px;
+  }
+  .tools {
+    position: relative;
+    gap: 2px;
+  }
+  .gear :global(svg) {
+    transition: transform min(var(--motion), 180ms) cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .gear[aria-expanded='true'] {
+    background: var(--hover-color);
+    color: var(--hover-ink);
+  }
+  .gear[aria-expanded='true'] :global(svg) {
+    transform: rotate(45deg);
+  }
+  .recovery {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 12px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .recovery button {
+    padding-inline: 12px;
+    background: var(--video-menu);
   }
   .tools,
   .heading,
@@ -876,7 +936,7 @@
   .sheet {
     position: absolute;
     right: 14px;
-    bottom: calc(var(--button-size) + 48px);
+    bottom: calc(var(--button-size) + 54px);
     width: min(236px, 100% - 28px);
     max-height: calc(100% - var(--button-size) - 64px);
     display: flex;

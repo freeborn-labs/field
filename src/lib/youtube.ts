@@ -70,6 +70,7 @@ export function youtubeEmbed(
 
 export interface YouTubePlayer {
   playVideo(): void;
+  loadVideoById(videoId: string, startSeconds: number): void;
   pauseVideo(): void;
   seekTo(seconds: number, allowSeekAhead: boolean): void;
   getCurrentTime(): number;

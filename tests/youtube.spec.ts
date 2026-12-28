@@ -92,6 +92,7 @@ test('Field toolbar controls the YouTube API below the iframe', async ({ page })
       state=2; time=0; volume=100; muted=false; speed=1;
       getPlayerState(){return this.state}
       playVideo(){this.state=1;this.events.onStateChange()}
+      loadVideoById(id,time){this.time=time+1;this.playVideo()}
       pauseVideo(){this.state=2;this.events.onStateChange()}
       getDuration(){return 120}
       getCurrentTime(){return this.time}
@@ -121,11 +122,17 @@ test('Field toolbar controls the YouTube API below the iframe', async ({ page })
   const button = (name: string) => stage.getByRole('button', { name, exact: true });
   await button('Play').click();
   await expect(button('Pause')).toBeVisible();
+  // The fake clock on the provider stays still while its state says playing.
+  const retry = button('Resume at 0:00');
+  await expect(retry).toBeVisible({ timeout: 11000 });
+  await retry.click();
+  await expect(stage.getByLabel('Seek')).toHaveValue('1');
   await button('Pause').click();
   await button('Mute').click();
   await panel.getByRole('switch', { name: 'Use FieldProgress' }).click();
   await stage.getByLabel('Seek').press('End');
-  await button('Player settings').click();
+  await button('Player settings').click({ position: { x: 18, y: 4 } });
+  await expect(button('Player settings')).toHaveAttribute('aria-expanded', 'true');
   await stage.getByLabel('Speed', { exact: true }).selectOption('1.5');
   await button('Stats for nerds').click();
   await expect(stage).toContainText('Buffered · 75%');
