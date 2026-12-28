@@ -4,6 +4,7 @@
   import '../lib/field.css';
   import './site.css';
   import { ArrowDown, ArrowUpRight, Menu, X } from '@lucide/svelte';
+  import FieldMidnightFilter from '../lib/FieldMidnightFilter.svelte';
   import Foundations from '../lib/Foundations.svelte';
   import Playground from '../lib/Playground.svelte';
   import Examples from '../lib/Examples.svelte';
@@ -34,14 +35,17 @@
 />
 <div class="site" data-field-theme="System" style={colors}>
   <div class="hero" id="top">
-    <img
-      class="landscape"
-      src="/meadow.webp"
-      width="1774"
-      height="887"
-      alt=""
-      fetchpriority="high"
-    />
+    <FieldMidnightFilter id="hero-midnight-tone" />
+    <div class="hero-art">
+      <img
+        class="landscape"
+        src="/meadow.webp"
+        width="1774"
+        height="887"
+        alt=""
+        fetchpriority="high"
+      />
+    </div>
     <header>
       <a href="#top" class="brand" onclick={() => (open = false)}>
         <img src="/field.svg" alt="" width="39" />Freeborn Field

@@ -80,6 +80,7 @@
     gap: 24px;
   }
   .sample {
+    --sample-surface: light-dark(#eef4f8, var(--field-mist));
     position: relative;
   }
   @supports (animation-timeline: view()) {
@@ -124,7 +125,7 @@
   }
   svg {
     display: block;
-    background: light-dark(#eef4f8, var(--field-mist));
+    background: var(--sample-surface);
     width: 100%;
     height: clamp(126px, 14vw, 210px);
     border-radius: 24px;

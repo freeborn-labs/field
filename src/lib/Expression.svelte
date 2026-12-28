@@ -22,14 +22,14 @@
     position: relative;
     width: 100%;
     height: clamp(126px, 14vw, 210px);
-    background: #eef4f8;
+    background: var(--sample-surface);
     padding: 18px;
     border-radius: 24px;
     margin-bottom: 16px;
     display: flex;
   }
   .figure {
-    --surface: #eef4f8;
+    --surface: var(--sample-surface);
     height: 85%;
     aspect-ratio: 1;
   }
@@ -41,7 +41,7 @@
     height: 44px;
     display: grid;
     place-items: center;
-    color: #185572;
+    color: var(--focus);
   }
   @media (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) {

@@ -20,17 +20,22 @@ body {
   background: light-dark(#fbfcfd, var(--field-surface));
 }
 @media (prefers-color-scheme: dark) {
-  .hero::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: #071931ad;
+  .hero-art {
+    filter: url('#hero-midnight-tone');
+  }
+  .hero .caption {
+    background: none;
+  }
+  .hero header,
+  .hero .intro,
+  .hero .caption {
+    text-shadow: 0 1px 5px #07193199;
   }
   .brand img {
     filter: brightness(0) invert(1);
   }
   .hero .dark {
+    text-shadow: none;
     background: #b5e2ff;
     color: #101c33;
   }
@@ -72,6 +77,13 @@ button:disabled {
   height: 100vh;
   height: 100dvh;
   min-height: 360px;
+  background: var(--field-surface);
+}
+.hero-art {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
   background: #d5eaff;
 }
 .landscape {
@@ -81,7 +93,6 @@ button:disabled {
   height: 100%;
   object-fit: cover;
   object-position: right 78%;
-  z-index: -1;
 }
 header,
 .caption,
@@ -208,7 +219,7 @@ small {
 }
 /* Keep the entire sculpture on narrow screens. Extend only the sky above it. */
 @media (max-aspect-ratio: 3/2) {
-  .hero {
+  .hero-art {
     background: #d5eaff url(/meadow.webp) top center / 100% 310% no-repeat;
   }
   .landscape {

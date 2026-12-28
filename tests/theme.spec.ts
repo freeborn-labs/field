@@ -97,3 +97,28 @@ test('system appearance follows live OS changes and respects pinned themes', asy
   await choose('Cinema');
   await expect(app.locator('.cinema')).toHaveAttribute('data-field-theme', 'System');
 });
+
+test('Midnight uses the cover filter across the hero and matches the Expression surface', async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/');
+  const art = page.locator('.hero-art');
+  await expect(art).toHaveCSS('filter', /hero-midnight-tone/);
+  await expect(art.locator('.landscape')).toBeVisible();
+  await expect(page.locator('.hero header')).toHaveCSS('filter', 'none');
+  const cover = page.locator('#examples .sky filter');
+  await expect(page.locator('#hero-midnight-tone')).toHaveJSProperty(
+    'innerHTML',
+    await cover.innerHTML(),
+  );
+  const tile = page.getByRole('button', { name: /Change shape, currently/ });
+  for (const scheme of ['dark', 'light'] as const) {
+    await page.emulateMedia({ colorScheme: scheme });
+    const surface = scheme === 'dark' ? 'rgb(28, 48, 78)' : 'rgb(238, 244, 248)';
+    await expect(tile).toHaveCSS('background-color', surface);
+    await expect(tile.locator('[data-shape] > span')).toHaveCSS('background-color', surface);
+    await expect(page.locator('.sample > svg').first()).toHaveCSS('background-color', surface);
+  }
+  await expect(art).toHaveCSS('filter', 'none');
+});
