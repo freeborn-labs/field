@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { HTMLVideoAttributes } from 'svelte/elements';
-  import { youtubeSource, youtubeEmbed } from './youtube.js';
+  import { youtubeSource, youtubeEmbed, connectYouTube, type YouTubePlayer } from './youtube.js';
   import { fly } from 'svelte/transition';
   import { cubicOut } from 'svelte/easing';
   import { prefersReducedMotion } from 'svelte/motion';
@@ -35,6 +35,7 @@
     superellipse,
     controls = true,
     nativeControls = false,
+    youtubeControls = 'native',
     youtubePrivacyEnhanced = true,
     showStats = true,
     showFullscreen = true,
@@ -69,6 +70,7 @@
     playbackRate?: number;
     volume?: number;
     nativeControls?: boolean;
+    youtubeControls?: 'native' | 'field';
     youtubePrivacyEnhanced?: boolean;
     showStats?: boolean;
     showVolume?: boolean;
@@ -125,17 +127,104 @@
   let tracks = $state.raw<TextTrack[]>([]);
   let caption = $state(-1);
   const youtube = $derived(youtubeSource(src));
-  const custom = $derived(!youtube && controls && !nativeControls);
+  let remote = $state.raw<YouTubePlayer>();
+  let failed = $state(false);
+  let buffered = $state(0);
+  let rates = $state<number[]>([]);
+  const fieldEmbed = $derived(
+    !!youtube && youtubeControls === 'field' && controls && !nativeControls && !failed,
+  );
+  const custom = $derived(youtube ? fieldEmbed && !!remote : controls && !nativeControls);
+  const embed = $derived(
+    youtube &&
+      youtubeEmbed(youtube, {
+        privacyEnhanced: youtubePrivacyEnhanced,
+        loop: !!attributes.loop,
+        controls: !!controls && !fieldEmbed,
+        fullscreen: showFullscreen,
+        autoplay: !!attributes.autoplay,
+        origin: fieldEmbed && typeof window !== 'undefined' ? window.location.origin : undefined,
+      }),
+  );
+  // Remember the last provider values so polling never echoes a seek or play command.
+  let observed = { paused: true, time: 0, volume: 1, muted: false, rate: 1 };
+  function readPlayer(player: YouTubePlayer) {
+    const state = player.getPlayerState();
+    duration = player.getDuration();
+    buffered = player.getVideoLoadedFraction();
+    observed.paused = paused = state !== 1 && state !== 3;
+    observed.time = currentTime = player.getCurrentTime();
+    observed.volume = volume = player.getVolume() / 100;
+    observed.muted = muted = player.isMuted();
+    observed.rate = playbackRate = player.getPlaybackRate();
+  }
+  function attach(frame: HTMLIFrameElement) {
+    if (!fieldEmbed) return;
+    return connectYouTube(
+      frame,
+      (player) => {
+        remote = player;
+        rates = player.getAvailablePlaybackRates();
+        if (muted) player.mute();
+        if (volume !== 1) player.setVolume(volume * 100);
+        if (playbackRate !== 1) player.setPlaybackRate(playbackRate);
+      },
+      readPlayer,
+      () => {
+        failed = true;
+      },
+    );
+  }
   $effect(() => {
+    void src;
+    void youtubePrivacyEnhanced;
+    void youtubeControls;
+    failed = false;
+  });
+  $effect(() => {
+    void embed;
+    remote = undefined;
+    panel = null;
+    error = '';
     if (youtube) {
-      panel = null;
-      error = '';
       paused = true;
+      tracks = [];
+      duration = 0;
+      currentTime = youtube.start;
+    }
+  });
+  $effect(() => {
+    if (!remote) return;
+    if (paused !== observed.paused) {
+      observed.paused = paused;
+      if (paused) remote.pauseVideo();
+      else remote.playVideo();
+    }
+    if (currentTime !== observed.time) {
+      observed.time = currentTime;
+      remote.seekTo(currentTime, true);
+    }
+    if (volume !== observed.volume) {
+      observed.volume = volume;
+      remote.setVolume(Math.round(volume * 100));
+    }
+    if (muted !== observed.muted) {
+      observed.muted = !!muted;
+      if (muted) remote.mute();
+      else remote.unMute();
+    }
+    if (playbackRate !== observed.rate) {
+      observed.rate = playbackRate;
+      remote.setPlaybackRate(playbackRate);
     }
   });
   const length = $derived(Number.isFinite(duration) ? duration : 0);
   const pip = $derived(
-    showPip && video && document.pictureInPictureEnabled && !attributes.disablepictureinpicture,
+    !youtube &&
+      showPip &&
+      video &&
+      document.pictureInPictureEnabled &&
+      !attributes.disablepictureinpicture,
   );
   const buttonSize = $derived(Math.min(54, Math.max(36, buttons.size ?? 44)));
   const buttonShape = $derived(curve(buttons.superellipse, buttonSize / 2));
@@ -182,7 +271,7 @@
   }
   $effect(() => {
     idle = false;
-    if (!custom || paused || panel || hideDelay <= 0) return;
+    if (youtube || !custom || paused || panel || hideDelay <= 0) return;
     void activity;
     const timer = setTimeout(() => (idle = true), hideDelay);
     return () => clearTimeout(timer);
@@ -302,24 +391,25 @@
   <div
     class={['frame', { embedded: !!youtube }]}
     {...curve(superellipse, 32)}
-    style:aspect-ratio={aspect}
+    style:aspect-ratio={youtube ? undefined : aspect}
   >
-    {#if youtube}
-      <iframe
-        title={label}
-        src={youtubeEmbed(youtube, {
-          privacyEnhanced: youtubePrivacyEnhanced,
-          loop: !!attributes.loop,
-          controls: !!controls,
-          fullscreen: showFullscreen,
-          autoplay: !!attributes.autoplay,
-        })}
-        allow={'autoplay; encrypted-media; accelerometer; gyroscope; web-share' +
-          (showPip ? '; picture-in-picture' : '') +
-          (showFullscreen ? '; fullscreen' : '')}
-        allowfullscreen={showFullscreen}
-        referrerpolicy="strict-origin-when-cross-origin"
-      ></iframe>
+    {#if embed}
+      <div class="screen" style:aspect-ratio={aspect}>
+        {#key embed}
+          <iframe
+            {@attach attach}
+            title={label}
+            src={embed}
+            allow={'autoplay; encrypted-media; accelerometer; gyroscope; web-share' +
+              (showPip ? '; picture-in-picture' : '') +
+              (showFullscreen ? '; fullscreen' : '')}
+            allowfullscreen={showFullscreen}
+            referrerpolicy="strict-origin-when-cross-origin"
+          ></iframe>
+        {/key}
+      </div>
+      {#if failed}<small role="status">Field controls unavailable. Using YouTube controls.</small>
+      {:else if fieldEmbed && !remote}<small role="status">Connecting to YouTube…</small>{/if}
     {:else}
       <!-- svelte-ignore a11y_media_has_caption (Consumers supply caption tracks as children for clips with audio.) -->
       <video
@@ -342,9 +432,12 @@
       >
         {@render children?.()}
       </video>
-      {#if custom}
-        <div class={['chrome', { hiddenBar: idle && !paused && !panel, menuOpen: !!panel }]}>
-          <button
+    {/if}
+    {#if custom}
+      <div
+        class={['chrome', { hiddenBar: idle && !paused && !panel, menuOpen: !!panel && !youtube }]}
+      >
+        {#if !youtube}<button
             class="surface"
             type="button"
             aria-label={panel ? 'Dismiss settings' : paused ? 'Play video' : 'Pause video'}
@@ -362,118 +455,117 @@
               >
                 <Play size={26} fill="currentColor" />
               </span>{/if}
-          </button>
-          <div class="bar">
-            {#if showTimeline}
-              <div class="seek">
-                {#if progress}
-                  <FieldProgress
-                    label="Seek"
-                    compact
-                    dot
-                    disabled={!length}
-                    step={0.01}
-                    animated={!!wave.animated}
-                    {paused}
-                    flowSpeed={wave.flowSpeed}
-                    flow={wave.flow}
-                    trackStyle={wave.trackStyle}
-                    marker={wave.marker}
-                    dotSize={wave.dotSize}
-                    lineHeight={wave.lineHeight}
-                    lineWidth={wave.lineWidth}
-                    display={clock(currentTime)}
-                    bind:value={() => percent, seekPercent}
-                  />
-                {:else}
-                  <FieldRange
-                    label="Seek"
-                    min={0}
-                    max={length || 1}
-                    step={0.1}
-                    disabled={!length}
-                    bind:value={currentTime}
-                    display={clock(currentTime)}
-                  />{/if}
+          </button>{/if}
+        <div class="bar">
+          {#if showTimeline}
+            <div class="seek">
+              {#if progress}
+                <FieldProgress
+                  label="Seek"
+                  compact
+                  dot
+                  disabled={!length}
+                  step={0.01}
+                  animated={!!wave.animated}
+                  {paused}
+                  flowSpeed={wave.flowSpeed}
+                  flow={wave.flow}
+                  trackStyle={wave.trackStyle}
+                  marker={wave.marker}
+                  dotSize={wave.dotSize}
+                  lineHeight={wave.lineHeight}
+                  lineWidth={wave.lineWidth}
+                  display={clock(currentTime)}
+                  bind:value={() => percent, seekPercent}
+                />
+              {:else}
+                <FieldRange
+                  label="Seek"
+                  min={0}
+                  max={length || 1}
+                  step={0.1}
+                  disabled={!length}
+                  bind:value={currentTime}
+                  display={clock(currentTime)}
+                />{/if}
+            </div>
+          {/if}
+          <div class="tools">
+            <button
+              {...buttonShape}
+              type="button"
+              aria-label={paused ? 'Play' : 'Pause'}
+              onclick={() => (paused = !paused)}
+            >
+              {#if paused}<Play size={18} fill="currentColor" />{:else}<Pause
+                  size={18}
+                  fill="currentColor"
+                />{/if}
+            </button>
+            {#if showTime}<span class="time">
+                {clock(currentTime)}<span class="total"> / {clock(length)}</span>
+              </span>{/if}
+            <div class="spacer"></div>
+            {#if showVolume}
+              <button
+                {...buttonShape}
+                type="button"
+                aria-label={muted ? 'Unmute' : 'Mute'}
+                onclick={() => (muted = !muted)}
+              >
+                {#if muted}<VolumeX size={19} />{:else}<Volume2 size={19} />{/if}
+              </button>
+              <div class="volume">
+                <FieldRange
+                  label="Volume"
+                  min={0}
+                  max={1}
+                  step={0.01}
+                  display={Math.round(volume * 100) + '%'}
+                  bind:value={
+                    () => volume,
+                    (v) => {
+                      volume = v;
+                      muted = false;
+                    }
+                  }
+                />
               </div>
             {/if}
-            <div class="tools">
-              <button
+            <button
+              {...buttonShape}
+              type="button"
+              bind:this={trigger}
+              aria-label="Player settings"
+              aria-expanded={!!panel}
+              onclick={() => menu(panel ? null : 'settings')}
+            >
+              <Settings2 size={20} />
+            </button>
+            {#if pip}<button
+                {...buttonShape}
+                class="pip"
+                type="button"
+                aria-label="Picture-in-picture"
+                onclick={floating}
+              >
+                <PictureInPicture2 size={18} />
+              </button>{/if}
+            {#if showFullscreen}<button
                 {...buttonShape}
                 type="button"
-                aria-label={paused ? 'Play' : 'Pause'}
-                onclick={() => (paused = !paused)}
+                aria-label={full ? 'Exit fullscreen' : 'Fullscreen'}
+                onclick={fullscreen}
               >
-                {#if paused}<Play size={18} fill="currentColor" />{:else}<Pause
-                    size={18}
-                    fill="currentColor"
-                  />{/if}
-              </button>
-              {#if showTime}<span class="time">
-                  {clock(currentTime)}<span class="total"> / {clock(length)}</span>
-                </span>{/if}
-              <div class="spacer"></div>
-              {#if showVolume}
-                <button
-                  {...buttonShape}
-                  type="button"
-                  aria-label={muted ? 'Unmute' : 'Mute'}
-                  onclick={() => (muted = !muted)}
-                >
-                  {#if muted}<VolumeX size={19} />{:else}<Volume2 size={19} />{/if}
-                </button>
-                <div class="volume">
-                  <FieldRange
-                    label="Volume"
-                    min={0}
-                    max={1}
-                    step={0.01}
-                    display={Math.round(volume * 100) + '%'}
-                    bind:value={
-                      () => volume,
-                      (v) => {
-                        volume = v;
-                        muted = false;
-                      }
-                    }
-                  />
-                </div>
-              {/if}
-              <button
-                {...buttonShape}
-                type="button"
-                bind:this={trigger}
-                aria-label="Player settings"
-                aria-expanded={!!panel}
-                onclick={() => menu(panel ? null : 'settings')}
-              >
-                <Settings2 size={20} />
-              </button>
-              {#if pip}<button
-                  {...buttonShape}
-                  class="pip"
-                  type="button"
-                  aria-label="Picture-in-picture"
-                  onclick={floating}
-                >
-                  <PictureInPicture2 size={18} />
-                </button>{/if}
-              {#if showFullscreen}<button
-                  {...buttonShape}
-                  type="button"
-                  aria-label={full ? 'Exit fullscreen' : 'Fullscreen'}
-                  onclick={fullscreen}
-                >
-                  {#if full}<Minimize size={18} />{:else}<Maximize size={18} />{/if}
-                </button>{/if}
-            </div>
+                {#if full}<Minimize size={18} />{:else}<Maximize size={18} />{/if}
+              </button>{/if}
           </div>
         </div>
-      {/if}
-      {#if error}<button type="button" class="error" onclick={() => (error = '')}>
-          {error} ×
-        </button>{/if}
+      </div>
     {/if}
+    {#if error}<button type="button" class="error" onclick={() => (error = '')}>
+        {error} ×
+      </button>{/if}
     {#if custom && panel}
       <div
         transition:fly={{ y: 10, duration: motion, easing: cubicOut }}
@@ -503,7 +595,16 @@
         </div>
         {#key panel}
           <div class="sheet-body">
-            {#if panel === 'stats' && video}
+            {#if panel === 'stats' && youtube}
+              <div class="youtube-stats">
+                <span>Video ID · {youtube.id}</span><span>
+                  Buffered · {Math.round(buffered * 100)}%
+                </span>
+                <span>Playback · {clock(currentTime)} / {clock(length)}</span><span>
+                  Speed · {playbackRate}×
+                </span>
+              </div>
+            {:else if panel === 'stats' && video}
               <FieldVideoStats {video} />
             {:else if panel === 'theme'}
               <FieldVideoTheme
@@ -521,7 +622,11 @@
                 </button>
                 {#if showSpeed}<label>
                     Speed<select aria-label="Speed" bind:value={playbackRate}>
-                      {#each speeds as speed}<option value={speed}>{speed}×</option>{/each}
+                      {#each youtube ? rates.filter( (rate) => speeds.includes(rate) ) : speeds as speed}<option
+                          value={speed}
+                        >
+                          {speed}×
+                        </option>{/each}
                     </select>
                   </label>{/if}
                 {#if tracks.length}<label>
@@ -610,8 +715,51 @@
   }
 
   .embedded {
-    min-height: 200px;
+    background: var(--video-surface);
   }
+  .screen {
+    position: relative;
+    min-height: 200px;
+    width: 100%;
+  }
+  .embedded .chrome,
+  .embedded .bar,
+  .embedded .sheet,
+  .embedded .error {
+    position: relative;
+    inset: auto;
+    height: auto;
+    width: 100%;
+    box-shadow: none;
+  }
+  .embedded .bar {
+    padding: 6px 10px;
+    box-sizing: border-box;
+  }
+  .embedded .sheet {
+    max-height: 220px;
+    border-radius: 0;
+    background: var(--video-menu);
+  }
+  .embedded small,
+  .youtube-stats {
+    display: grid;
+    gap: 6px;
+    padding: 12px;
+  }
+  .player:fullscreen .embedded {
+    display: flex;
+    flex-direction: column;
+    overflow: auto;
+  }
+  .player:fullscreen .screen {
+    flex: 1;
+  }
+  .embedded .chrome,
+  .embedded .sheet {
+    flex: none;
+  }
+
   iframe {
     border: 0;
   }

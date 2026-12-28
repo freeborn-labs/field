@@ -49,6 +49,7 @@ test('Video switches from Cloud Drift to YouTube and back', async ({ page }) => 
   const target = new URL((await retry.getAttribute('href'))!);
   expect(target.hostname).toBe('localhost');
   expect(target.searchParams.get('youtube')).toBe('https://youtu.be/M7lc1UVf-VE?t=42');
+  await panel.getByRole('switch', { name: 'Field controls' }).click();
   const frame = panel.locator('iframe');
   await expect(frame).toHaveAttribute(
     'src',
@@ -76,4 +77,82 @@ test('Video switches from Cloud Drift to YouTube and back', async ({ page }) => 
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
     page.viewportSize()!.width,
   );
+});
+
+test('Field toolbar controls the YouTube API below the iframe', async ({ page }) => {
+  await page.route('https://www.youtube-nocookie.com/**', (route) =>
+    route.fulfill({ contentType: 'text/html', body: 'Video' }),
+  );
+  await page.route('https://www.youtube.com/iframe_api', (route) =>
+    route.fulfill({
+      contentType: 'application/javascript',
+      body: `
+    window.YT={Player: class {
+      constructor(frame,{events}){this.frame=frame;this.events=events;queueMicrotask(events.onReady)}
+      state=2; time=0; volume=100; muted=false; speed=1;
+      getPlayerState(){return this.state}
+      playVideo(){this.state=1;this.events.onStateChange()}
+      pauseVideo(){this.state=2;this.events.onStateChange()}
+      getDuration(){return 120}
+      getCurrentTime(){return this.time}
+      seekTo(t){this.time=t}
+      getVideoLoadedFraction(){return .75}
+      getVolume(){return this.volume}
+      setVolume(v){this.volume=v}
+      isMuted(){return this.muted}
+      mute(){this.muted=true}
+      unMute(){this.muted=false}
+      getPlaybackRate(){return this.speed}
+      setPlaybackRate(v){this.speed=v}
+      getAvailablePlaybackRates(){return [1,1.5,2]}
+      destroy(){this.frame.remove()}
+    }}`,
+    }),
+  );
+  await page.goto('/?preview=video#components');
+  const panel = page.locator('#components');
+  await panel.getByLabel('YouTube link').fill('https://youtu.be/M7lc1UVf-VE');
+  await panel.getByRole('button', { name: 'Load video' }).click();
+  const stage = panel.locator('.stage');
+  await expect(stage.locator('iframe')).toHaveAttribute(
+    'src',
+    /enablejsapi=1.*origin=.*controls=0/,
+  );
+  const button = (name: string) => stage.getByRole('button', { name, exact: true });
+  await button('Play').click();
+  await expect(button('Pause')).toBeVisible();
+  await button('Pause').click();
+  await button('Mute').click();
+  await panel.getByRole('switch', { name: 'Use FieldProgress' }).click();
+  await stage.getByLabel('Seek').press('End');
+  await button('Player settings').click();
+  await stage.getByLabel('Speed', { exact: true }).selectOption('1.5');
+  await button('Stats for nerds').click();
+  await expect(stage).toContainText('Buffered · 75%');
+  await expect(stage).toContainText('Speed · 1.5×');
+  await expect(stage).toContainText('2:00 / 2:00');
+  await expect(button('Unmute')).toBeVisible();
+  const screen = (await stage.locator('iframe').boundingBox())!;
+  for (const part of ['.bar', '.sheet']) {
+    expect((await stage.locator(part).boundingBox())!.y).toBeGreaterThanOrEqual(
+      screen.y + screen.height - 1,
+    );
+  }
+  compile(await panel.locator('code').innerText(), { generate: false });
+  await panel.getByRole('switch', { name: 'Field controls' }).click();
+  await expect(stage.locator('iframe')).not.toHaveAttribute('src', /enablejsapi/);
+  await expect(stage.locator('.bar')).toHaveCount(0);
+});
+
+test('a blocked YouTube API falls back to native controls', async ({ page }) => {
+  await page.route('https://www.youtube-nocookie.com/**', (route) =>
+    route.fulfill({ body: 'Video' }),
+  );
+  await page.route('https://www.youtube.com/iframe_api', (route) => route.abort());
+  await page.goto('/?preview=video#components');
+  const panel = page.locator('#components');
+  await panel.getByLabel('YouTube link').fill('https://youtu.be/M7lc1UVf-VE');
+  await panel.getByRole('button', { name: 'Load video' }).click();
+  await expect(panel.getByRole('status')).toContainText('Using YouTube controls');
+  await expect(panel.locator('iframe')).not.toHaveAttribute('src', /controls=0/);
 });

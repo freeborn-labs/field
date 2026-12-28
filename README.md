@@ -7,11 +7,11 @@ Field is the Svelte 5 design system for Freeborn Labs. This repository contains 
 Use a Svelte 5.63+ project with Svelte-aware bundling, such as SvelteKit. Choose one command for the versioned GitHub release.
 
 ```sh
-pnpm add https://github.com/freeborn-labs/field/releases/download/v0.16.0/freeborn-labs-field-0.16.0.tgz
+pnpm add https://github.com/freeborn-labs/field/releases/download/v0.17.0/freeborn-labs-field-0.17.0.tgz
 ```
 
 ```sh
-npm install https://github.com/freeborn-labs/field/releases/download/v0.16.0/freeborn-labs-field-0.16.0.tgz
+npm install https://github.com/freeborn-labs/field/releases/download/v0.17.0/freeborn-labs-field-0.17.0.tgz
 ```
 
 Import the shared stylesheet once in your layout or entry point. Field inherits the app font. The showcase uses Inter.
@@ -355,9 +355,22 @@ the video ID and start time and builds a privacy-enhanced YouTube embed.
 <FieldVideo label="YouTube player demo" src="https://youtu.be/M7lc1UVf-VE?t=10" />
 ```
 
-YouTube handles playback, captions and settings. The frame supports `aspect`,
+YouTube's controls are the default. For a Field toolbar below the embed, opt into the YouTube IFrame API.
+
+```svelte
+<FieldVideo
+  label="YouTube demo"
+  src="https://youtu.be/M7lc1UVf-VE"
+  youtubeControls="field"
+  theme="Sync"
+  progress={{ animated: true, flow: { preset: 'Swell' } }}
+/>
+```
+
+Field mode loads the YouTube IFrame API from `https://www.youtube.com/iframe_api`. Allow YouTube scripts in your content security policy. Field supports seeking, playback, volume, available speeds, fullscreen, themes, and basic playback stats. YouTube retains its playback surface, branding and ads. Switch to native controls for YouTube's full settings and caption menus. If the API fails to initialize, Field restores native controls.
+
+The frame supports `aspect`,
 `superellipse`, `loop`, `controls`, `showFullscreen` and `autoplay`.
-Custom buttons, the FieldProgress timeline, player stats and media bindings
-apply to direct video files. Use a video that allows embedding and allow
+Picture-in-picture controls and decoded frame statistics apply to direct video files. Use a video that allows embedding and allow
 `https://www.youtube-nocookie.com` in your site's frame policy. For standard embeds set `youtubePrivacyEnhanced={false}` and allow `https://www.youtube.com`. The playground offers this as a manual retry and keeps looping off for YouTube by default. No third-party
 player loads in the playground until you submit a valid YouTube link.

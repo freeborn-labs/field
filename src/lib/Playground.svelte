@@ -128,6 +128,7 @@
     youtubeInput: '',
     youtubeLoop: false,
     youtubePrivate: true,
+    youtubeField: true,
     youtubeUrl: '',
     youtubeError: false,
     useProgress: false,
@@ -377,19 +378,19 @@
           `<div style="display:flex; gap:16px; flex-wrap:wrap">\n  <FieldSidebar label="Playback" width="192px" bind:collapsed>\n    <FieldSwitch label="Playing" bind:checked={() => !paused, (playing) => paused = !playing} />\n    <FieldSwitch label="Loop" bind:checked={loop} />\n    {#snippet footer()}<FieldAvatar name="Mika Chen" /> Mika Chen{/snippet}\n  </FieldSidebar>\n  <div style="flex:1 1 300px; min-width:0">\n    <FieldVideo label="Cloud Drift" src="/cloud-drift.webm" poster="/cloud-drift.jpg" {loop} bind:paused>\n      <track kind="captions" label="English" srclang="en" src="/cloud-drift.vtt" />\n    </FieldVideo>\n  </div>\n</div>`,
         ];
       case 'Video':
-        if (demo.youtubeUrl)
+        if (demo.youtubeUrl && !demo.youtubeField)
           return [
             '',
             `<FieldVideo label="YouTube video" src="${demo.youtubeUrl}"${demo.youtubePrivate ? '' : ' youtubePrivacyEnhanced={false}'}${demo.youtubeLoop ? ' loop' : ''}${demo.portrait ? ' aspect="9 / 16"' : ''}${curveProp} />`,
           ];
         return [
           '',
-          `${demo.videoTheme === 'Sync' ? `<div data-field-theme="${demo.surroundingTheme}">\n  ` : ''}<FieldVideo label="Cloud Drift" theme="${demo.videoTheme}" hoverColor="${demo.hoverColor}" src="/cloud-drift.webm" poster="/cloud-drift.jpg"${demo.loop ? ' loop' : ''}${demo.portrait ? ' aspect="9 / 16"' : ''}${demo.crop ? ' fit="cover"' : ''}${curveProp}${videoOptions
+          `${demo.videoTheme === 'Sync' ? `<div data-field-theme="${demo.surroundingTheme}">\n  ` : ''}<FieldVideo ${demo.youtubeUrl ? `label="YouTube video" src="${demo.youtubeUrl}" youtubeControls="field"${demo.youtubePrivate ? '' : ' youtubePrivacyEnhanced={false}'}` : 'label="Cloud Drift" src="/cloud-drift.webm" poster="/cloud-drift.jpg"'} theme="${demo.videoTheme}" hoverColor="${demo.hoverColor}"${(demo.youtubeUrl ? demo.youtubeLoop : demo.loop) ? ' loop' : ''}${demo.portrait ? ' aspect="9 / 16"' : ''}${!demo.youtubeUrl && demo.crop ? ' fit="cover"' : ''}${curveProp}${videoOptions
             .filter(([key]) => !demo[key])
             .map(([key]) => ' ' + key + '={false}')
             .join(
               '',
-            )} hideDelay={${demo.hideDelay}} motionDuration={${demo.motionDuration}}\n  buttons={${json(playerButtons)}}${playerProgress ? `\n  progress={${json(playerProgress)}}` : ''}>\n  <track kind="captions" label="English" srclang="en" src="/cloud-drift.vtt" />\n</FieldVideo>${demo.videoTheme === 'Sync' ? '\n</div>' : ''}`,
+            )} hideDelay={${demo.hideDelay}} motionDuration={${demo.motionDuration}}\n  buttons={${json(playerButtons)}}${playerProgress ? `\n  progress={${json(playerProgress)}}` : ''}${demo.youtubeUrl ? ' />' : '>\n  <track kind="captions" label="English" srclang="en" src="/cloud-drift.vtt" />\n</FieldVideo>'}${demo.videoTheme === 'Sync' ? '\n</div>' : ''}`,
         ];
       case 'Dialog':
         return [
@@ -642,6 +643,7 @@
             label={demo.youtubeUrl ? 'YouTube video' : 'Cloud Drift'}
             src={demo.youtubeUrl || '/cloud-drift.webm'}
             poster="/cloud-drift.jpg"
+            youtubeControls={demo.youtubeField ? 'field' : 'native'}
             youtubePrivacyEnhanced={demo.youtubePrivate}
             loop={demo.youtubeUrl ? demo.youtubeLoop : demo.loop}
             aspect={demo.portrait ? '9 / 16' : '16 / 9'}
@@ -840,6 +842,7 @@
     {#if selected === 'Video'}
       <div class="options video-options">
         {#if demo.youtubeUrl}
+          <FieldSwitch label="Field controls" bind:checked={demo.youtubeField} />
           <FieldSwitch label="Loop" bind:checked={demo.youtubeLoop} />
         {:else}
           <FieldSwitch label="Loop" bind:checked={demo.loop} />
@@ -847,20 +850,20 @@
         <FieldSwitch label="Portrait" bind:checked={demo.portrait} />
         {#if !demo.youtubeUrl}<FieldSwitch label="Crop to fill" bind:checked={demo.crop} />{/if}
         <FieldSwitch label="Superellipse" bind:checked={demo.curved} />
-        {#if !demo.youtubeUrl}
-          {#each videoOptions as [key, label]}<FieldSwitch
+        {#if !demo.youtubeUrl || demo.youtubeField}
+          {#each videoOptions.filter(([key]) => !demo.youtubeUrl || !['showPip', 'backgroundPlayback'].includes(key)) as [key, label]}<FieldSwitch
               {label}
               bind:checked={demo[key]}
             />{/each}
-          <FieldSlider
-            fullWidth
-            label="Hide controls"
-            min={0}
-            max={6000}
-            step={200}
-            display={demo.hideDelay ? demo.hideDelay / 1000 + ' s' : 'Never'}
-            bind:value={demo.hideDelay}
-          />
+          {#if !demo.youtubeUrl}<FieldSlider
+              fullWidth
+              label="Hide controls"
+              min={0}
+              max={6000}
+              step={200}
+              display={demo.hideDelay ? demo.hideDelay / 1000 + ' s' : 'Never'}
+              bind:value={demo.hideDelay}
+            />{/if}
         {/if}
         {#if demo.curved}
           <FieldSlider
@@ -874,7 +877,7 @@
           />
         {/if}
       </div>
-      {#if !demo.youtubeUrl}
+      {#if !demo.youtubeUrl || demo.youtubeField}
         <details>
           <summary>Theming</summary>
           <div class="video-theme">
@@ -892,7 +895,10 @@
         <details>
           <summary>Buttons and hover</summary>
           <div class="options video-options">
-            <FieldSwitch label="Center play icon" bind:checked={demo.buttonCenter} />
+            {#if !demo.youtubeUrl}<FieldSwitch
+                label="Center play icon"
+                bind:checked={demo.buttonCenter}
+              />{/if}
             <FieldSwitch label="Hover effects" bind:checked={demo.buttonHover} />
             <FieldSlider
               fullWidth
