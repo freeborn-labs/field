@@ -11,12 +11,14 @@
   let open = $state(false);
   let trigger: HTMLButtonElement;
   const colors = Object.entries(tokens.colors)
+    .filter(([name]) => ['wave', 'high', 'medium', 'low'].includes(name))
     .map(([name, value]) => '--' + name + ':' + value)
     .join(';');
   const repo = 'https://github.com/freeborn-labs/field';
 </script>
 
 <svelte:head>
+  <meta name="color-scheme" content="light dark" />
   <title>Freeborn Field — Design system</title><meta
     name="description"
     content="Explore Freeborn Field through interactive shapes, Svelte components and working interface examples."
@@ -30,7 +32,7 @@
     }
   }}
 />
-<div style={colors}>
+<div class="site" data-field-theme="System" style={colors}>
   <div class="hero" id="top">
     <img
       class="landscape"

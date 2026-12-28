@@ -1,18 +1,19 @@
 <script lang="ts">
-  import { Sun, Sunset, Moon } from '@lucide/svelte';
-  import { coverPresets, type CoverPreset } from './FieldCoverLight.svelte';
-  let { value = $bindable('Daylight'), label = 'Theme' }: { value?: CoverPreset; label?: string } =
+  import { Sun, Sunset, Moon, Monitor } from '@lucide/svelte';
+  import { fieldThemes, type FieldTheme } from './FieldCoverLight.svelte';
+  let { value = $bindable('System'), label = 'Theme' }: { value?: FieldTheme; label?: string } =
     $props();
 </script>
 
 <div data-field role="group" aria-label={label}>
-  <span
-    aria-hidden="true"
-    style:transform={'translateX(' + coverPresets.indexOf(value) * 100 + '%)'}
+  <span aria-hidden="true" style:transform={'translateX(' + fieldThemes.indexOf(value) * 100 + '%)'}
   ></span>
-  {#each coverPresets as preset}
+  {#each fieldThemes as preset}
     <button type="button" aria-pressed={value === preset} onclick={() => (value = preset)}>
-      {#if preset === 'Daylight'}<Sun
+      {#if preset === 'System'}<Monitor
+          size={18}
+          aria-hidden="true"
+        />{:else if preset === 'Daylight'}<Sun
           size={18}
           aria-hidden="true"
         />{:else if preset === 'Dusk'}<Sunset size={18} aria-hidden="true" />{:else}<Moon
@@ -31,7 +32,7 @@
     position: relative;
     isolation: isolate;
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     padding: 4px;
     background: var(--mist);
     border-radius: 26px;
@@ -39,7 +40,7 @@
   span {
     position: absolute;
     inset: 4px auto 4px 4px;
-    width: calc((100% - 8px) / 3);
+    width: calc((100% - 8px) / 4);
     border-radius: 22px;
     background: var(--selection);
     z-index: -1;
@@ -59,12 +60,18 @@
   button:focus-visible {
     outline-offset: -3px;
   }
-  @container (max-width:370px) {
+  @container (max-width:480px) {
     button {
       flex-direction: column;
       gap: 4px;
       min-height: 60px;
       font-size: 13px;
+    }
+  }
+  @container (max-width: 275px) {
+    button {
+      font-size: 11px;
+      letter-spacing: -0.04em;
     }
   }
   @media (prefers-reduced-motion: no-preference) {

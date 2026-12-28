@@ -31,7 +31,7 @@ test('cover presets keep one crop and independent filter IDs', async ({ page }, 
   await expect(panel.locator('code')).toContainText('duration={0}');
   compile(await panel.locator('code').innerText(), { generate: false });
   await choose('Reset preview');
-  await expect(panel.getByRole('button', { name: 'Daylight' })).toHaveAttribute(
+  await expect(panel.getByRole('button', { name: 'System' })).toHaveAttribute(
     'aria-pressed',
     'true',
   );

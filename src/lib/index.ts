@@ -33,6 +33,8 @@ export { default as FieldDialog } from './FieldDialog.svelte';
 export {
   default as FieldCoverLight,
   coverPresets,
+  fieldThemes,
+  type FieldTheme,
   type CoverPreset,
 } from './FieldCoverLight.svelte';
 export { default as FieldThemeSwitcher } from './FieldThemeSwitcher.svelte';

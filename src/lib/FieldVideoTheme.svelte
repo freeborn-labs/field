@@ -1,6 +1,6 @@
 <script module lang="ts">
-  import { coverPresets, type CoverPreset } from './FieldCoverLight.svelte';
-  export type VideoTheme = 'Sync' | CoverPreset;
+  import { fieldThemes, type FieldTheme } from './FieldCoverLight.svelte';
+  export type VideoTheme = 'Sync' | FieldTheme;
   const colors = {
     Ocean: '#285777',
     Lavender: '#534b83',
@@ -30,7 +30,7 @@
     Theme
     <select aria-label="Player theme" bind:value={theme}>
       <option value="Sync">Sync</option>
-      {#each coverPresets as preset}<option value={preset}>{preset}</option>{/each}
+      {#each fieldThemes as preset}<option value={preset}>{preset}</option>{/each}
     </select>
   </label>
   <label>

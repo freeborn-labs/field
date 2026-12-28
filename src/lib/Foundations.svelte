@@ -103,10 +103,10 @@
     top: 0;
     width: 44px;
     border-radius: 50%;
-    color: #185572;
+    color: var(--focus);
   }
   .sample > button:hover {
-    background: #dcebf6;
+    background: var(--selection);
   }
   .wave {
     animation: travel 3.6s linear infinite;
@@ -124,7 +124,7 @@
   }
   svg {
     display: block;
-    background: #eef4f8;
+    background: light-dark(#eef4f8, var(--field-mist));
     width: 100%;
     height: clamp(126px, 14vw, 210px);
     border-radius: 24px;
@@ -133,7 +133,7 @@
   }
   p {
     font-size: 15px;
-    color: #445464;
+    color: var(--secondary);
     max-width: 26ch;
     margin-top: 6px;
   }

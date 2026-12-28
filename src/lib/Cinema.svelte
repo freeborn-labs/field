@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { FieldSidebar, FieldVideo, FieldSwitch, FieldSlider } from './index';
+  import { FieldSidebar, FieldVideo, FieldSwitch, FieldSlider, type FieldTheme } from './index';
+  let { theme }: { theme: FieldTheme } = $props();
   const films = [
     {
       name: 'Cloud Drift',
@@ -27,7 +28,7 @@
     collapsed = $state(false);
 </script>
 
-<div class="cinema" data-field-theme="Midnight">
+<div class="cinema" data-field-theme={theme}>
   <FieldSidebar label="Short films" width="min(100%, 250px)" bind:collapsed superellipse>
     {#each films as item, i}
       <button type="button" aria-pressed={index === i} onclick={() => (index = i)}>

@@ -9,8 +9,8 @@
   import {
     FieldCoverLight,
     FieldThemeSwitcher,
-    coverPresets,
-    type CoverPreset,
+    fieldThemes,
+    type FieldTheme,
     FieldSelect,
     FieldCheckbox,
     FieldSearch,
@@ -147,9 +147,9 @@
     })),
   );
   let nextId = 204;
-  let theme = $state<CoverPreset>('Daylight');
+  let theme = $state<FieldTheme>('System');
   let sync = $state(false);
-  let cover = $state<CoverPreset>('Daylight');
+  let cover = $state<FieldTheme>('System');
   onMount(() => {
     if (new URLSearchParams(location.search).get('preview') === 'cinema') demo = 'Cinema';
   });
@@ -158,7 +158,7 @@
 <div class="selector">
   <FieldTabs label="Examples" items={['Workspace', 'Appearance', 'Cinema']} bind:value={demo} />
 </div>
-{#if demo === 'Cinema'}<Cinema />{:else}
+{#if demo === 'Cinema'}<Cinema {theme} />{:else}
   <div class="panel">
     <div class="preview" data-field-theme={theme}>
       <FieldCoverLight src="/meadow.webp" position="center 81%" preset={sync ? theme : cover} />
@@ -225,13 +225,13 @@
           </small>
         {:else}
           <h3>Appearance</h3>
-          <FieldThemeSwitcher label="Workspace theme" bind:value={theme} />
+          <FieldThemeSwitcher label="Workspace and Cinema theme" bind:value={theme} />
           <FieldSwitch label="Sync cover light" bind:checked={sync} />
           <div class="row">
             <span>Cover light</span>
             <FieldSelect
               label="Cover light"
-              items={coverPresets}
+              items={fieldThemes}
               disabled={sync}
               bind:value={() => (sync ? theme : cover), (v) => (cover = v)}
             />

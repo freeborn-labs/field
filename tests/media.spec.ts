@@ -156,6 +156,8 @@ test('player themes sync with the surrounding preset and allow independent overr
   const panel = page.locator('#components');
   const stage = panel.locator('.stage');
   const bar = stage.locator('.bar');
+  await expect(bar).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await page.emulateMedia({ colorScheme: 'dark' });
   await expect(bar).toHaveCSS('background-color', 'rgb(16, 28, 51)');
   await panel.locator('summary').filter({ hasText: 'Theming' }).click();
   const surrounding = panel.getByRole('group', { name: 'Surrounding theme' });
@@ -165,6 +167,8 @@ test('player themes sync with the surrounding preset and allow independent overr
   await stage.getByRole('button', { name: 'Theming' }).click();
   const sheet = stage.getByRole('group', { name: 'Theming' });
   const select = sheet.getByRole('combobox', { name: 'Player theme' });
+  await select.selectOption('System');
+  await expect(bar).toHaveCSS('background-color', 'rgb(16, 28, 51)');
   await select.selectOption('Daylight');
   await expect(sheet).toHaveCSS('background-color', 'rgb(255, 255, 255)');
   await sheet.getByRole('combobox', { name: 'Hover color' }).selectOption('Lavender');

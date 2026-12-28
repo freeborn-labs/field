@@ -7,11 +7,11 @@ Field is the Svelte 5 design system for Freeborn Labs. This repository contains 
 Use a Svelte 5.63+ project with Svelte-aware bundling, such as SvelteKit. Choose one command for the versioned GitHub release.
 
 ```sh
-pnpm add https://github.com/freeborn-labs/field/releases/download/v0.17.3/freeborn-labs-field-0.17.3.tgz
+pnpm add https://github.com/freeborn-labs/field/releases/download/v0.18.0/freeborn-labs-field-0.18.0.tgz
 ```
 
 ```sh
-npm install https://github.com/freeborn-labs/field/releases/download/v0.17.3/freeborn-labs-field-0.17.3.tgz
+npm install https://github.com/freeborn-labs/field/releases/download/v0.18.0/freeborn-labs-field-0.18.0.tgz
 ```
 
 Import the shared stylesheet once in your layout or entry point. Field inherits the app font. The showcase uses Inter.
@@ -167,13 +167,13 @@ Timers restart when the folder closes. Each item can set its own `duration`,
 
 ### Theme switcher
 
-Set `data-field-theme` on the container you want to theme. The switcher uses the same Daylight, Dusk and Midnight values as Cover Light. It works without an image and leaves the rest of the page alone.
+Set `data-field-theme` on the container you want to theme. Use `data-field-theme="System"` to follow OS changes immediately, including before hydration. System maps light to Daylight and dark to Midnight. Daylight, Dusk and Midnight pin a nested section until System is selected again. The switcher and Cover Light default to System. It works without an image and leaves the rest of the page alone.
 
 ```svelte
 <script lang="ts">
   import '@freeborn-labs/field/field.css';
-  import { FieldThemeSwitcher, type CoverPreset } from '@freeborn-labs/field';
-  let theme = $state<CoverPreset>('Daylight');
+  import { FieldThemeSwitcher, type FieldTheme } from '@freeborn-labs/field';
+  let theme = $state<FieldTheme>('System');
 </script>
 
 <div data-field-theme={theme}>
@@ -203,7 +203,7 @@ Supply your own image URL. Changing the preset keeps the crop fixed and crossfad
 <FieldSelect label="Cover light" items={coverPresets} bind:value={preset} />
 ```
 
-The exported presets are Daylight, Dusk and Midnight. Each cover has its own Midnight filter so multiple covers can share a page.
+Use `fieldThemes` and `FieldTheme` for all four choices. The original `coverPresets` and `CoverPreset` still contain only Daylight, Dusk and Midnight. Each cover has its own Midnight filter so multiple covers can share a page.
 
 ### Tracker controls
 
@@ -333,7 +333,7 @@ playback when animation is enabled. Use `buttons={{ superellipse: true }}` for e
 use milliseconds. Set `buttons={{ hover: false }}` to disable pointer effects.
 Settings open inside the player. Click the picture or press Escape to close them. Reduced motion disables transitions.
 
-Open **Player settings → Theming** to choose Daylight, Dusk or Midnight.
+Open **Player settings → Theming** to choose System, Daylight, Dusk or Midnight. System follows the OS even inside a manually themed section.
 The default `theme="Sync"` follows the nearest `data-field-theme` and falls back
 to Midnight when no theme is present. Use `bind:theme` to share the selection.
 The default `hoverColor="Theme"` follows the active preset. Choose Ocean,

@@ -33,7 +33,7 @@
     FieldVideo,
     FieldCoverLight,
     FieldThemeSwitcher,
-    type CoverPreset,
+    type FieldTheme,
     type VideoTheme,
     FieldSearch,
     FieldAvatar,
@@ -79,7 +79,7 @@
     [
       'Theme switcher',
       Palette,
-      'Change the interface palette on its own or match the cover to it.',
+      'Follow your system appearance or choose a preset. Optionally match the cover.',
     ],
     ['Cover light', Image, 'Change the light on one photograph without moving the horizon.'],
     ['Mark', Flower, 'Pair a shape with a label so status stays clear without color.'],
@@ -119,7 +119,7 @@
     ['showPip', 'Picture-in-picture'],
   ] as const;
   const defaults = () => ({
-    preset: 'Daylight' as CoverPreset,
+    preset: 'System' as FieldTheme,
     collapsed: false,
     loop: true,
     paused: true,
@@ -142,7 +142,7 @@
     buttonScale: 1.08,
     buttonDuration: 180,
     videoTheme: 'Sync' as VideoTheme,
-    surroundingTheme: 'Midnight' as CoverPreset,
+    surroundingTheme: 'System' as FieldTheme,
     hoverColor: 'Theme',
     showTimeline: true,
     showBuffer: true,
@@ -352,7 +352,7 @@
     switch (selected) {
       case 'Theme switcher':
         return [
-          `let theme = $state<CoverPreset>('${demo.preset}');`,
+          `let theme = $state<FieldTheme>('${demo.preset}');`,
           `<div data-field-theme={theme}>\n${demo.sync ? '  <FieldCoverLight src="/meadow.webp" preset={theme} position="center 81%" />\n' : ''}  <FieldThemeSwitcher bind:value={theme} />\n</div>`,
         ];
       case 'Cover light':
@@ -471,7 +471,7 @@
           : selected === 'Toast' && demo.layout !== 'Single'
             ? 'FieldToastStack, type ToastItem'
             : selected === 'Theme switcher'
-              ? 'FieldThemeSwitcher, type CoverPreset' + (demo.sync ? ', FieldCoverLight' : '')
+              ? 'FieldThemeSwitcher, type FieldTheme' + (demo.sync ? ', FieldCoverLight' : '')
               : 'Field' + (selected === 'Cover light' ? 'CoverLight' : selected);
     return `<script lang="ts">\n  import '@freeborn-labs/field/field.css';\n  import { ${imports} } from '@freeborn-labs/field';${state ? '\n  ' + state : ''}\n<\/script>\n\n${markup}`;
   });
@@ -1197,7 +1197,7 @@
     align-content: center;
     gap: 18px;
     min-height: 210px;
-    background: white;
+    background: var(--field-surface);
     border-radius: 18px;
     padding: 20px 12px;
     margin-bottom: 12px;
@@ -1364,7 +1364,7 @@
     margin: 6px 0 0;
     font-size: 14px;
     line-height: 1.65;
-    color: #254761;
+    color: light-dark(#254761, var(--field-secondary));
   }
   @media (max-width: 720px) {
     .cinema {

@@ -1,19 +1,21 @@
 <script module lang="ts">
   export const coverPresets = ['Daylight', 'Dusk', 'Midnight'] as const;
+  export const fieldThemes = ['System', ...coverPresets] as const;
+  export type FieldTheme = (typeof fieldThemes)[number];
   export type CoverPreset = (typeof coverPresets)[number];
 </script>
 
 <script lang="ts">
   let {
     src,
-    preset = 'Daylight',
+    preset = 'System',
     alt = '',
     position = 'center',
     height = 'clamp(114px, 24vw, 340px)',
     duration = 850,
   }: {
     src: string;
-    preset?: CoverPreset;
+    preset?: FieldTheme;
     alt?: string;
     position?: string;
     height?: string;
@@ -27,7 +29,7 @@
 
 <div
   data-field
-  class="sky"
+  class={['sky', { system: preset === 'System' }]}
   style:height
   role={alt ? 'img' : undefined}
   aria-label={alt || undefined}
@@ -52,7 +54,7 @@
       style:background-image={image}
       style:background-position={position}
       style:filter={light === 'Midnight' ? 'url(#' + filterId + ')' : undefined}
-      style:opacity={preset === light ? 1 : 0}
+      style:opacity={preset === 'System' ? undefined : preset === light ? 1 : 0}
     ></div>
   {/each}
 </div>
@@ -63,6 +65,20 @@
     width: 100%;
     isolation: isolate;
     overflow: hidden;
+  }
+  .system .light {
+    opacity: 0;
+  }
+  .system [data-light='Daylight'] {
+    opacity: 1;
+  }
+  @media (prefers-color-scheme: dark) {
+    .system [data-light='Daylight'] {
+      opacity: 0;
+    }
+    .system [data-light='Midnight'] {
+      opacity: 1;
+    }
   }
   .light {
     grid-area: 1/1;

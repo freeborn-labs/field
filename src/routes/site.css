@@ -9,9 +9,31 @@ body {
   font:
     16px/1.5 'Inter Variable',
     sans-serif;
-  color: #112632;
-  background: #fbfcfd;
+  background: light-dark(#fbfcfd, #101c33);
   letter-spacing: -0.022em;
+}
+.site {
+  --paper: var(--field-surface);
+  --mist: var(--field-mist);
+  --selection: var(--field-selection);
+  --action: var(--field-action);
+  background: light-dark(#fbfcfd, var(--field-surface));
+}
+@media (prefers-color-scheme: dark) {
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: #071931ad;
+  }
+  .brand img {
+    filter: brightness(0) invert(1);
+  }
+  .hero .dark {
+    background: #b5e2ff;
+    color: #101c33;
+  }
 }
 a,
 button {
@@ -171,7 +193,7 @@ footer {
 }
 .panel {
   border-radius: 28px;
-  background: #ebf2f7;
+  background: light-dark(#ebf2f7, var(--field-mist));
   padding: clamp(18px, 3vw, 44px);
 }
 input[type='range'] {
@@ -220,7 +242,7 @@ small {
     position: absolute;
     top: 55px;
     right: 0;
-    background: white;
+    background: var(--field-surface);
     border-radius: 20px;
     padding: 15px 32px;
     gap: 4px;
