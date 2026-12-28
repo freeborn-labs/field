@@ -267,11 +267,7 @@
           <div class="theme-body">
             <FieldThemeSwitcher bind:value={demo.preset} />
             <div class="row"><strong>Field issues</strong><FieldAvatar name="Mika Chen" /></div>
-            <FieldProgress
-              label="Release progress"
-              variant="linear"
-              value={demo.include ? 100 : 75}
-            />
+            <FieldProgress label="Release progress" value={65} />
             <FieldCheckbox label="Review cover artwork" bind:checked={demo.include} />
           </div>
         </div>
@@ -525,9 +521,6 @@
   .theme-body .row {
     font-size: 20px;
     letter-spacing: -0.04em;
-  }
-  .theme-body :global([role='progressbar']) {
-    width: 100%;
   }
   .symbol {
     width: 96px;

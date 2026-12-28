@@ -23,12 +23,8 @@ test('a standalone theme can link a cover without changing the workspace', async
   compile(await panel.locator('code').innerText(), { generate: false });
   await expect(page.locator('#examples .preview')).toHaveAttribute('data-field-theme', 'Daylight');
   const progress = preview.getByRole('progressbar', { name: 'Release progress' });
-  const review = preview.getByRole('checkbox', { name: 'Review cover artwork' });
-  await expect(progress).toHaveAttribute('aria-valuenow', '75');
-  await review.click();
-  await expect(progress).toHaveAttribute('aria-valuenow', '100');
-  await review.click();
-  await expect(progress).toHaveAttribute('aria-valuenow', '75');
+  await expect(progress.locator('svg')).toBeVisible();
+  expect(await progress.evaluate((bar) => bar.clientWidth)).toBeLessThanOrEqual(320);
   await preview.screenshot({ path: info.outputPath('theme.png') });
   await panel.getByRole('button', { name: 'Reset preview' }).click();
   await expect(preview).toHaveAttribute('data-field-theme', 'Daylight');
