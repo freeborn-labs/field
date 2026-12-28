@@ -7,11 +7,11 @@ Field is the Svelte 5 design system for Freeborn Labs. This repository contains 
 Use a Svelte 5.63+ project with Svelte-aware bundling, such as SvelteKit. Choose one command for the versioned GitHub release.
 
 ```sh
-pnpm add https://github.com/freeborn-labs/field/releases/download/v0.7.2/freeborn-labs-field-0.7.2.tgz
+pnpm add https://github.com/freeborn-labs/field/releases/download/v0.8.0/freeborn-labs-field-0.8.0.tgz
 ```
 
 ```sh
-npm install https://github.com/freeborn-labs/field/releases/download/v0.7.2/freeborn-labs-field-0.7.2.tgz
+npm install https://github.com/freeborn-labs/field/releases/download/v0.8.0/freeborn-labs-field-0.8.0.tgz
 ```
 
 Import the shared stylesheet once in your layout or entry point. Field inherits the app font. The showcase uses Inter.
@@ -135,6 +135,14 @@ Use `<FieldCheckbox variant="circle" label="Complete issue" bind:checked />` for
 The issue example supports searching by ID, title and assignee. Select a title to edit its details. Escape discards the draft. The latest edit or creation can be undone until the notification is dismissed or replaced. Demo data resets on reload.
 
 Use `<FieldButton superellipse>Save</FieldButton>` for the default exponent of 4 or `superellipse={5}` for squarer corners. Button, Switch, Checkbox, Text, Chips and the Slider value badge accept this prop. Omit it or set it to false to keep the original shape. The range runs from 2 (round) to 6 (squarer). Browsers without CSS corner-shape use a rounded approximation.
+
+Switch, Checkbox and Chips also accept independent shapes for each state.
+Pass a number from 2 to 6, `true` for the Field default, or `false` for the control's original shape.
+Chips resolve the state for each item separately.
+
+```svelte
+<FieldSwitch label="Notifications" bind:checked superellipse={{ on: 5, off: false }} />
+```
 
 For an icon or initials, `<FieldSuperellipse size={64} power={4}>FL</FieldSuperellipse>` draws the same SVG curve as Foundations. Set `--field-fill` on an ancestor to change its color.
 

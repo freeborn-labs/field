@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { curve } from './curve.js';
+  import { curve, toggleCurve, type ToggleCurve } from './curve.js';
   import { Check } from '@lucide/svelte';
   let {
     superellipse,
@@ -14,13 +14,13 @@
     hideLabel?: boolean;
     checked?: boolean;
     disabled?: boolean;
-    superellipse?: boolean | number;
+    superellipse?: ToggleCurve;
   } = $props();
 </script>
 
 <label data-field class={{ circle: variant === 'circle' }}>
   <input type="checkbox" aria-label={hideLabel ? label : undefined} bind:checked {disabled} />
-  <span {...curve(variant === 'circle' ? false : superellipse, 12)}>
+  <span {...curve(variant === 'circle' ? false : toggleCurve(superellipse, checked), 12)}>
     <Check aria-hidden="true" size={17} strokeWidth={3} />
   </span>
   {#if !hideLabel}{label}{/if}

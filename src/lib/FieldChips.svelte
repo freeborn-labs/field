@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { curve } from './curve.js';
+  import { curve, toggleCurve, type ToggleCurve } from './curve.js';
   import { Check } from '@lucide/svelte';
   let {
     superellipse,
@@ -12,14 +12,14 @@
     items: string[];
     value?: string[];
     disabled?: boolean;
-    superellipse?: boolean | number;
+    superellipse?: ToggleCurve;
   } = $props();
 </script>
 
 <div data-field role="group" aria-label={label}>
   {#each items as item}
     <button
-      {...curve(superellipse, 22)}
+      {...curve(toggleCurve(superellipse, value.includes(item)), 22)}
       type="button"
       {disabled}
       aria-pressed={value.includes(item)}

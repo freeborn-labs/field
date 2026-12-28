@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { curve } from './curve.js';
+  import { curve, toggleCurve, type ToggleCurve } from './curve.js';
   let {
     superellipse,
     checked = $bindable(false),
@@ -9,7 +9,7 @@
     checked?: boolean;
     label: string;
     disabled?: boolean;
-    superellipse?: boolean | number;
+    superellipse?: ToggleCurve;
   } = $props();
 </script>
 
@@ -21,7 +21,7 @@
   {disabled}
   onclick={() => (checked = !checked)}
 >
-  {label}<span {...curve(superellipse, 14)}></span>
+  {label}<span {...curve(toggleCurve(superellipse, checked), 14)}></span>
 </button>
 
 <style>

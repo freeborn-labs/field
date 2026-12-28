@@ -1,3 +1,4 @@
+export type { ToggleCurve } from './curve.js';
 export { default as FieldButton } from './FieldButton.svelte';
 export { default as FieldCheckbox } from './FieldCheckbox.svelte';
 export { default as FieldChips } from './FieldChips.svelte';

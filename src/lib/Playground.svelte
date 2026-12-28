@@ -102,6 +102,10 @@
     changes: 0,
     quiet: false,
     curved: false,
+    separate: false,
+    size: 96,
+    on: { enabled: true, power: 5 },
+    off: { enabled: true, power: 2.5 },
     power: 4,
     disabled: false,
     checked: true,
@@ -158,8 +162,25 @@
   );
   const disabled = $derived(demo.disabled ? ' disabled' : '');
 
-  const curveProp = $derived(demo.curved ? ` superellipse={${demo.power}}` : '');
+  const standalone = $derived(selected === 'Superellipse');
+  const stateful = $derived(standalone || ['Switch', 'Checkbox', 'Chips'].includes(selected));
   const superellipse = $derived(demo.curved ? demo.power : false);
+  const split = $derived(stateful && demo.separate && (standalone || demo.curved));
+  const corners = $derived<{ on: number | false; off: number | false }>({
+    on: demo.on.enabled ? demo.on.power : false,
+    off: demo.off.enabled ? demo.off.power : false,
+  });
+  const toggleShape = $derived(split ? corners : superellipse);
+  const curveProp = $derived(
+    split
+      ? ` superellipse={{ on: ${corners.on}, off: ${corners.off} }}`
+      : demo.curved
+        ? ` superellipse={${demo.power}}`
+        : '',
+  );
+  const previewPower = $derived(
+    split ? (demo.checked ? corners.on : corners.off) || 2 : demo.power,
+  );
   function example() {
     const json = (v: unknown) => JSON.stringify(v).replaceAll('<', '\\u003c');
     switch (selected) {
@@ -243,7 +264,10 @@
           `<FieldProgress label="Uploading" value={${demo.progress}}${demo.animated ? ` animated flowSpeed={${demo.progressSpeed}}` : ''} />`,
         ];
       case 'Superellipse':
-        return ['', `<FieldSuperellipse power={${demo.power}}>FL</FieldSuperellipse>`];
+        return [
+          split ? `let checked = $state(${demo.checked});` : '',
+          `${split ? '<FieldSwitch label="Toggled" bind:checked />\n' : ''}<FieldSuperellipse power={${split ? `checked ? ${corners.on || 2} : ${corners.off || 2}` : demo.power}} size={${demo.size}}>FL</FieldSuperellipse>`,
+        ];
       case 'Mark':
         return [
           '',
@@ -254,11 +278,13 @@
   const code = $derived.by(() => {
     const [state, markup] = example();
     const imports =
-      selected === 'Toast' && demo.layout !== 'Single'
-        ? 'FieldToastStack, type ToastItem'
-        : selected === 'Theme switcher'
-          ? 'FieldThemeSwitcher, type CoverPreset' + (demo.sync ? ', FieldCoverLight' : '')
-          : 'Field' + (selected === 'Cover light' ? 'CoverLight' : selected);
+      standalone && split
+        ? 'FieldSuperellipse, FieldSwitch'
+        : selected === 'Toast' && demo.layout !== 'Single'
+          ? 'FieldToastStack, type ToastItem'
+          : selected === 'Theme switcher'
+            ? 'FieldThemeSwitcher, type CoverPreset' + (demo.sync ? ', FieldCoverLight' : '')
+            : 'Field' + (selected === 'Cover light' ? 'CoverLight' : selected);
     return `<script lang="ts">\n  import '@freeborn-labs/field/field.css';\n  import { ${imports} } from '@freeborn-labs/field';${state ? '\n  ' + state : ''}\n<\/script>\n\n${markup}`;
   });
   async function copy() {
@@ -413,7 +439,7 @@
         <FieldSwitch
           label="Notifications"
           bind:checked={demo.checked}
-          {superellipse}
+          superellipse={toggleShape}
           disabled={demo.disabled}
         />
         <small>Notifications {demo.checked ? 'on' : 'off'}</small>
@@ -422,7 +448,7 @@
           label="Include notes"
           variant={demo.circle ? 'circle' : 'default'}
           bind:checked={demo.include}
-          {superellipse}
+          superellipse={toggleShape}
           disabled={demo.disabled}
         />
       {:else if selected === 'Text'}
@@ -438,7 +464,7 @@
           label="Filter by topic"
           items={filters}
           bind:value={demo.tags}
-          {superellipse}
+          superellipse={toggleShape}
           disabled={demo.disabled}
         />
         <small>{demo.tags.length ? demo.tags.length + ' selected' : 'All topics'}</small>
@@ -460,7 +486,7 @@
           flowSpeed={demo.progressSpeed}
         />
       {:else if selected === 'Superellipse'}
-        <FieldSuperellipse power={demo.power}>FL</FieldSuperellipse>
+        <FieldSuperellipse power={previewPower} size={demo.size}>FL</FieldSuperellipse>
       {:else}
         <div class="symbol"><FieldMark name={shape} hover={demo.hover} /></div>
         <small aria-live="polite">{shape}</small>
@@ -484,23 +510,78 @@
           Duration<FieldSelect label="Duration" items={durations} bind:value={demo.duration} />
         </label>
       </div>
-    {:else if canDisable || canCurve || ['Progress', 'Mark', 'Badge'].includes(selected)}
-      <div class="options">
-        {#if selected === 'Button'}<FieldSwitch label="Quiet" bind:checked={demo.quiet} />{/if}
-        {#if selected === 'Checkbox'}<FieldSwitch
-            label="Circle"
-            bind:checked={
-              () => demo.circle,
-              (v) => {
-                demo.circle = v;
-                if (v) demo.curved = false;
+    {:else if canCurve || standalone}
+      <div class="options shape-controls">
+        <div class="shape-sliders">
+          {#if standalone}
+            <label>
+              Size <span aria-hidden="true">{demo.size} px</span>
+              <input type="range" min="32" max="160" step="4" bind:value={demo.size} />
+            </label>
+          {/if}
+          {#if split}
+            {#each [demo.on, demo.off] as state, i}
+              <label class={{ muted: !state.enabled }}>
+                {i === 0 ? 'Toggled' : 'Untoggled'} exponent
+                <span aria-hidden="true">
+                  {state.enabled ? state.power.toFixed(1) : standalone ? 'Circle' : 'Default'}
+                </span>
+                <input
+                  type="range"
+                  min="2"
+                  max="6"
+                  step="0.1"
+                  disabled={!state.enabled}
+                  bind:value={state.power}
+                />
+              </label>
+            {/each}
+          {:else if standalone || demo.curved}
+            <label>
+              Corner exponent <span aria-hidden="true">{demo.power.toFixed(1)}</span>
+              <input type="range" min="2" max="6" step="0.1" bind:value={demo.power} />
+            </label>
+          {:else}
+            <small>
+              {demo.circle
+                ? 'Turn off Circle to customize corners.'
+                : stateful
+                  ? 'Enable Superellipse to set shared or separate corners for each state.'
+                  : 'Enable Superellipse to adjust the corners.'}
+            </small>
+          {/if}
+        </div>
+        <div class="shape-settings">
+          {#if selected === 'Button'}<FieldSwitch label="Quiet" bind:checked={demo.quiet} />{/if}
+          {#if selected === 'Checkbox'}<FieldSwitch
+              label="Circle"
+              bind:checked={
+                () => demo.circle,
+                (v) => {
+                  demo.circle = v;
+                  if (v) demo.curved = false;
+                }
               }
-            }
-          />{/if}
-        {#if canCurve && !demo.circle}<FieldSwitch
-            label="Superellipse"
-            bind:checked={demo.curved}
-          />{/if}
+            />{/if}
+          {#if canCurve && !demo.circle}<FieldSwitch
+              label="Superellipse"
+              bind:checked={demo.curved}
+            />{/if}
+          {#if stateful && (standalone || demo.curved)}
+            <FieldSwitch label="Separate states" bind:checked={demo.separate} />
+          {/if}
+          {#if split}
+            <FieldSwitch label="Toggled superellipse" bind:checked={demo.on.enabled} />
+            <FieldSwitch label="Untoggled superellipse" bind:checked={demo.off.enabled} />
+            {#if standalone}
+              <FieldSwitch label="Toggled" bind:checked={demo.checked} />
+            {/if}
+          {/if}
+          {#if canDisable}<FieldSwitch label="Disabled" bind:checked={demo.disabled} />{/if}
+        </div>
+      </div>
+    {:else if canDisable || ['Progress', 'Mark', 'Badge'].includes(selected)}
+      <div class="options">
         {#if canDisable}
           <FieldSwitch label="Disabled" bind:checked={demo.disabled} />
         {:else if selected === 'Badge'}
@@ -531,13 +612,6 @@
           {/each}
         {/if}
       </div>
-    {/if}
-    {#if selected === 'Superellipse' || (canCurve && demo.curved)}
-      <label class="curve">
-        Corner exponent
-        <span aria-hidden="true">{demo.power.toFixed(1)}</span>
-        <input type="range" min="2" max="6" step="0.1" bind:value={demo.power} />
-      </label>
     {/if}
     <div class="row">
       <strong>Svelte usage</strong>
@@ -634,6 +708,51 @@
     padding: 4px 0 16px;
     border-bottom: 1px solid var(--divider);
     margin-bottom: 10px;
+  }
+  .shape-controls {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    align-items: start;
+    gap: 16px 40px;
+  }
+  .shape-sliders,
+  .shape-settings {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+  }
+  .shape-settings > :global(button) {
+    width: 100%;
+    justify-content: space-between;
+    padding-inline: 0;
+  }
+  .shape-sliders small {
+    padding-top: 12px;
+    line-height: 1.5;
+  }
+  .shape-sliders label {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 8px;
+  }
+  .shape-sliders span {
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    background: var(--selection);
+    padding: 4px 10px;
+    border-radius: 14px;
+  }
+  .shape-sliders .muted {
+    color: var(--secondary);
+  }
+  .muted span {
+    background: var(--mist);
+  }
+  .shape-sliders input {
+    grid-column: 1 / -1;
+    width: 100%;
+    margin: 0;
   }
   .notice-actions {
     display: flex;

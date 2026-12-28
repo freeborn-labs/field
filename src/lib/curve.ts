@@ -1,5 +1,12 @@
 import tokens from './tokens.json';
 
+type Corner = boolean | number;
+export type ToggleCurve = Corner | { on: Corner; off: Corner };
+
+export function toggleCurve(value: ToggleCurve | undefined, checked: boolean) {
+  return typeof value === 'object' ? value[checked ? 'on' : 'off'] : value;
+}
+
 export function exponent(value: number) {
   return Number.isFinite(value) ? Math.max(2, Math.min(6, value)) : tokens.shape.squareExponent;
 }
