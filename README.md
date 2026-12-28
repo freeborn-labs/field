@@ -7,11 +7,11 @@ Field is the Svelte 5 design system for Freeborn Labs. This repository contains 
 Use a Svelte 5.63+ project with Svelte-aware bundling, such as SvelteKit. Choose one command for the versioned GitHub release.
 
 ```sh
-pnpm add https://github.com/freeborn-labs/field/releases/download/v0.15.0/freeborn-labs-field-0.15.0.tgz
+pnpm add https://github.com/freeborn-labs/field/releases/download/v0.15.1/freeborn-labs-field-0.15.1.tgz
 ```
 
 ```sh
-npm install https://github.com/freeborn-labs/field/releases/download/v0.15.0/freeborn-labs-field-0.15.0.tgz
+npm install https://github.com/freeborn-labs/field/releases/download/v0.15.1/freeborn-labs-field-0.15.1.tgz
 ```
 
 Import the shared stylesheet once in your layout or entry point. Field inherits the app font. The showcase uses Inter.
@@ -279,7 +279,7 @@ interactive FieldProgress track. You can also pass a configuration object.
   loop
   progress={{ trackStyle: 'tapered', animated: true, flowSpeed: 1.25 }}
   buttons={{
-    size: 44,
+    size: 36,
     superellipse: 4,
     center: true,
     hover: true,
@@ -325,5 +325,5 @@ YouTube handles playback, captions and settings. The frame supports `aspect`,
 `superellipse`, `loop`, `controls`, `showFullscreen` and `autoplay`.
 Custom buttons, the FieldProgress timeline, player stats and media bindings
 apply to direct video files. Use a video that allows embedding and allow
-`https://www.youtube-nocookie.com` in your site's frame policy. No third-party
+`https://www.youtube-nocookie.com` in your site's frame policy. For standard embeds set `youtubePrivacyEnhanced={false}` and allow `https://www.youtube.com`. The playground offers this as a manual retry and keeps looping off for YouTube by default. No third-party
 player loads in the playground until you submit a valid YouTube link.

@@ -3,6 +3,10 @@ import { compile } from 'svelte/compiler';
 import { youtubeSource, youtubeEmbed } from '../src/lib/youtube';
 
 test('video links resolve only to individual YouTube embeds', () => {
+  expect(youtubeSource('https://www.youtube.com/watch?v=w4ThD_cxOKQ&list=RDw4ThD_cxOKQ')).toEqual({
+    id: 'w4ThD_cxOKQ',
+    start: 0,
+  });
   const id = 'M7lc1UVf-VE';
   for (const link of [
     `https://www.youtube.com/watch?v=${id}&t=1m12s`,
@@ -28,7 +32,7 @@ test('video links resolve only to individual YouTube embeds', () => {
 
 test('Video switches from Cloud Drift to YouTube and back', async ({ page }) => {
   // Keep CI independent of YouTube network availability and third-party ads.
-  await page.route('https://www.youtube-nocookie.com/**', (route) =>
+  await page.route('https://www.{youtube-nocookie,youtube}.com/**', (route) =>
     route.fulfill({ contentType: 'text/html', body: '<p>Embed</p>' }),
   );
   await page.goto('/?preview=video#components');
@@ -44,7 +48,7 @@ test('Video switches from Cloud Drift to YouTube and back', async ({ page }) => 
   const frame = panel.locator('iframe');
   await expect(frame).toHaveAttribute(
     'src',
-    'https://www.youtube-nocookie.com/embed/M7lc1UVf-VE?playsinline=1&start=42&loop=1&playlist=M7lc1UVf-VE',
+    'https://www.youtube-nocookie.com/embed/M7lc1UVf-VE?playsinline=1&start=42',
   );
   await expect(panel.locator('video')).toHaveCount(0);
   await panel.getByRole('switch', { name: 'Superellipse', exact: true }).click();
@@ -53,7 +57,15 @@ test('Video switches from Cloud Drift to YouTube and back', async ({ page }) => 
   await expect(panel.locator('code')).toContainText('https://youtu.be/M7lc1UVf-VE?t=42');
   compile(await panel.locator('code').innerText(), { generate: false });
   await panel.getByRole('switch', { name: 'Loop', exact: true }).click();
-  await expect(frame).not.toHaveAttribute('src', /loop=/);
+  await expect(frame).toHaveAttribute('src', /loop=1&playlist=M7lc1UVf-VE/);
+  await panel.getByRole('button', { name: 'Try standard YouTube player' }).click();
+  await expect(frame).toHaveAttribute(
+    'src',
+    'https://www.youtube.com/embed/M7lc1UVf-VE?playsinline=1&start=42&loop=1&playlist=M7lc1UVf-VE',
+  );
+  await expect(panel.locator('code')).toContainText('youtubePrivacyEnhanced={false}');
+  await panel.getByRole('button', { name: 'Use privacy-enhanced player' }).click();
+  await expect(frame).toHaveAttribute('src', /youtube-nocookie/);
   await panel.getByRole('button', { name: 'Back to Cloud Drift' }).click();
   await expect(panel.locator('video')).toHaveAttribute('src', '/cloud-drift.webm');
   await expect(panel.locator('iframe')).toHaveCount(0);

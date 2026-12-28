@@ -42,7 +42,13 @@ export function youtubeSource(input: string) {
 
 export function youtubeEmbed(
   source: NonNullable<ReturnType<typeof youtubeSource>>,
-  options: { loop?: boolean; controls: boolean; fullscreen: boolean; autoplay?: boolean },
+  options: {
+    privacyEnhanced?: boolean;
+    loop?: boolean;
+    controls: boolean;
+    fullscreen: boolean;
+    autoplay?: boolean;
+  },
 ) {
   const params = new URLSearchParams({ playsinline: '1' });
   if (source.start) params.set('start', String(source.start));
@@ -53,5 +59,6 @@ export function youtubeEmbed(
   if (!options.controls) params.set('controls', '0');
   if (!options.fullscreen) params.set('fs', '0');
   if (options.autoplay) params.set('autoplay', '1');
-  return 'https://www.youtube-nocookie.com/embed/' + source.id + '?' + params;
+  const host = options.privacyEnhanced === false ? 'www.youtube.com' : 'www.youtube-nocookie.com';
+  return 'https://' + host + '/embed/' + source.id + '?' + params;
 }

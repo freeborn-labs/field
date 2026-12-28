@@ -34,6 +34,7 @@
     superellipse,
     controls = true,
     nativeControls = false,
+    youtubePrivacyEnhanced = true,
     showStats = true,
     showFullscreen = true,
     showVolume = true,
@@ -67,6 +68,7 @@
     playbackRate?: number;
     volume?: number;
     nativeControls?: boolean;
+    youtubePrivacyEnhanced?: boolean;
     showStats?: boolean;
     showVolume?: boolean;
     showTimeline?: boolean;
@@ -129,7 +131,7 @@
   const pip = $derived(
     showPip && video && document.pictureInPictureEnabled && !attributes.disablepictureinpicture,
   );
-  const buttonSize = $derived(Math.min(54, Math.max(36, buttons.size ?? 44)));
+  const buttonSize = $derived(Math.min(54, Math.max(36, buttons.size ?? 36)));
   const buttonShape = $derived(curve(buttons.superellipse, buttonSize / 2));
   const motion = $derived(prefersReducedMotion.current ? 0 : Math.max(0, motionDuration));
   const wave = $derived(typeof progress === 'object' ? progress : {});
@@ -300,6 +302,7 @@
       <iframe
         title={label}
         src={youtubeEmbed(youtube, {
+          privacyEnhanced: youtubePrivacyEnhanced,
           loop: !!attributes.loop,
           controls: !!controls,
           fullscreen: showFullscreen,

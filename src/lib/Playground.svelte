@@ -131,11 +131,13 @@
     showStats: true,
     backgroundPlayback: true,
     youtubeInput: '',
+    youtubeLoop: false,
+    youtubePrivate: true,
     youtubeUrl: '',
     youtubeError: false,
     useProgress: false,
     motionDuration: 260,
-    buttonSize: 44,
+    buttonSize: 36,
     buttonCurved: false,
     buttonPower: 4,
     buttonCenter: true,
@@ -228,6 +230,7 @@
     const link = youtubeSource(demo.youtubeInput);
     demo.youtubeError = !link;
     if (!link) return;
+    demo.youtubePrivate = true;
     demo.youtubeUrl = 'https://youtu.be/' + link.id + (link.start ? '?t=' + link.start : '');
   }
   const playerButtons = $derived({
@@ -340,7 +343,7 @@
         if (demo.youtubeUrl)
           return [
             '',
-            `<FieldVideo label="YouTube video" src="${demo.youtubeUrl}"${demo.loop ? ' loop' : ''}${demo.portrait ? ' aspect="9 / 16"' : ''}${curveProp} />`,
+            `<FieldVideo label="YouTube video" src="${demo.youtubeUrl}"${demo.youtubePrivate ? '' : ' youtubePrivacyEnhanced={false}'}${demo.youtubeLoop ? ' loop' : ''}${demo.portrait ? ' aspect="9 / 16"' : ''}${curveProp} />`,
           ];
         return [
           '',
@@ -506,15 +509,15 @@
         {/if}
       </form>
       {#if demo.youtubeError}<p role="alert">Enter a YouTube link to a single video.</p>{/if}
-      {#if demo.youtubeUrl}<p>
-          YouTube provides playback controls for this video. <a
-            href={demo.youtubeUrl}
-            target="_blank"
-            rel="noopener noreferrer"
+      {#if demo.youtubeUrl}<div class="embed-actions">
+          <FieldButton
+            variant="quiet"
+            onclick={() => (demo.youtubePrivate = !demo.youtubePrivate)}
           >
-            Open on YouTube
-          </a>
-        </p>{/if}
+            {demo.youtubePrivate ? 'Try standard YouTube player' : 'Use privacy-enhanced player'}
+          </FieldButton>
+          <a href={demo.youtubeUrl} target="_blank" rel="noopener noreferrer"> Open on YouTube </a>
+        </div>{/if}
     {/if}
     <div class={['stage', { cover: selected === 'Cover light' || selected === 'Theme switcher' }]}>
       {#if selected === 'Sidebar'}
@@ -551,7 +554,8 @@
             label={demo.youtubeUrl ? 'YouTube video' : 'Cloud Drift'}
             src={demo.youtubeUrl || '/cloud-drift.webm'}
             poster="/cloud-drift.jpg"
-            loop={demo.loop}
+            youtubePrivacyEnhanced={demo.youtubePrivate}
+            loop={demo.youtubeUrl ? demo.youtubeLoop : demo.loop}
             aspect={demo.portrait ? '9 / 16' : '16 / 9'}
             fit={demo.crop ? 'cover' : 'contain'}
             {superellipse}
@@ -744,7 +748,11 @@
     </div>
     {#if selected === 'Video'}
       <div class="options video-options">
-        <FieldSwitch label="Loop" bind:checked={demo.loop} />
+        {#if demo.youtubeUrl}
+          <FieldSwitch label="Loop" bind:checked={demo.youtubeLoop} />
+        {:else}
+          <FieldSwitch label="Loop" bind:checked={demo.loop} />
+        {/if}
         <FieldSwitch label="Portrait" bind:checked={demo.portrait} />
         {#if !demo.youtubeUrl}<FieldSwitch label="Crop to fill" bind:checked={demo.crop} />{/if}
         <FieldSwitch label="Superellipse" bind:checked={demo.curved} />
@@ -1154,6 +1162,17 @@
     align-items: center;
     gap: 12px;
     justify-content: space-between;
+  }
+  .embed-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+    align-items: center;
+    margin-bottom: 18px;
+  }
+  .embed-actions a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
   .source {
     display: flex;
