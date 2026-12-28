@@ -6,6 +6,12 @@ test.beforeEach(async ({ page }) => {
 test('artwork loads and sections fit', async ({ page }, info) => {
   await expect(page.getByRole('heading', { name: 'Field', exact: true })).toBeVisible();
   await page.locator('picture img').evaluate((image: HTMLImageElement) => image.decode());
+  const edge = await page.locator('picture').evaluate((el) => {
+    const layer = getComputedStyle(el, '::after');
+    return { startsAt: parseFloat(layer.top) / el.clientHeight, opacity: layer.opacity };
+  });
+  expect(edge.opacity).toBe('1');
+  expect(edge.startsAt).toBeCloseTo(info.project.name === 'phone' ? 0.77 : 0.68, 2);
   await page.screenshot({ path: info.outputPath('site.png'), fullPage: true });
   for (const width of [320, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 });

@@ -47,9 +47,15 @@ button:disabled {
   height: clamp(540px, 54vw, 100svh);
   position: relative;
   isolation: isolate;
+  overflow: hidden;
   background: #d5eaff;
 }
-picture,
+picture {
+  --cut: 68%;
+  position: absolute;
+  inset: 0 0 -11%;
+  z-index: -1;
+}
 picture img {
   position: absolute;
   inset: 0;
@@ -59,7 +65,16 @@ picture img {
 }
 picture img {
   object-fit: cover;
-  object-position: 95% 68%;
+  object-position: 95% var(--cut);
+}
+/* A separate, opaque slice of meadow occludes the unbroken glass.
+   Keep the cut in source coordinates so cover crops cannot move the seam. */
+picture::after {
+  content: '';
+  position: absolute;
+  inset: var(--cut) 0 0;
+  background: url(/field.webp) center bottom / auto 790% no-repeat;
+  pointer-events: none;
 }
 header,
 .caption,
@@ -197,8 +212,16 @@ small {
   .hero {
     height: max(680px, min(100svh, 225vw), 142vw);
   }
+  picture {
+    --cut: 77%;
+    inset: auto 0 -4%;
+    height: max(104%, 216.67vw);
+  }
   picture img {
-    object-position: center bottom;
+    object-position: center var(--cut);
+  }
+  picture::after {
+    background-size: auto 790%;
   }
   .intro {
     top: 30%;
