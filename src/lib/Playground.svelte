@@ -131,6 +131,8 @@
     showStats: true,
     backgroundPlayback: true,
     youtubeInput: '',
+    youtubeLoop: false,
+    youtubePrivate: true,
     youtubeUrl: '',
     youtubeError: false,
     useProgress: false,
