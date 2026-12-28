@@ -7,14 +7,16 @@ test('Expression cycles through five contours and responds to the slider', async
   const contour = () => mark.evaluate((el) => getComputedStyle(el).clipPath);
   const original = await contour();
   const shapes = new Set<string>();
+  const colors = new Set<string>();
   for (const name of ['Bloom', 'Glint', 'Sunburst', 'Clover', 'Orbit']) {
     await expect(button).toHaveAccessibleName('Change shape, currently ' + name);
     await expect(mark).toHaveCSS('background-image', 'none');
-    await expect(mark).toHaveCSS('background-color', 'rgb(172, 160, 247)');
+    colors.add(await mark.evaluate((el) => getComputedStyle(el).backgroundColor));
     shapes.add(await contour());
     await button.click();
   }
   expect(shapes.size).toBe(5);
+  expect(colors.size).toBe(5);
   expect(await contour()).toBe(original);
   await page.getByRole('slider').press('End');
   await expect.poll(contour).not.toBe(original);
@@ -23,4 +25,25 @@ test('Expression cycles through five contours and responds to the slider', async
   await button.screenshot({
     path: 'test-results/expression-' + page.viewportSize()?.width + '.png',
   });
+});
+
+test('workspace marks reflect selection and completion', async ({ page }) => {
+  await page.goto('/#examples');
+  await page.waitForLoadState('networkidle');
+  const groups = page.locator('.group');
+  const first = groups.first().locator('.mark');
+  const second = groups.last().locator('.mark');
+  await expect(first).toHaveAttribute('data-shape', 'Bloom');
+  await expect(second).toHaveAttribute('data-shape', 'Sunburst');
+  const previous = await second.evaluate((el) => getComputedStyle(el).clipPath);
+  await groups.last().getByRole('button').click();
+  await expect(second).not.toHaveCSS('clip-path', previous);
+  for (const box of await groups.first().getByRole('checkbox').all()) await box.check();
+  await expect(first).toHaveAttribute('data-shape', 'Clover');
+  const wave = page.locator('#examples .indicator path');
+  await expect(wave).toHaveCSS('animation-name', 'none');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const position = () => wave.evaluate((el) => getComputedStyle(el).transform);
+  const initial = await position();
+  await expect.poll(position).not.toBe(initial);
 });

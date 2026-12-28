@@ -2,61 +2,10 @@
   import { Shuffle } from '@lucide/svelte';
 
   let { amount }: { amount: number } = $props();
-  const shapes = [
-    {
-      name: 'Bloom',
-      lobes: 6,
-      depth: 0.46,
-      power: 0.62,
-      angle: 0,
-      hole: 16,
-    },
-    {
-      name: 'Glint',
-      lobes: 4,
-      depth: 0.66,
-      power: 3,
-      angle: 0,
-      hole: 0,
-    },
-    {
-      name: 'Sunburst',
-      lobes: 14,
-      depth: 0.29,
-      power: 1,
-      angle: 0,
-      hole: 26,
-    },
-    {
-      name: 'Clover',
-      lobes: 4,
-      depth: 0.57,
-      power: 0.48,
-      angle: 45,
-      hole: 0,
-    },
-    {
-      name: 'Orbit',
-      lobes: 3,
-      depth: 0.42,
-      power: 0.8,
-      angle: 0,
-      hole: 33,
-    },
-  ];
+  import FieldMark from './FieldMark.svelte';
+  import { shapes } from './shapes';
   let index = $state(0);
   let shape = $derived(shapes[index]);
-
-  // Matching vertex counts let the browser interpolate each contour, even mid-transition.
-  const contour = $derived.by(() => {
-    const depth = shape.depth * (0.55 + amount / 125);
-    return Array.from({ length: 336 }, (_, i) => {
-      const a = (i / 336) * 2 * Math.PI;
-      const petal = (1 + Math.cos(shape.lobes * a)) / 2;
-      const r = 49 * (1 - depth * (1 - petal ** shape.power));
-      return (50 + r * Math.sin(a)).toFixed(2) + '% ' + (50 - r * Math.cos(a)).toFixed(2) + '%';
-    }).join(',');
-  });
 </script>
 
 <button
@@ -64,13 +13,7 @@
   aria-label={'Change shape, currently ' + shape.name}
   onclick={() => (index = (index + 1) % shapes.length)}
 >
-  <span
-    class="mark"
-    style:clip-path={'polygon(' + contour + ')'}
-    style:rotate={shape.angle + 'deg'}
-  >
-    <span style:width={shape.hole + '%'}></span>
-  </span>
+  <span class="figure"><FieldMark name={shape.name} {amount} /></span>
   <span class="shuffle"><Shuffle size={16} /></span>
 </button>
 
@@ -85,22 +28,11 @@
     margin-bottom: 16px;
     display: flex;
   }
-  .mark {
-    background: #aca0f7;
-    display: grid;
-    place-items: center;
+  .figure {
+    --surface: #eef4f8;
     height: 85%;
     aspect-ratio: 1;
-    transition:
-      clip-path 0.56s cubic-bezier(0.3, 1.48, 0.4, 1),
-      rotate 0.55s ease,
-      transform 0.35s ease;
-  }
-  .mark span {
-    aspect-ratio: 1;
-    border-radius: 50%;
-    background: #eef4f8;
-    transition: width 0.4s ease;
+    transition: transform 0.35s ease;
   }
   .shuffle {
     position: absolute;
@@ -113,17 +45,17 @@
     color: #185572;
   }
   @media (prefers-reduced-motion: no-preference) {
-    button:is(:hover, :focus-visible) .mark {
+    button:is(:hover, :focus-visible) .figure {
       transform: rotate(12deg) scale(1.06);
     }
-    button:active .mark {
+    button:active .figure {
       transform: rotate(-14deg) scale(0.86);
     }
     @supports (animation-timeline: view()) {
       button {
         view-timeline-name: --bloom;
       }
-      .mark {
+      .figure {
         animation: blossom ease-out backwards;
         animation-timeline: --bloom;
         animation-range: entry 0% entry 95%;

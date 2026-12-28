@@ -45,9 +45,18 @@ test('live controls', async ({ page }, info) => {
   await expect(page.getByText('Viewing this month')).toBeVisible();
 });
 test('create and filter an issue', async ({ page }) => {
+  const backlog = page.getByRole('button', { name: /Backlog/ });
+  await expect(page.getByRole('button', { name: /In Progress/ })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await backlog.click();
+  await expect(backlog).toHaveAttribute('aria-pressed', 'true');
+  await page.getByLabel('Issue priority').selectOption('Low');
   await page.getByLabel('Issue title').fill('Review glass artwork');
   await page.getByText('Add issue', { exact: true }).click();
-  await page.getByRole('checkbox', { name: /Review glass artwork/ }).check();
+  await expect(backlog).toContainText('4');
+  await page.getByRole('checkbox', { name: /Review glass artwork.*Low/ }).check();
   await page.getByRole('switch', { name: 'Hide done' }).click();
   await expect(page.getByText('Review glass artwork')).toHaveCount(0);
   await page.getByRole('button', { name: 'Appearance' }).click();

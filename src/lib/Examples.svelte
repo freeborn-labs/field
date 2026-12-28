@@ -1,4 +1,5 @@
 <script lang="ts">
+  import FieldMark from './FieldMark.svelte';
   import FieldTabs from './FieldTabs.svelte';
   import FieldButton from './FieldButton.svelte';
   import FieldSwitch from './FieldSwitch.svelte';
@@ -6,12 +7,42 @@
     compact = $state(false),
     filter = $state(false),
     title = $state('');
-  let issues = $state(
-    ['Refine the focus ring', 'Tune page transitions', 'Build the color picker'].map((text, i) => ({
-      text,
-      done: i === 1,
+  const groups = ['In Progress', 'Backlog'] as const;
+  const priorities = ['High', 'Medium', 'Low'] as const;
+  type Group = (typeof groups)[number];
+  type Priority = (typeof priorities)[number];
+  let active = $state<Group>('In Progress');
+  let priority = $state<Priority>('Medium');
+  let issues = $state<
+    { id: number; text: string; group: Group; priority: Priority; done: boolean }[]
+  >([
+    { id: 104, text: 'Refine the focus ring', group: 'In Progress', priority: 'High', done: false },
+    {
+      id: 105,
+      text: 'Tune page transitions',
+      group: 'In Progress',
+      priority: 'Medium',
+      done: false,
+    },
+    {
+      id: 106,
+      text: 'Build the color picker',
+      group: 'In Progress',
+      priority: 'Medium',
+      done: false,
+    },
+    { id: 201, text: 'Document corner curves', group: 'Backlog', priority: 'High', done: false },
+    { id: 202, text: 'Review reduced motion', group: 'Backlog', priority: 'Medium', done: false },
+    { id: 203, text: 'Test compact navigation', group: 'Backlog', priority: 'Low', done: false },
+  ]);
+  const sections = $derived(
+    groups.map((group) => ({
+      group,
+      complete: issues.every((issue) => issue.group !== group || issue.done),
+      rows: issues.filter((issue) => issue.group === group && (!filter || !issue.done)),
     })),
   );
+  let nextId = 204;
   let album = $state('Daylight');
   const moods: Record<string, string> = {
     Daylight: 'none',
@@ -36,7 +67,13 @@
           onsubmit={(e) => {
             e.preventDefault();
             if (title.trim()) {
-              issues.push({ text: title.trim(), done: false });
+              issues.push({
+                id: nextId++,
+                group: active,
+                priority,
+                text: title.trim(),
+                done: false,
+              });
               title = '';
             }
           }}
@@ -47,16 +84,39 @@
             maxlength="96"
             bind:value={title}
           />
+          <select aria-label="Issue priority" bind:value={priority}>
+            {#each priorities as level}<option>{level}</option>{/each}
+          </select>
           <FieldButton type="submit" disabled={!title.trim()}>Add issue</FieldButton>
         </form>
-        {#each issues as issue, i}
-          {#if !filter || !issue.done}
-            <label class={['issue', { compact }]}>
-              <input type="checkbox" bind:checked={issue.done} /><small>FLD-{104 + i}</small><span>
-                {issue.text}
-              </span>
-            </label>
-          {/if}
+        {#each sections as { group, rows, complete } (group)}
+          <div class="group">
+            <h4>
+              <button
+                aria-pressed={active === group}
+                title={`Add new issues to ${group}`}
+                onclick={() => (active = group)}
+              >
+                <span class="symbol">
+                  <FieldMark
+                    name={complete ? 'Clover' : group === 'In Progress' ? 'Bloom' : 'Sunburst'}
+                    active={complete || active === group}
+                    {complete}
+                    amount={70}
+                  />
+                </span>
+                {group} <span>{rows.length}</span>
+              </button>
+            </h4>
+            {#each rows as issue (issue.id)}
+              <label class={['issue', { compact }]}>
+                <input type="checkbox" bind:checked={issue.done} />
+                <small>FLD-{issue.id}</small>
+                <span>{issue.text}</span>
+                <span class="priority" data-priority={issue.priority}>{issue.priority}</span>
+              </label>
+            {/each}
+          </div>
         {/each}
         {#if filter && issues.every((issue) => issue.done)}<p>All issues complete.</p>{/if}
         <small aria-live="polite">
@@ -99,8 +159,51 @@
     display: grid;
     gap: 16px;
   }
-  .issue {
+  h4 {
+    margin: 0;
+    border-bottom: 1px solid var(--divider);
+  }
+  h4 button {
+    font-size: 1.2rem;
+    font-weight: 550;
+    gap: 14px;
+    min-height: 52px;
+  }
+  h4 span {
+    font-weight: 400;
+    color: var(--secondary);
+  }
+  .symbol {
+    width: 30px;
+    height: 30px;
+    transition: transform 0.35s ease;
+  }
+  button:hover .symbol {
+    transform: rotate(18deg);
+  }
+  .priority {
     display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.925rem;
+  }
+  .priority::before {
+    content: '';
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #f2c44e;
+  }
+  [data-priority='High']::before {
+    background: #f37466;
+  }
+  [data-priority='Low']::before {
+    background: #7bbd71;
+  }
+  .issue {
+    display: grid;
+    grid-template-columns: 20px 6rem minmax(0, 1fr) 16%;
+    padding-left: 32px;
     align-items: center;
     gap: 16px;
     min-height: 55px;
@@ -117,12 +220,22 @@
     white-space: nowrap;
   }
   input[type='checkbox'] {
-    accent-color: var(--focus);
+    appearance: none;
+    margin: 0;
+    border: 2px solid #9ca6ae;
+    border-radius: 50%;
     width: 20px;
     height: 20px;
     flex-shrink: 0;
   }
-  input:checked ~ span {
+  .group:has([aria-pressed='true']) input {
+    border-color: #329cdb;
+  }
+  input[type='checkbox']:checked {
+    background: var(--focus);
+    box-shadow: inset 0 0 0 3px white;
+  }
+  input:checked ~ span:not(.priority) {
     text-decoration: line-through;
     color: var(--secondary);
   }
@@ -150,6 +263,16 @@
   @media (max-width: 580px) {
     form input {
       flex-basis: 100%;
+    }
+    .issue {
+      grid-template-columns: 20px minmax(0, 1fr) 5rem;
+      gap: 8px;
+      padding: 6px 0;
+      font-size: 0.9rem;
+    }
+    .priority {
+      font-size: 0.83rem;
+      gap: 6px;
     }
     .issue small {
       display: none;
