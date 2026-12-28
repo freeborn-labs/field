@@ -31,7 +31,7 @@
 <div style={colors}>
   <div class="hero" id="top">
     <picture>
-      <source media="(max-aspect-ratio: 6/5)" srcset="/tall.webp" /><img
+      <source media="(max-aspect-ratio: 1/1)" srcset="/tall.webp" /><img
         src="/field.webp"
         alt=""
         fetchpriority="high"

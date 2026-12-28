@@ -2,24 +2,32 @@
   import FieldButton from './FieldButton.svelte';
   import FieldSwitch from './FieldSwitch.svelte';
   import FieldTabs from './FieldTabs.svelte';
-  const snippets: Record<string, string> = {
-    Button: '<FieldButton onclick={save}>Save changes</FieldButton>',
-    Switch: '<FieldSwitch label="Notifications" bind:checked />',
-    Tabs: '<FieldTabs label="Period" items={["Day", "Week", "Month"]} bind:value />',
-  };
-  let selected = $state('Button'),
+  const choices = ['Button', 'Switch', 'Tabs'] as const;
+  let selected = $state<(typeof choices)[number]>('Button'),
     quiet = $state(false),
     disabled = $state(false),
     checked = $state(true),
     period = $state('Week'),
     count = $state(0);
   let copied = $state('');
+  const disabledProp = $derived(disabled ? ' disabled' : '');
+  const markup = $derived(
+    {
+      Button:
+        '<FieldButton' +
+        (quiet ? ' variant="quiet"' : '') +
+        disabledProp +
+        ' onclick={save}>Save changes</FieldButton>',
+      Switch: '<FieldSwitch label="Notifications" bind:checked' + disabledProp + ' />',
+      Tabs: '<FieldTabs label="Period" items={["Day", "Week", "Month"]} bind:value />',
+    }[selected],
+  );
   let code = $derived('import Field' + selected + " from '../lib/Field" + selected + ".svelte';");
 </script>
 
 <div class="play">
   <div class="choices">
-    {#each Object.keys(snippets) as item}
+    {#each choices as item}
       <button
         aria-pressed={item === selected}
         onclick={() => {
@@ -56,7 +64,7 @@
       <strong>Svelte usage</strong><button
         onclick={async () => {
           try {
-            await navigator.clipboard.writeText(snippets[selected]);
+            await navigator.clipboard.writeText(markup);
             copied = 'Copied';
           } catch {
             copied = 'Select code below';
@@ -69,7 +77,7 @@
     <pre><code
         >{code}
 
-{snippets[selected]}</code
+{markup}</code
       ></pre>
   </div>
 </div>

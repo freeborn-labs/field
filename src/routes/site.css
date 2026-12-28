@@ -184,7 +184,7 @@ small {
   color: var(--secondary);
   font-size: 14px;
 }
-@media (min-aspect-ratio: 6/5) and (max-aspect-ratio: 8/5) {
+@media (min-aspect-ratio: 1/1) and (max-aspect-ratio: 8/5) {
   .hero {
     height: 55vw;
     min-height: 420px;
@@ -193,9 +193,9 @@ small {
     left: 5%;
   }
 }
-@media (max-aspect-ratio: 6/5) {
+@media (max-aspect-ratio: 1/1) {
   .hero {
-    height: max(720px, 100svh);
+    height: max(680px, min(100svh, 225vw), 142vw);
   }
   picture img {
     object-position: center bottom;
@@ -249,12 +249,12 @@ small {
     flex-wrap: wrap;
   }
 }
-@media (max-aspect-ratio: 6/5) and (min-aspect-ratio: 3/5) {
-  picture img {
-    object-fit: fill;
+@media (max-aspect-ratio: 1/1) and (min-aspect-ratio: 3/5) {
+  .intro {
+    top: 24%;
   }
 }
-@media (max-width: 600px) and (min-aspect-ratio: 6/5) {
+@media (max-width: 600px) and (min-aspect-ratio: 1/1) {
   h1 {
     font-size: 64px;
   }

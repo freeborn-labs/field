@@ -25,7 +25,7 @@
 </div>
 <div class="panel">
   <div class="preview">
-    <div class="sky" style:filter={demo === 'Workspace' ? 'none' : moods[album]}></div>
+    <div class="sky" style:filter={moods[album]}></div>
     <div class="inside">
       {#if demo === 'Workspace'}
         <div class="row">

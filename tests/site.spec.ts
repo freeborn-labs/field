@@ -36,3 +36,12 @@ test('create and filter an issue', async ({ page }) => {
   await page.getByRole('button', { name: 'Workspace' }).click();
   await expect(page.locator('.compact').first()).toBeVisible();
 });
+
+test('tablet artwork preserves its proportions', async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 1024 });
+  const art = page.locator('picture img');
+  await expect(art).toHaveCSS('object-fit', 'cover');
+  await expect
+    .poll(() => art.evaluate((el: HTMLImageElement) => el.currentSrc))
+    .toContain('tall.webp');
+});
