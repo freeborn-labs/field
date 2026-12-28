@@ -558,7 +558,7 @@
       </button>
     {/each}
   </div>
-  <div class="panel">
+  <div class={['panel', { 'progress-panel': selected === 'Progress' }]}>
     <div class="row">
       <h3>{selected}</h3>
       <button
@@ -1189,6 +1189,25 @@
     border-radius: 18px;
     padding: 20px 12px;
     margin-bottom: 12px;
+  }
+  .progress-panel {
+    position: relative;
+    top: auto;
+  }
+  .progress-panel .stage {
+    min-height: 116px;
+    padding-block: 16px;
+  }
+  @media (min-height: 520px) {
+    .progress-panel .stage {
+      position: sticky;
+      top: 8px;
+      z-index: 2;
+      box-shadow: 0 4px 16px rgb(16 42 58 / 6%);
+    }
+    .progress-panel .options :global(:is(input, select, button)) {
+      scroll-margin-top: 152px;
+    }
   }
   .stage.cover {
     padding: 0;
