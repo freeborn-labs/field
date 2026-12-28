@@ -93,6 +93,8 @@
     volume: 65,
     period: 'Week',
     progress: 40,
+    animated: false,
+    progressSpeed: 1,
     shape: 0,
     hover: true,
     count: 0,
@@ -191,7 +193,10 @@
           `<FieldTabs label="Period" items={${json(periods)}} bind:value />`,
         ];
       case 'Progress':
-        return ['', `<FieldProgress label="Uploading" value={${demo.progress}} />`];
+        return [
+          '',
+          `<FieldProgress label="Uploading" value={${demo.progress}}${demo.animated ? ` animated flowSpeed={${demo.progressSpeed}}` : ''} />`,
+        ];
       case 'Superellipse':
         return ['', `<FieldSuperellipse power={${demo.power}}>FL</FieldSuperellipse>`];
       case 'Mark':
@@ -385,7 +390,12 @@
         <FieldTabs label="Period" items={periods} bind:value={demo.period} />
         <small>Viewing this {demo.period.toLowerCase()}</small>
       {:else if selected === 'Progress'}
-        <FieldProgress label="Uploading" value={demo.progress} />
+        <FieldProgress
+          label="Uploading"
+          value={demo.progress}
+          animated={demo.animated}
+          flowSpeed={demo.progressSpeed}
+        />
       {:else if selected === 'Superellipse'}
         <FieldSuperellipse power={demo.power}>FL</FieldSuperellipse>
       {:else}
@@ -421,6 +431,21 @@
           <FieldSelect label="Priority" items={priorities} bind:value={demo.priority} />
         {:else if selected === 'Progress'}
           <FieldSlider label="Completion" bind:value={demo.progress} />
+          <FieldSwitch label="Animate" bind:checked={demo.animated} />
+          {#if demo.animated}
+            <label class="curve">
+              Flow speed
+              <span aria-hidden="true">{demo.progressSpeed}×</span>
+              <input
+                type="range"
+                min="0"
+                max="3"
+                step="0.05"
+                bind:value={demo.progressSpeed}
+                aria-valuetext={demo.progressSpeed + ' times'}
+              />
+            </label>
+          {/if}
         {:else if selected === 'Mark'}
           <FieldSwitch label="Hover animation" bind:checked={demo.hover} />
           {#each shapes as entry, i}
@@ -539,6 +564,9 @@
     grid-template-columns: 1fr auto;
     max-width: 360px;
     margin: 12px 0;
+  }
+  .options .curve {
+    width: min(320px, 100%);
   }
   .curve input {
     grid-column: 1/-1;

@@ -113,3 +113,27 @@ test('Superellipse adjusts control corners and the standalone shape', async ({ p
   await expect(outline).toHaveAttribute('points', points!);
   await panel.screenshot({ path: info.outputPath('superellipse.png') });
 });
+
+test('progress motion respects speed, toggle and reduced motion', async ({ page }) => {
+  await page.goto('/#components');
+  await page.waitForLoadState('networkidle');
+  const panel = page.locator('#components');
+  await panel.getByRole('button', { name: 'Progress', exact: true }).click();
+  const toggle = panel.getByRole('switch', { name: 'Animate' });
+  const bar = panel.getByRole('progressbar');
+  const wave = bar.locator('path').first();
+  await toggle.click();
+  await expect(wave).toHaveCSS('animation-name', 'none');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect(wave).toHaveCSS('animation-duration', '2.9s');
+  const speed = panel.getByRole('slider', { name: 'Flow speed' });
+  await speed.press('End');
+  await expect(panel.locator('code')).toContainText('animated flowSpeed={3}');
+  compile(await panel.locator('code').innerText(), { generate: false });
+  await expect(bar).toHaveAttribute('aria-valuenow', '40');
+  await speed.press('Home');
+  await expect(wave).toHaveCSS('animation-name', 'none');
+  await speed.press('End');
+  await toggle.click();
+  await expect(wave).toHaveCSS('animation-name', 'none');
+});
