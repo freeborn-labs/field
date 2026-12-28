@@ -1,5 +1,7 @@
 <script lang="ts">
+  import { curve } from './curve.js';
   let {
+    superellipse,
     label,
     value = $bindable(50),
     disabled = false,
@@ -7,11 +9,12 @@
     label: string;
     value?: number;
     disabled?: boolean;
+    superellipse?: boolean | number;
   } = $props();
 </script>
 
 <label data-field>
-  <span>{label} <b aria-hidden="true">{value}%</b></span>
+  <span>{label} <b aria-hidden="true" {...curve(superellipse, 16)}>{value}%</b></span>
   <input type="range" min="0" max="100" bind:value {disabled} aria-valuetext={value + '%'} />
 </label>
 

@@ -7,11 +7,11 @@ Field is the Svelte 5 design system for Freeborn Labs. This repository contains 
 Use a Svelte 5.63+ project with Svelte-aware bundling, such as SvelteKit. Choose one command for the versioned GitHub release.
 
 ```sh
-pnpm add https://github.com/freeborn-labs/field/releases/download/v0.1.1/freeborn-labs-field-0.1.1.tgz
+pnpm add https://github.com/freeborn-labs/field/releases/download/v0.2.0/freeborn-labs-field-0.2.0.tgz
 ```
 
 ```sh
-npm install https://github.com/freeborn-labs/field/releases/download/v0.1.1/freeborn-labs-field-0.1.1.tgz
+npm install https://github.com/freeborn-labs/field/releases/download/v0.2.0/freeborn-labs-field-0.2.0.tgz
 ```
 
 Import the shared stylesheet once in your layout or entry point. Field inherits the app font. The showcase uses Inter.
@@ -37,7 +37,12 @@ Import the shared stylesheet once in your layout or entry point. Field inherits 
 | FieldSlider                | label, bind:value (0–100), disabled                           |
 | FieldTabs                  | label, items, bind:value (one item)                           |
 | FieldProgress              | label, value (0–100)                                          |
+| FieldSuperellipse          | power, size (pixels), children                                |
 | FieldMark                  | name, amount, active, complete, hover                         |
+
+Use `<FieldButton superellipse>Save</FieldButton>` for the default exponent of 4 or `superellipse={5}` for squarer corners. Button, Switch, Checkbox, Text, Chips and the Slider value badge accept this prop. Omit it or set it to false to keep the original shape. The range runs from 2 (round) to 6 (squarer). Browsers without CSS corner-shape use a rounded approximation.
+
+For an icon or initials, `<FieldSuperellipse size={64} power={4}>FL</FieldSuperellipse>` draws the same SVG curve as Foundations. Set `--field-fill` on an ancestor to change its color.
 
 Pass `<FieldMark name="Bloom" hover />` to enable tilt and press feedback. Bind the setting with `hover={enabled}`. It defaults to false, responds to keyboard focus on a containing button and respects reduced motion.
 
@@ -45,7 +50,7 @@ Give FieldMark a parent with a width and height and provide a visible label for 
 
 ## Build the package
 
-After installing the development dependencies, run `npm pack` to build the release tarball. Run `node scripts/test-package.mjs` to install it in a temporary app, check types and build all nine components. The package excludes showcase pages, artwork and demo data.
+After installing the development dependencies, run `npm pack` to build the release tarball. Run `node scripts/test-package.mjs` to install it in a temporary app, check types and build all ten components. The package excludes showcase pages, artwork and demo data.
 
 ## Development
 

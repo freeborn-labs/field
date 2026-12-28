@@ -1,6 +1,8 @@
 <script lang="ts">
+  import { curve } from './curve.js';
   import { Check } from '@lucide/svelte';
   let {
+    superellipse,
     label,
     checked = $bindable(false),
     disabled = false,
@@ -8,12 +10,13 @@
     label: string;
     checked?: boolean;
     disabled?: boolean;
+    superellipse?: boolean | number;
   } = $props();
 </script>
 
 <label data-field>
   <input type="checkbox" bind:checked {disabled} />
-  <span><Check aria-hidden="true" size={17} strokeWidth={3} /></span>
+  <span {...curve(superellipse, 12)}><Check aria-hidden="true" size={17} strokeWidth={3} /></span>
   {label}
 </label>
 

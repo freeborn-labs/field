@@ -54,3 +54,11 @@
     transition: none !important;
   }
 }
+
+/* Keep borders and focus rings on the native element. */
+@supports (corner-shape: superellipse(2)) {
+  [data-field-curve] {
+    --field-corner: var(--field-radius);
+    corner-shape: superellipse(var(--field-power));
+  }
+}

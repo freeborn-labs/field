@@ -8,3 +8,4 @@ export { default as FieldSwitch } from './FieldSwitch.svelte';
 export { default as FieldTabs } from './FieldTabs.svelte';
 export { default as FieldText } from './FieldText.svelte';
 export { shapes } from './shapes.js';
+export { default as FieldSuperellipse } from './FieldSuperellipse.svelte';

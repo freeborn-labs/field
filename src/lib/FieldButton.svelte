@@ -1,6 +1,8 @@
 <script lang="ts">
+  import { curve } from './curve.js';
   import type { Snippet } from 'svelte';
   let {
+    superellipse,
     children,
     onclick,
     disabled = false,
@@ -10,12 +12,20 @@
     children: Snippet;
     onclick?: () => void;
     disabled?: boolean;
+    superellipse?: boolean | number;
     variant?: 'primary' | 'quiet';
     type?: 'button' | 'submit';
   } = $props();
 </script>
 
-<button data-field class={{ quiet: variant === 'quiet' }} {type} {disabled} {onclick}>
+<button
+  data-field
+  {...curve(superellipse, 22)}
+  class={{ quiet: variant === 'quiet' }}
+  {type}
+  {disabled}
+  {onclick}
+>
   {@render children()}
 </button>
 

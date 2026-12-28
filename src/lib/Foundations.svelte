@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Pause, Play } from '@lucide/svelte';
   import { prefersReducedMotion } from 'svelte/motion';
+  import { outline } from './curve.js';
   import tokens from './tokens.json';
   import Expression from './Expression.svelte';
   let paused = $derived(prefersReducedMotion.current);
@@ -18,15 +19,6 @@
     const bend = amount * (0.42 - index * 0.025);
     return `M 6 ${44 + index * 8} q 37 ${-bend} 74 0 t 74 0 74 0 74 0`;
   }
-
-  function outline(power: number) {
-    const curve = (v: number) => Math.sign(v) * Math.abs(v) ** (2 / power);
-    return Array.from({ length: 160 }, (_, i) => {
-      const a = (i * Math.PI) / 80;
-      const r = 46;
-      return [80 + r * curve(Math.cos(a)), 60 + r * curve(Math.sin(a))].join(',');
-    }).join(' ');
-  }
 </script>
 
 <div class="grid">
@@ -37,7 +29,7 @@
       {:else}
         <svg viewBox="0 0 160 120" aria-hidden="true">
           {#if i === 0}
-            <polygon points={outline(2 + amount / 25)} fill="#9ecff9" />
+            <polygon points={outline(2 + amount / 25, 80, 60, 46)} fill="#9ecff9" />
           {:else if i === 1}
             <clipPath id={waveClip}><rect x="6" width="148" height="120" /></clipPath>
             <g

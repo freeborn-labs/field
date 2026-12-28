@@ -1,9 +1,16 @@
 <script lang="ts">
+  import { curve } from './curve.js';
   let {
+    superellipse,
     checked = $bindable(false),
     label,
     disabled = false,
-  }: { checked?: boolean; label: string; disabled?: boolean } = $props();
+  }: {
+    checked?: boolean;
+    label: string;
+    disabled?: boolean;
+    superellipse?: boolean | number;
+  } = $props();
 </script>
 
 <button
@@ -14,7 +21,7 @@
   {disabled}
   onclick={() => (checked = !checked)}
 >
-  {label}<span></span>
+  {label}<span {...curve(superellipse, 14)}></span>
 </button>
 
 <style>
@@ -40,6 +47,10 @@
     height: 20px;
     border-radius: 50%;
     transition: transform 0.22s;
+  }
+  span[data-field-curve]::after {
+    border-radius: inherit;
+    corner-shape: inherit;
   }
   [aria-checked='true'] span {
     background: var(--focus);

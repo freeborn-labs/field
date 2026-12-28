@@ -9,6 +9,7 @@
     SlidersHorizontal,
     Waves,
     Flower,
+    Squircle,
     Copy,
     RotateCcw,
   } from '@lucide/svelte';
@@ -17,6 +18,7 @@
     FieldCheckbox,
     FieldChips,
     FieldMark,
+    FieldSuperellipse,
     FieldProgress,
     FieldSlider,
     FieldSwitch,
@@ -35,6 +37,7 @@
     ['Tabs', PanelsTopLeft, 'Switch views while the wave follows your selection.'],
     ['Progress', Waves, 'Show how much of a task is complete.'],
     ['Mark', Flower, 'Pair a shape with a label so status stays clear without color.'],
+    ['Superellipse', Squircle, 'Frame an icon or initials. A higher exponent squares the corners.'],
   ] as const;
   let current = $state.raw<(typeof choices)[number]>(choices[0]);
   const selected = $derived(current[0]);
@@ -42,6 +45,8 @@
   const filters = ['Design', 'Code', 'Docs'];
   const defaults = () => ({
     quiet: false,
+    curved: false,
+    power: 4,
     disabled: false,
     checked: true,
     include: false,
@@ -58,41 +63,43 @@
   let copied = $state('');
   let copiedCode = $state('');
   const shape = $derived(shapes[demo.shape].name);
-  const canDisable = $derived(!['Tabs', 'Progress', 'Mark'].includes(selected));
+  const canDisable = $derived(!['Tabs', 'Progress', 'Mark', 'Superellipse'].includes(selected));
   const disabled = $derived(demo.disabled ? ' disabled' : '');
 
+  const curveProp = $derived(demo.curved ? ` superellipse={${demo.power}}` : '');
+  const superellipse = $derived(demo.curved ? demo.power : false);
   function example() {
     const json = (v: unknown) => JSON.stringify(v).replaceAll('<', '\\u003c');
     switch (selected) {
       case 'Button':
         return [
           'let count = $state(0);',
-          `<FieldButton${demo.quiet ? ' variant="quiet"' : ''}${disabled} onclick={() => count++}>Save changes</FieldButton>\n<p>Saved · {count}</p>`,
+          `<FieldButton${demo.quiet ? ' variant="quiet"' : ''}${curveProp}${disabled} onclick={() => count++}>Save changes</FieldButton>\n<p>Saved · {count}</p>`,
         ];
       case 'Switch':
         return [
           `let checked = $state(${demo.checked});`,
-          `<FieldSwitch label="Notifications" bind:checked${disabled} />`,
+          `<FieldSwitch label="Notifications" bind:checked${curveProp}${disabled} />`,
         ];
       case 'Checkbox':
         return [
           `let checked = $state(${demo.include});`,
-          `<FieldCheckbox label="Include notes" bind:checked${disabled} />`,
+          `<FieldCheckbox label="Include notes" bind:checked${curveProp}${disabled} />`,
         ];
       case 'Text':
         return [
           `let value = $state(${json(demo.title)});`,
-          `<FieldText label="Project name" maxlength={32} bind:value${disabled} />`,
+          `<FieldText label="Project name" maxlength={32} bind:value${curveProp}${disabled} />`,
         ];
       case 'Chips':
         return [
           `let value = $state<string[]>(${json(demo.tags)});`,
-          `<FieldChips label="Filter by topic" items={${json(filters)}} bind:value${disabled} />`,
+          `<FieldChips label="Filter by topic" items={${json(filters)}} bind:value${curveProp}${disabled} />`,
         ];
       case 'Slider':
         return [
           `let value = $state(${demo.volume});`,
-          `<FieldSlider label="Volume" bind:value${disabled} />`,
+          `<FieldSlider label="Volume" bind:value${curveProp}${disabled} />`,
         ];
       case 'Tabs':
         return [
@@ -101,6 +108,8 @@
         ];
       case 'Progress':
         return ['', `<FieldProgress label="Uploading" value={${demo.progress}} />`];
+      case 'Superellipse':
+        return ['', `<FieldSuperellipse power={${demo.power}}>FL</FieldSuperellipse>`];
       case 'Mark':
         return [
           '',
@@ -159,6 +168,7 @@
     <div class="stage">
       {#if selected === 'Button'}
         <FieldButton
+          {superellipse}
           disabled={demo.disabled}
           variant={demo.quiet ? 'quiet' : 'primary'}
           onclick={() => demo.count++}
@@ -167,15 +177,26 @@
         </FieldButton>
         <small aria-live="polite">{demo.count ? 'Saved · ' + demo.count : 'Press to try'}</small>
       {:else if selected === 'Switch'}
-        <FieldSwitch label="Notifications" bind:checked={demo.checked} disabled={demo.disabled} />
+        <FieldSwitch
+          label="Notifications"
+          bind:checked={demo.checked}
+          {superellipse}
+          disabled={demo.disabled}
+        />
         <small>Notifications {demo.checked ? 'on' : 'off'}</small>
       {:else if selected === 'Checkbox'}
-        <FieldCheckbox label="Include notes" bind:checked={demo.include} disabled={demo.disabled} />
+        <FieldCheckbox
+          label="Include notes"
+          bind:checked={demo.include}
+          {superellipse}
+          disabled={demo.disabled}
+        />
       {:else if selected === 'Text'}
         <FieldText
           label="Project name"
           maxlength={32}
           bind:value={demo.title}
+          {superellipse}
           disabled={demo.disabled}
         />
       {:else if selected === 'Chips'}
@@ -183,25 +204,34 @@
           label="Filter by topic"
           items={filters}
           bind:value={demo.tags}
+          {superellipse}
           disabled={demo.disabled}
         />
         <small>{demo.tags.length ? demo.tags.length + ' selected' : 'All topics'}</small>
       {:else if selected === 'Slider'}
-        <FieldSlider label="Volume" bind:value={demo.volume} disabled={demo.disabled} />
+        <FieldSlider
+          label="Volume"
+          bind:value={demo.volume}
+          {superellipse}
+          disabled={demo.disabled}
+        />
       {:else if selected === 'Tabs'}
         <FieldTabs label="Period" items={periods} bind:value={demo.period} />
         <small>Viewing this {demo.period.toLowerCase()}</small>
       {:else if selected === 'Progress'}
         <FieldProgress label="Uploading" value={demo.progress} />
+      {:else if selected === 'Superellipse'}
+        <FieldSuperellipse power={demo.power}>FL</FieldSuperellipse>
       {:else}
         <div class="symbol"><FieldMark name={shape} hover={demo.hover} /></div>
         <small aria-live="polite">{shape}</small>
       {/if}
     </div>
-    {#if selected !== 'Tabs'}
+    {#if selected !== 'Tabs' && selected !== 'Superellipse'}
       <div class="options">
         {#if selected === 'Button'}<FieldSwitch label="Quiet" bind:checked={demo.quiet} />{/if}
         {#if canDisable}
+          <FieldSwitch label="Superellipse" bind:checked={demo.curved} />
           <FieldSwitch label="Disabled" bind:checked={demo.disabled} />
         {:else if selected === 'Progress'}
           <FieldSlider label="Completion" bind:value={demo.progress} />
@@ -214,6 +244,13 @@
           {/each}
         {/if}
       </div>
+    {/if}
+    {#if selected === 'Superellipse' || (canDisable && demo.curved)}
+      <label class="curve">
+        Corner exponent
+        <span aria-hidden="true">{demo.power.toFixed(1)}</span>
+        <input type="range" min="2" max="6" step="0.1" bind:value={demo.power} />
+      </label>
     {/if}
     <div class="row">
       <strong>Svelte usage</strong>
@@ -228,7 +265,7 @@
 <style>
   .play {
     display: grid;
-    grid-template-columns: minmax(160px, 1fr) minmax(0, 4fr);
+    grid-template-columns: minmax(184px, 1fr) minmax(0, 4fr);
     gap: 24px;
   }
   .choices {
@@ -284,6 +321,19 @@
     border-bottom: 1px solid var(--divider);
     margin-bottom: 10px;
   }
+  .curve {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    max-width: 360px;
+    margin: 12px 0;
+  }
+  .curve input {
+    grid-column: 1/-1;
+  }
+  .curve span {
+    font-variant-numeric: tabular-nums;
+    color: var(--focus);
+  }
   .row button {
     color: var(--focus);
     font-size: 14px;
@@ -305,6 +355,9 @@
       grid-template-columns: repeat(3, 1fr);
       margin-bottom: 16px;
     }
+    .choices button:last-child {
+      grid-column: 1/-1;
+    }
     .choices button {
       font-size: 14px;
       padding: 0 3px;
@@ -321,7 +374,13 @@
       font-size: 12px;
     }
   }
-  @media (max-width: 410px) {
+  @media (max-width: 480px) {
+    .choices {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .choices button:last-child {
+      grid-column: auto;
+    }
     .choices :global(svg) {
       display: none;
     }

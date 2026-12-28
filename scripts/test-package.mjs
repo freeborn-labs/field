@@ -44,7 +44,8 @@ try {
     import tokens from '@freeborn-labs/field/tokens.json';
     import * as field from '@freeborn-labs/field';
   </script>
-  <field.FieldButton>Save</field.FieldButton>
+  <field.FieldSuperellipse power={5}>FL</field.FieldSuperellipse>
+  <field.FieldButton superellipse>Save</field.FieldButton>
   <field.FieldSwitch label="Alerts"/>
   <field.FieldCheckbox label="Share"/>
   <field.FieldChips label="Tags" items={['Web']}/>

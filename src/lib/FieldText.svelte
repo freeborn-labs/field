@@ -1,5 +1,7 @@
 <script lang="ts">
+  import { curve } from './curve.js';
   let {
+    superellipse,
     label,
     value = $bindable(''),
     disabled = false,
@@ -8,6 +10,7 @@
     label: string;
     value?: string;
     disabled?: boolean;
+    superellipse?: boolean | number;
     maxlength?: number;
   } = $props();
 </script>
@@ -18,7 +21,7 @@
         {value.length} / {maxlength}
       </small>{/if}
   </span>
-  <input type="text" bind:value {disabled} {maxlength} />
+  <input type="text" {...curve(superellipse, 24)} bind:value {disabled} {maxlength} />
 </label>
 
 <style>

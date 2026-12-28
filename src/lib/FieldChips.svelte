@@ -1,6 +1,8 @@
 <script lang="ts">
+  import { curve } from './curve.js';
   import { Check } from '@lucide/svelte';
   let {
+    superellipse,
     label,
     items,
     value = $bindable([]),
@@ -10,12 +12,14 @@
     items: string[];
     value?: string[];
     disabled?: boolean;
+    superellipse?: boolean | number;
   } = $props();
 </script>
 
 <div data-field role="group" aria-label={label}>
   {#each items as item}
     <button
+      {...curve(superellipse, 22)}
       type="button"
       {disabled}
       aria-pressed={value.includes(item)}

@@ -69,3 +69,47 @@ test('Mark hover is optional and respects reduced motion', async ({ page }) => {
   await mark.hover();
   await expect(mark).not.toHaveCSS('transform', 'none');
 });
+
+test('Superellipse adjusts control corners and the standalone shape', async ({ page }, info) => {
+  await page.goto('/#components');
+  await page.waitForLoadState('networkidle');
+  const panel = page.locator('#components');
+  const select = (name: string) => panel.getByRole('button', { name, exact: true }).click();
+  const power = panel.getByRole('slider', { name: 'Corner exponent' });
+  const target = panel.locator('.stage [data-field-curve]').first();
+  for (const name of ['Button', 'Switch', 'Checkbox', 'Text', 'Chips', 'Slider']) {
+    await select(name);
+    await expect(target).toHaveCount(0);
+    await panel.getByRole('switch', { name: 'Superellipse' }).click();
+    await expect(target).toHaveAttribute('data-field-curve', '4');
+    if (name === 'Checkbox') await panel.getByRole('checkbox').check();
+    const before = await target.evaluate(
+      (el) =>
+        getComputedStyle(el).getPropertyValue('corner-shape') || getComputedStyle(el).borderRadius,
+    );
+    await power.press('End');
+    await expect(target).toHaveAttribute('data-field-curve', '6');
+    await expect
+      .poll(() =>
+        target.evaluate(
+          (el) =>
+            getComputedStyle(el).getPropertyValue('corner-shape') ||
+            getComputedStyle(el).borderRadius,
+        ),
+      )
+      .not.toBe(before);
+    await expect(panel.locator('code')).toContainText('superellipse={6}');
+    compile(await panel.locator('code').innerText(), { generate: false });
+    await select('Reset preview');
+    await expect(target).toHaveCount(0);
+  }
+  await select('Superellipse');
+  const outline = panel.locator('.stage polygon');
+  const points = await outline.getAttribute('points');
+  await power.press('Home');
+  await expect(outline).not.toHaveAttribute('points', points!);
+  await expect(panel.locator('code')).toContainText('power={2}');
+  await select('Reset preview');
+  await expect(outline).toHaveAttribute('points', points!);
+  await panel.screenshot({ path: info.outputPath('superellipse.png') });
+});
