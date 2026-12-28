@@ -4,6 +4,9 @@
     'top-left',
     'top-center',
     'top-right',
+    'center-left',
+    'center',
+    'center-right',
     'bottom-left',
     'bottom-center',
     'bottom-right',
@@ -115,6 +118,22 @@
     top: calc(16px + env(safe-area-inset-top));
     --dy: calc(-100% - 16px - env(safe-area-inset-top));
   }
+  [data-position^='center'] {
+    top: 50%;
+    translate: 0 -50%;
+  }
+  [data-position='center-left'] {
+    --dx: calc(-100% - 16px - env(safe-area-inset-left));
+    --dy: 0px;
+  }
+  [data-position='center-right'] {
+    --dx: calc(100% + 16px + env(safe-area-inset-right));
+    --dy: 0px;
+  }
+  [data-position='center'] {
+    left: 50%;
+    translate: -50% -50%;
+  }
   [data-position^='bottom-'] {
     bottom: calc(16px + env(safe-area-inset-bottom));
     --dy: calc(100% + 16px + env(safe-area-inset-bottom));
@@ -136,7 +155,7 @@
   }
   @keyframes enter {
     from {
-      transform: translateY(var(--dy, 12px));
+      transform: translate(var(--dx, 0px), var(--dy, 12px));
     }
   }
   .toast {

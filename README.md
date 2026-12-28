@@ -7,11 +7,11 @@ Field is the Svelte 5 design system for Freeborn Labs. This repository contains 
 Use a Svelte 5.63+ project with Svelte-aware bundling, such as SvelteKit. Choose one command for the versioned GitHub release.
 
 ```sh
-pnpm add https://github.com/freeborn-labs/field/releases/download/v0.6.0/freeborn-labs-field-0.6.0.tgz
+pnpm add https://github.com/freeborn-labs/field/releases/download/v0.6.1/freeborn-labs-field-0.6.1.tgz
 ```
 
 ```sh
-npm install https://github.com/freeborn-labs/field/releases/download/v0.6.0/freeborn-labs-field-0.6.0.tgz
+npm install https://github.com/freeborn-labs/field/releases/download/v0.6.1/freeborn-labs-field-0.6.1.tgz
 ```
 
 Import the shared stylesheet once in your layout or entry point. Field inherits the app font. The showcase uses Inter.
@@ -62,7 +62,7 @@ Import the shared stylesheet once in your layout or entry point. Field inherits 
 ```
 
 Choose `inline` (default) or `top-left`, `top-center`, `top-right`,
-`bottom-left`, `bottom-center`, or `bottom-right`. Popups use the browser's
+`center-left`, `center`, `center-right`, `bottom-left`, `bottom-center`, or `bottom-right`. Popups use the browser's
 top layer. Set `duration` in milliseconds, or use `0` (default) to keep the
 toast open. Hover and keyboard focus suspend automatic dismissal. The full
 timer restarts when both leave. Set `animation="none"` to disable sliding.
