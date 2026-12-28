@@ -279,7 +279,7 @@ interactive FieldProgress track. You can also pass a configuration object.
   loop
   progress={{ trackStyle: 'tapered', animated: true, flowSpeed: 1.25 }}
   buttons={{
-    size: 36,
+    size: 44,
     superellipse: 4,
     center: true,
     hover: true,
