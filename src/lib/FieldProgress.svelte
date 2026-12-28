@@ -9,6 +9,10 @@
     flowSpeed = 1,
     trackStyle = 'match',
     dot = false,
+    compact = false,
+    disabled = false,
+    step = 1,
+    display,
   }: {
     label: string;
     value: number;
@@ -18,6 +22,10 @@
     trackStyle?: 'match' | 'long' | 'tapered' | 'flat';
     /** Enable a playback slider. Bind value to receive seek updates. */
     dot?: boolean;
+    compact?: boolean;
+    disabled?: boolean;
+    step?: number;
+    display?: string;
   } = $props();
   const percent = $derived(Math.max(0, Math.min(100, value)));
   const speed = $derived(Number.isFinite(flowSpeed) && flowSpeed > 0 ? flowSpeed : 0);
@@ -29,7 +37,7 @@
   const wave = 'M-48 10 ' + 'q12 -12 24 0 t24 0 '.repeat(9);
 
   const separateTrack = $derived(trackStyle !== 'match' || dot);
-  const progress = Tween.of(() => filled, {
+  const progress = Tween.of(() => (dot ? 0 : filled), {
     duration: () => (prefersReducedMotion.current || !separateTrack ? 0 : 300),
   });
   const split = $derived(4 + (dot ? filled : progress.current));
@@ -148,17 +156,20 @@
 
 <div
   data-field
+  class={{ compact }}
   role={dot ? undefined : 'progressbar'}
   aria-label={dot ? undefined : label}
   aria-valuenow={dot ? undefined : percent}
 >
-  <span>{label} <b>{percent}%</b></span>
+  {#if !compact}<span>{label} <b>{percent}%</b></span>{/if}
 
   {#if dot}
     <FieldRange
       {label}
       bind:value
-      display={percent + '%'}
+      {disabled}
+      {step}
+      display={display ?? percent + '%'}
       track={trackView}
       dotOffset={trackStyle === 'flat' ? 0 : sample(split, split, phase).y - 10}
     />
@@ -178,6 +189,9 @@
   b {
     font-weight: 500;
     font-variant-numeric: tabular-nums;
+  }
+  .compact {
+    width: 100%;
   }
   .passive {
     margin-top: 12px;

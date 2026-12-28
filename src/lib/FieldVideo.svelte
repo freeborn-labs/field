@@ -1,5 +1,9 @@
 <script lang="ts">
   import type { HTMLVideoAttributes } from 'svelte/elements';
+  import { slide } from 'svelte/transition';
+  import { cubicOut } from 'svelte/easing';
+  import { prefersReducedMotion } from 'svelte/motion';
+  import FieldProgress from './FieldProgress.svelte';
   import { tick } from 'svelte';
   import {
     Play,
@@ -37,6 +41,10 @@
     speeds = [0.5, 0.75, 1, 1.25, 1.5, 2],
     hideDelay = 2400,
     seekStep = 5,
+    progress = false,
+    buttons = {},
+    backgroundPlayback = true,
+    motionDuration = 260,
     muted = $bindable(false),
     paused = $bindable(true),
     currentTime = $bindable(0),
@@ -65,6 +73,24 @@
     speeds?: readonly number[];
     hideDelay?: number;
     seekStep?: number;
+    progress?:
+      | boolean
+      | {
+          animated?: boolean;
+          flowSpeed?: number;
+          trackStyle?: 'flat' | 'match' | 'long' | 'tapered';
+        };
+    buttons?: {
+      size?: number;
+      radius?: number;
+      hover?: boolean;
+      hoverColor?: string;
+      hoverScale?: number;
+      duration?: number;
+      center?: boolean;
+    };
+    backgroundPlayback?: boolean;
+    motionDuration?: number;
   } = $props();
 
   let video = $state<HTMLVideoElement>(),
@@ -84,6 +110,43 @@
   const pip = $derived(
     showPip && video && document.pictureInPictureEnabled && !attributes.disablepictureinpicture,
   );
+  const motion = $derived(prefersReducedMotion.current ? 0 : Math.max(0, motionDuration));
+  const wave = $derived(typeof progress === 'object' ? progress : {});
+  const percent = $derived(length ? (currentTime * 100) / length : 0);
+  function seekPercent(next: number) {
+    if (length) currentTime = (next * length) / 100;
+  }
+  // Keep the active media element in charge when the page loses focus.
+  // Only the opt-out pauses on hide. Never restart an intentional pause.
+  function visibility() {
+    if (document.hidden && !backgroundPlayback && video && !video.paused) video.pause();
+  }
+  $effect(() => {
+    const media = video;
+    if (
+      !media ||
+      paused ||
+      !backgroundPlayback ||
+      !('mediaSession' in navigator) ||
+      typeof MediaMetadata === 'undefined'
+    )
+      return;
+    const session = navigator.mediaSession;
+    session.metadata = new MediaMetadata({ title: label });
+    const metadata = session.metadata;
+    session.setActionHandler('play', () => {
+      paused = false;
+    });
+    session.setActionHandler('pause', () => {
+      paused = true;
+    });
+    return () => {
+      if (session.metadata !== metadata) return;
+      session.setActionHandler('play', null);
+      session.setActionHandler('pause', null);
+      session.metadata = null;
+    };
+  });
   function wake() {
     activity++;
     idle = false;
@@ -146,7 +209,15 @@
     menu(null);
   }
   function shortcuts(e: KeyboardEvent) {
-    if (!custom || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (
+      !(e.target instanceof Node) ||
+      !frame.contains(e.target) ||
+      !custom ||
+      e.ctrlKey ||
+      e.metaKey ||
+      e.altKey
+    )
+      return;
     if (e.key === 'Escape' && panel) {
       menu(null);
       return;
@@ -178,146 +249,185 @@
   }
 </script>
 
-<svelte:document onfullscreenchange={() => (full = document.fullscreenElement === frame)} />
+<svelte:window onkeydown={shortcuts} />
+<svelte:document
+  onvisibilitychange={visibility}
+  onfullscreenchange={() => (full = document.fullscreenElement === frame)}
+/>
 <div
   bind:this={frame}
   data-field
-  class="frame"
+  class={['player', { hover: buttons.hover !== false }]}
+  style:--button-size={Math.min(54, Math.max(36, buttons.size ?? 44)) + 'px'}
+  style:--button-radius={Math.max(0, buttons.radius ?? 22) + 'px'}
+  style:--hover-color={buttons.hoverColor ?? '#344557'}
+  style:--hover-scale={Math.max(1, Math.min(1.25, buttons.hoverScale ?? 1.08))}
+  style:--button-time={Math.max(0, buttons.duration ?? 180) + 'ms'}
+  style:--motion={motion + 'ms'}
   role="group"
   aria-label={label}
-  {...curve(superellipse, Math.max(0, radius))}
-  style:aspect-ratio={aspect}
   onpointermove={wake}
-  onkeydown={shortcuts}
   onfocusin={wake}
 >
-  <!-- svelte-ignore a11y_media_has_caption (Consumers supply caption tracks as children for clips with audio.) -->
-  <video
-    bind:this={video}
-    playsinline
-    preload="metadata"
-    controls={!!controls && nativeControls}
-    onerror={() => (error = 'Unable to load video')}
-    onloadedmetadata={() => (error = '')}
-    {...attributes}
-    {src}
-    aria-label={label}
-    style:object-fit={fit}
-    bind:muted
-    bind:paused
-    bind:duration
-    bind:volume
-    bind:currentTime
-    bind:playbackRate
-  >
-    {@render children?.()}
-  </video>
-  {#if custom}
-    <div class={['chrome', { hiddenBar: idle && !paused && !panel }]} inert={!!panel}>
-      <button
-        class="surface"
-        type="button"
-        aria-label={paused ? 'Play video' : 'Pause video'}
-        onclick={() => {
-          paused = !paused;
-          wake();
-        }}
-      >
-        {#if paused}<span><Play size={26} fill="currentColor" /></span>{/if}
-      </button>
-      <div class="bar">
-        {#if showTimeline}
-          <div class="seek">
-            <FieldRange
-              label="Seek"
-              min={0}
-              max={length || 1}
-              step={0.1}
-              disabled={!length}
-              bind:value={currentTime}
-              display={clock(currentTime)}
-            />
-          </div>
-        {/if}
-        <div class="tools">
-          <button
-            type="button"
-            aria-label={paused ? 'Play' : 'Pause'}
-            onclick={() => (paused = !paused)}
-          >
-            {#if paused}<Play size={18} fill="currentColor" />{:else}<Pause
-                size={18}
-                fill="currentColor"
-              />{/if}
-          </button>
-          {#if showTime}<span class="time">
-              {clock(currentTime)}<span class="total"> / {clock(length)}</span>
+  <div class="frame" {...curve(superellipse, Math.max(0, radius))} style:aspect-ratio={aspect}>
+    <!-- svelte-ignore a11y_media_has_caption (Consumers supply caption tracks as children for clips with audio.) -->
+    <video
+      bind:this={video}
+      playsinline
+      preload="metadata"
+      controls={!!controls && nativeControls}
+      onerror={() => (error = 'Unable to load video')}
+      onloadedmetadata={() => (error = '')}
+      {...attributes}
+      {src}
+      aria-label={label}
+      style:object-fit={fit}
+      bind:muted
+      bind:paused
+      bind:duration
+      bind:volume
+      bind:currentTime
+      bind:playbackRate
+    >
+      {@render children?.()}
+    </video>
+    {#if custom}
+      <div class={['chrome', { hiddenBar: idle && !paused && !panel }]}>
+        <button
+          class="surface"
+          type="button"
+          aria-label={paused ? 'Play video' : 'Pause video'}
+          onclick={() => {
+            paused = !paused;
+            wake();
+          }}
+        >
+          {#if paused && buttons.center !== false}<span>
+              <Play size={26} fill="currentColor" />
             </span>{/if}
-          <div class="spacer"></div>
-          {#if showVolume}
-            <button
-              type="button"
-              aria-label={muted ? 'Unmute' : 'Mute'}
-              onclick={() => (muted = !muted)}
-            >
-              {#if muted}<VolumeX size={19} />{:else}<Volume2 size={19} />{/if}
-            </button>
-            <div class="volume">
-              <FieldRange
-                label="Volume"
-                min={0}
-                max={1}
-                step={0.01}
-                display={Math.round(volume * 100) + '%'}
-                bind:value={
-                  () => volume,
-                  (v) => {
-                    volume = v;
-                    muted = false;
-                  }
-                }
-              />
+        </button>
+        <div class="bar">
+          {#if showTimeline}
+            <div class="seek">
+              {#if progress}
+                <FieldProgress
+                  label="Seek"
+                  compact
+                  dot
+                  disabled={!length}
+                  step={0.01}
+                  animated={!!wave.animated && !paused}
+                  flowSpeed={wave.flowSpeed}
+                  trackStyle={wave.trackStyle}
+                  display={clock(currentTime)}
+                  bind:value={() => percent, seekPercent}
+                />
+              {:else}
+                <FieldRange
+                  label="Seek"
+                  min={0}
+                  max={length || 1}
+                  step={0.1}
+                  disabled={!length}
+                  bind:value={currentTime}
+                  display={clock(currentTime)}
+                />{/if}
             </div>
           {/if}
-          <button
-            type="button"
-            bind:this={trigger}
-            aria-label="Player settings"
-            aria-expanded={!!panel}
-            onclick={() => menu('settings')}
-          >
-            <Settings2 size={20} />
-          </button>
-          {#if showFullscreen}<button
+          <div class="tools">
+            <button
               type="button"
-              aria-label={full ? 'Exit fullscreen' : 'Fullscreen'}
-              onclick={fullscreen}
+              aria-label={paused ? 'Play' : 'Pause'}
+              onclick={() => (paused = !paused)}
             >
-              {#if full}<Minimize size={18} />{:else}<Maximize size={18} />{/if}
-            </button>{/if}
+              {#if paused}<Play size={18} fill="currentColor" />{:else}<Pause
+                  size={18}
+                  fill="currentColor"
+                />{/if}
+            </button>
+            {#if showTime}<span class="time">
+                {clock(currentTime)}<span class="total"> / {clock(length)}</span>
+              </span>{/if}
+            <div class="spacer"></div>
+            {#if showVolume}
+              <button
+                type="button"
+                aria-label={muted ? 'Unmute' : 'Mute'}
+                onclick={() => (muted = !muted)}
+              >
+                {#if muted}<VolumeX size={19} />{:else}<Volume2 size={19} />{/if}
+              </button>
+              <div class="volume">
+                <FieldRange
+                  label="Volume"
+                  min={0}
+                  max={1}
+                  step={0.01}
+                  display={Math.round(volume * 100) + '%'}
+                  bind:value={
+                    () => volume,
+                    (v) => {
+                      volume = v;
+                      muted = false;
+                    }
+                  }
+                />
+              </div>
+            {/if}
+            <button
+              type="button"
+              bind:this={trigger}
+              aria-label="Player settings"
+              aria-expanded={!!panel}
+              onclick={() => menu(panel ? null : 'settings')}
+            >
+              <Settings2 size={20} />
+            </button>
+            {#if pip}<button
+                class="pip"
+                type="button"
+                aria-label="Picture-in-picture"
+                onclick={floating}
+              >
+                <PictureInPicture2 size={18} />
+              </button>{/if}
+            {#if showFullscreen}<button
+                type="button"
+                aria-label={full ? 'Exit fullscreen' : 'Fullscreen'}
+                onclick={fullscreen}
+              >
+                {#if full}<Minimize size={18} />{:else}<Maximize size={18} />{/if}
+              </button>{/if}
+          </div>
         </div>
       </div>
-    </div>
-    {#if panel}
-      <div
-        class="sheet"
-        role="group"
-        aria-label={panel === 'stats' ? 'Stats for nerds' : 'Playback settings'}
-      >
-        <div class="heading">
-          <strong>{panel === 'stats' ? 'Stats for nerds' : 'Playback settings'}</strong>
-          <button
-            bind:this={closeButton}
-            type="button"
-            aria-label="Close panel"
-            onclick={() => menu(null)}
-          >
-            <X size={18} />
-          </button>
-        </div>
-        {#if panel === 'stats' && video}
-          <FieldVideoStats {video} />
-        {:else}
+    {/if}
+    {#if error}<button type="button" class="error" onclick={() => (error = '')}>
+        {error} ×
+      </button>{/if}
+  </div>
+  {#if custom && panel}
+    <div
+      transition:slide={{ duration: motion, easing: cubicOut }}
+      class="sheet"
+      role="group"
+      aria-label={panel === 'stats' ? 'Stats for nerds' : 'Playback settings'}
+    >
+      <div class="heading">
+        <strong>{panel === 'stats' ? 'Stats for nerds' : 'Playback settings'}</strong>
+        <button
+          bind:this={closeButton}
+          type="button"
+          aria-label="Close panel"
+          onclick={() => menu(null)}
+        >
+          <X size={18} />
+        </button>
+      </div>
+      {#if panel === 'stats' && video}
+        <FieldVideoStats {video} />
+      {:else}
+        <div class="settings">
           {#if showStats}<button type="button" onclick={() => menu('stats')}>
               <ChartNoAxesColumn size={18} />Stats for nerds
             </button>{/if}
@@ -356,19 +466,40 @@
                 }
               />
             </label>{/if}
-          {#if pip}<button type="button" onclick={floating}>
+          {#if pip}<button class="mobile" type="button" onclick={floating}>
               <PictureInPicture2 size={18} />Picture-in-picture
             </button>{/if}
-        {/if}
-      </div>
-    {/if}
+        </div>
+      {/if}
+    </div>
   {/if}
-  {#if error}<button type="button" class="error" onclick={() => (error = '')}>
-      {error} ×
-    </button>{/if}
 </div>
 
 <style>
+  .player {
+    width: 100%;
+    min-width: 0;
+    color: white;
+    font-size: 14px;
+    container-type: inline-size;
+    --field-focus: #a7e4ff;
+    --field-slider-track: #526475;
+    --field-mist: #526475;
+  }
+  .player:fullscreen {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background: #080f19;
+  }
+  .player:fullscreen .frame {
+    flex: 1;
+    min-height: 0;
+    border-radius: 0 !important;
+  }
+  .player:fullscreen .sheet {
+    max-height: 38vh;
+  }
   .frame {
     position: relative;
     isolation: isolate;
@@ -383,9 +514,7 @@
     --field-slider-track: #526475;
     font-size: 14px;
   }
-  .frame:fullscreen {
-    border-radius: 0 !important;
-  }
+
   video,
   .surface,
   .chrome {
@@ -399,15 +528,30 @@
     background: transparent;
     color: white;
     padding: 0;
-    min-width: 42px;
-    min-height: 44px;
+    min-width: min(var(--button-size), 18cqw);
+    min-height: var(--button-size);
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border-radius: 18px;
+    border-radius: var(--button-radius);
+    transition:
+      background-color var(--button-time),
+      transform var(--button-time) cubic-bezier(0.2, 0.85, 0.22, 1.25);
   }
-  button:hover:not(.surface) {
-    background: #344557;
+  .tools button,
+  .heading button {
+    width: min(var(--button-size), 18cqw);
+    flex-shrink: 0;
+  }
+  @media (hover: hover) {
+    .hover button:not(.surface):hover,
+    .hover .surface:hover span {
+      background: var(--hover-color);
+      transform: scale(var(--hover-scale));
+    }
+  }
+  button:not(.surface):active {
+    transform: scale(0.94);
   }
   button:focus-visible,
   select:focus-visible {
@@ -422,17 +566,15 @@
   .surface span {
     display: grid;
     place-items: center;
-    width: 62px;
-    height: 62px;
-    border-radius: 50%;
+    width: calc(var(--button-size) + 16px);
+    height: calc(var(--button-size) + 16px);
+    border-radius: calc(var(--button-radius) * 1.4);
     background: #102438e8;
-    transition: transform 0.2s;
-  }
-  .surface:hover span {
-    transform: scale(1.08);
+    transition:
+      transform var(--button-time),
+      background-color var(--button-time);
   }
   .bar,
-  .sheet,
   .error {
     position: absolute;
     background: #0e1c2df5;
@@ -443,10 +585,13 @@
     padding: 0 10px;
   }
   .bar {
-    transition: opacity 0.22s;
+    transition:
+      opacity var(--motion),
+      transform var(--motion) cubic-bezier(0.2, 0.8, 0.2, 1);
   }
   .hiddenBar .bar:not(:has(:focus-visible)) {
     opacity: 0;
+    transform: translateY(8px);
     pointer-events: none;
   }
   .seek {
@@ -475,19 +620,44 @@
     margin-inline: 4px 12px;
   }
   .sheet {
-    left: auto;
-    width: min(300px, 100% - 24px);
-    max-height: calc(100% - 24px);
+    background: #101f30;
+    border-radius: 18px;
+    margin-top: 8px;
+    padding: 4px 14px 10px;
     overflow: auto;
-    padding: 0 14px 8px;
-    scrollbar-width: thin;
     color-scheme: dark;
+  }
+  .settings {
+    display: flex;
+    align-items: center;
+    gap: 4px 18px;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .settings button {
+    padding: 0 8px;
   }
   .heading {
     position: sticky;
-    top: 0;
+    top: -4px;
     background: #101f30;
     z-index: 1;
+  }
+  .settings label {
+    flex: 1 1 135px;
+    gap: 6px;
+    min-width: 0;
+  }
+  .settings label.mobile {
+    flex-basis: 100%;
+  }
+  @container (max-width:560px) {
+    .tools .pip {
+      display: none;
+    }
+    .settings button.mobile {
+      display: flex;
+    }
   }
   label {
     gap: 20px;
@@ -521,19 +691,19 @@
       padding: 0 4px;
     }
     .surface span {
-      width: 44px;
-      height: 44px;
+      width: min(46px, var(--button-size));
+      height: min(46px, var(--button-size));
     }
     .surface {
       padding-bottom: 54px;
     }
   }
-  @container (max-width:340px) {
+  @container (max-width:370px) {
     .total {
       display: none;
     }
   }
-  @container (max-width:235px) {
+  @container (max-width:260px) {
     .time {
       display: none;
     }

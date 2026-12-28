@@ -65,7 +65,7 @@ test('Cinema plays Afterlight with Field controls and real playback diagnostics'
     .poll(() => media.evaluate((v) => (v as HTMLVideoElement).textTracks[0].mode))
     .toBe('showing');
   await button('Stats for nerds').click();
-  await expect(app.getByText('1280 × 720')).toBeVisible();
+  await expect(app.getByText('1920 × 1080')).toBeVisible();
   await expect(app.getByText('Frames dropped')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(button('Player settings')).toBeFocused();
@@ -78,4 +78,50 @@ test('Cinema plays Afterlight with Field controls and real playback diagnostics'
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
     page.viewportSize()!.width,
   );
+});
+
+test('Video uses a plain timeline by default and supports a seekable FieldProgress', async ({
+  page,
+}, info) => {
+  await page.goto('/?preview=video#components');
+  const panel = page.locator('#components');
+  const media = panel.locator('video');
+  const toggle = (name: string) => panel.getByRole('switch', { name, exact: true });
+  await expect(media).toHaveAttribute('src', '/afterlight.webm');
+  await expect(panel.locator('.seek svg')).toHaveCount(0);
+  await toggle('Use FieldProgress').click();
+  await expect(panel.locator('.seek svg')).toHaveCount(1);
+  const seek = panel.getByRole('slider', { name: 'Seek', exact: true });
+  await expect(seek).toBeEnabled();
+  await seek.press('Home');
+  await seek.press('ArrowRight');
+  await expect
+    .poll(() => media.evaluate((v) => (v as HTMLVideoElement).currentTime))
+    .toBeGreaterThan(0);
+  await panel.getByText('Buttons and hover', { exact: true }).click();
+  await toggle('Hover effects').click();
+  await expect(panel.getByRole('slider', { name: 'Hover scale' })).toHaveCount(0);
+  await expect(panel.locator('code')).toContainText('"hover":false');
+  compile(await panel.locator('code').innerText(), { generate: false });
+  await panel.getByRole('button', { name: 'Player settings' }).click();
+  const settings = panel.getByRole('group', { name: 'Playback settings' });
+  await expect(settings).toBeVisible();
+  const box = await media.boundingBox();
+  expect((await settings.boundingBox())!.y).toBeGreaterThanOrEqual(box!.y + box!.height - 1);
+  await panel.locator('.stage').screenshot({ path: info.outputPath('video-settings.png') });
+});
+
+test('Afterlight continues playing when another tab is active', async ({ page, context }) => {
+  await page.goto('/?preview=sidebar#components');
+  const media = page.locator('#components video');
+  await expect(media).toHaveAttribute('src', '/afterlight.webm');
+  await page.locator('#components').getByRole('switch', { name: 'Playing' }).click();
+  const position = () => media.evaluate((v) => (v as HTMLVideoElement).currentTime);
+  await expect.poll(position).toBeGreaterThan(0);
+  const other = await context.newPage();
+  await other.bringToFront();
+  const initial = await position();
+  await expect.poll(position).toBeGreaterThan(initial + 0.3);
+  await other.close();
+  await expect(media).toHaveJSProperty('paused', false);
 });

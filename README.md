@@ -7,11 +7,11 @@ Field is the Svelte 5 design system for Freeborn Labs. This repository contains 
 Use a Svelte 5.63+ project with Svelte-aware bundling, such as SvelteKit. Choose one command for the versioned GitHub release.
 
 ```sh
-pnpm add https://github.com/freeborn-labs/field/releases/download/v0.12.0/freeborn-labs-field-0.12.0.tgz
+pnpm add https://github.com/freeborn-labs/field/releases/download/v0.13.0/freeborn-labs-field-0.13.0.tgz
 ```
 
 ```sh
-npm install https://github.com/freeborn-labs/field/releases/download/v0.12.0/freeborn-labs-field-0.12.0.tgz
+npm install https://github.com/freeborn-labs/field/releases/download/v0.13.0/freeborn-labs-field-0.13.0.tgz
 ```
 
 Import the shared stylesheet once in your layout or entry point. Field inherits the app font. The showcase uses Inter.
@@ -267,3 +267,39 @@ or `controls={false}` to supply external controls. Bind `paused`, `muted`, `volu
 
 The Cinema example includes Afterlight, a 16-second original loop with a stereo score,
 and Tide, a silent animation. Showcase media lives in the site’s static directory.
+
+FieldVideo uses a straight seek slider by default. Pass `progress` to use the
+interactive FieldProgress track. You can also pass a configuration object.
+
+```svelte
+<FieldVideo
+  label="Afterlight"
+  src="/afterlight.webm"
+  poster="/afterlight.jpg"
+  loop
+  progress={{ trackStyle: 'tapered', animated: true, flowSpeed: 1.25 }}
+  buttons={{
+    size: 44,
+    radius: 18,
+    center: true,
+    hover: true,
+    hoverScale: 1.08,
+    hoverColor: '#285777',
+    duration: 180,
+  }}
+  motionDuration={260}
+>
+  <track kind="captions" label="English" srclang="en" src="/afterlight.vtt" />
+</FieldVideo>
+```
+
+Track styles include `flat`, `match`, `long` and `tapered`. The wave moves during
+playback when animation is enabled. Button dimensions use pixels and durations
+use milliseconds. Set `buttons={{ hover: false }}` to disable pointer effects.
+The settings row opens below the picture. Reduced motion disables transitions.
+
+Background playback is enabled by default. Field keeps media playing on focus
+changes and integrates with system playback controls where available.
+Set `backgroundPlayback={false}` to pause when the document is hidden.
+Browsers and operating systems can suspend background tabs. Use picture-in-picture
+to keep the video visible while working in another window.

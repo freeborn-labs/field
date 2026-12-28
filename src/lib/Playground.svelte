@@ -109,7 +109,15 @@
     'Match fill': 'match',
   } as const;
   const trackNames = Object.keys(tracks) as (keyof typeof tracks)[];
+  const hoverColors = {
+    Ocean: '#285777',
+    Lavender: '#534b83',
+    Meadow: '#266153',
+    Slate: '#344557',
+  };
+  const colorNames = Object.keys(hoverColors) as (keyof typeof hoverColors)[];
   const videoOptions = [
+    ['backgroundPlayback', 'Background playback'],
     ['showStats', 'Stats for nerds'],
     ['showSpeed', 'Speed'],
     ['showVolume', 'Volume'],
@@ -126,6 +134,16 @@
     portrait: false,
     radius: 32,
     showStats: true,
+    backgroundPlayback: true,
+    useProgress: false,
+    motionDuration: 260,
+    buttonSize: 44,
+    buttonRadius: 22,
+    buttonCenter: true,
+    buttonHover: true,
+    buttonScale: 1.08,
+    buttonDuration: 180,
+    buttonColor: 'Slate' as keyof typeof hoverColors,
     showTimeline: true,
     showSpeed: true,
     showTime: true,
@@ -204,7 +222,21 @@
       demo.animated = true;
     }
   });
+  const playerButtons = $derived({
+    size: demo.buttonSize,
+    radius: demo.buttonRadius,
+    center: demo.buttonCenter,
+    hover: demo.buttonHover,
+    hoverColor: hoverColors[demo.buttonColor],
+    hoverScale: demo.buttonScale,
+    duration: demo.buttonDuration,
+  });
   const trackStyle = $derived(tracks[demo.trackStyle]);
+  const playerProgress = $derived(
+    demo.useProgress
+      ? { trackStyle, animated: demo.animated, flowSpeed: demo.progressSpeed }
+      : false,
+  );
   const position = $derived(toastPositions[placements.indexOf(demo.placement)]);
   const duration = $derived(durationTimes[demo.duration]);
   const animationDuration = $derived(slideTimes[demo.slide]);
@@ -294,7 +326,7 @@
       case 'Sidebar':
         return [
           `let collapsed = $state(${demo.collapsed});\n  let loop = $state(${demo.loop});\n  let paused = $state(true);`,
-          `<div style="display:flex; gap:16px; flex-wrap:wrap">\n  <FieldSidebar label="Playback" width="192px" bind:collapsed>\n    <FieldSwitch label="Playing" bind:checked={() => !paused, (playing) => paused = !playing} />\n    <FieldSwitch label="Loop" bind:checked={loop} />\n    {#snippet footer()}<FieldAvatar name="Mika Chen" /> Mika Chen{/snippet}\n  </FieldSidebar>\n  <div style="flex:1 1 300px; min-width:0">\n    <FieldVideo label="Tide" src="/tide.webm" poster="/tide.webp" {loop} bind:paused />\n  </div>\n</div>`,
+          `<div style="display:flex; gap:16px; flex-wrap:wrap">\n  <FieldSidebar label="Playback" width="192px" bind:collapsed>\n    <FieldSwitch label="Playing" bind:checked={() => !paused, (playing) => paused = !playing} />\n    <FieldSwitch label="Loop" bind:checked={loop} />\n    {#snippet footer()}<FieldAvatar name="Mika Chen" /> Mika Chen{/snippet}\n  </FieldSidebar>\n  <div style="flex:1 1 300px; min-width:0">\n    <FieldVideo label="Afterlight" src="/afterlight.webm" poster="/afterlight.jpg" {loop} bind:paused>\n      <track kind="captions" label="English" srclang="en" src="/afterlight.vtt" />\n    </FieldVideo>\n  </div>\n</div>`,
         ];
       case 'Video':
         return [
@@ -304,7 +336,7 @@
             .map(([key]) => ' ' + key + '={false}')
             .join(
               '',
-            )} hideDelay={${demo.hideDelay}}>\n  <track kind="captions" label="English" srclang="en" src="/afterlight.vtt" />\n</FieldVideo>`,
+            )} hideDelay={${demo.hideDelay}} motionDuration={${demo.motionDuration}}\n  buttons={${json(playerButtons)}}${playerProgress ? `\n  progress={${json(playerProgress)}}` : ''}>\n  <track kind="captions" label="English" srclang="en" src="/afterlight.vtt" />\n</FieldVideo>`,
         ];
       case 'Dialog':
         return [
@@ -458,12 +490,14 @@
           </FieldSidebar>
           <div class="screen">
             <FieldVideo
-              label="Tide"
-              src="/tide.webm"
-              poster="/tide.webp"
+              label="Afterlight"
+              src="/afterlight.webm"
+              poster="/afterlight.jpg"
               loop={demo.loop}
               bind:paused={demo.paused}
-            />
+            >
+              <track kind="captions" label="English" srclang="en" src="/afterlight.vtt" />
+            </FieldVideo>
           </div>
         </div>
       {:else if selected === 'Video'}
@@ -478,6 +512,10 @@
             {superellipse}
             radius={demo.radius}
             hideDelay={demo.hideDelay}
+            backgroundPlayback={demo.backgroundPlayback}
+            motionDuration={demo.motionDuration}
+            buttons={playerButtons}
+            progress={playerProgress}
             showStats={demo.showStats}
             showSpeed={demo.showSpeed}
             showVolume={demo.showVolume}
@@ -695,6 +733,81 @@
           />
         {/if}
       </div>
+      <details>
+        <summary>Buttons and hover</summary>
+        <div class="options video-options">
+          <FieldSwitch label="Center play icon" bind:checked={demo.buttonCenter} />
+          <FieldSwitch label="Hover effects" bind:checked={demo.buttonHover} />
+          <FieldSlider
+            fullWidth
+            label="Button size"
+            min={36}
+            max={54}
+            bind:value={demo.buttonSize}
+            display={demo.buttonSize + ' px'}
+          />
+          <FieldSlider
+            fullWidth
+            label="Button radius"
+            min={0}
+            max={28}
+            bind:value={demo.buttonRadius}
+            display={demo.buttonRadius + ' px'}
+          />
+          {#if demo.buttonHover}
+            <label>
+              Hover color <FieldSelect
+                label="Hover color"
+                items={colorNames}
+                bind:value={demo.buttonColor}
+              />
+            </label>
+            <FieldSlider
+              fullWidth
+              label="Hover scale"
+              min={1}
+              max={1.25}
+              step={0.01}
+              bind:value={demo.buttonScale}
+              display={demo.buttonScale.toFixed(2) + '×'}
+            />
+            <FieldSlider
+              fullWidth
+              label="Hover duration"
+              min={0}
+              max={600}
+              step={20}
+              bind:value={demo.buttonDuration}
+              display={demo.buttonDuration + ' ms'}
+            />
+          {/if}
+          <FieldSlider
+            fullWidth
+            label="Panel motion"
+            min={0}
+            max={600}
+            step={20}
+            bind:value={demo.motionDuration}
+            display={demo.motionDuration + ' ms'}
+          />
+        </div>
+      </details>
+      {#if demo.showTimeline}
+        <div class="options video-options">
+          <FieldSwitch label="Use FieldProgress" bind:checked={demo.useProgress} />
+          {#if demo.useProgress}
+            <label>
+              Track <FieldSelect
+                label="Video track"
+                items={trackNames}
+                bind:value={demo.trackStyle}
+              />
+            </label>
+            <FieldSwitch label="Animate during playback" bind:checked={demo.animated} />
+            {#if demo.animated}{@render speedSlider('progressSpeed')}{/if}
+          {/if}
+        </div>
+      {/if}
     {:else if selected === 'Theme switcher'}
       <div class="options"><FieldSwitch label="Sync cover light" bind:checked={demo.sync} /></div>
     {:else if selected === 'Cover light'}
@@ -975,6 +1088,17 @@
     padding: 4px 0 16px;
     border-bottom: 1px solid var(--divider);
     margin-bottom: 10px;
+  }
+  summary {
+    cursor: pointer;
+    padding: 10px 0 18px;
+    font-weight: 550;
+  }
+  .video-options label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    justify-content: space-between;
   }
   .video-options {
     display: grid;

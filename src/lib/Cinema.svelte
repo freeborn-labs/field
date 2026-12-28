@@ -8,7 +8,7 @@
       length: '0:16',
       sound: 'Stereo',
       description:
-        'A mirrored ring drifts above a pink sea. Soft bells repeat over a slow synthesizer chord.',
+        'Clouds drift above a flooded meadow. Seven birds cross the water to a chorus of bells.',
     },
     {
       name: 'Tide',
