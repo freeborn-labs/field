@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { tick } from 'svelte';
+  import Cinema from './Cinema.svelte';
+  import { onMount, tick } from 'svelte';
   import { Plus } from '@lucide/svelte';
   import FieldMark from './FieldMark.svelte';
   import FieldTabs from './FieldTabs.svelte';
@@ -149,96 +150,100 @@
   let theme = $state<CoverPreset>('Daylight');
   let sync = $state(false);
   let cover = $state<CoverPreset>('Daylight');
+  onMount(() => {
+    if (new URLSearchParams(location.search).get('preview') === 'cinema') demo = 'Cinema';
+  });
 </script>
 
 <div class="selector">
-  <FieldTabs label="Examples" items={['Workspace', 'Appearance']} bind:value={demo} />
+  <FieldTabs label="Examples" items={['Workspace', 'Appearance', 'Cinema']} bind:value={demo} />
 </div>
-<div class="panel">
-  <div class="preview" data-field-theme={theme}>
-    <FieldCoverLight src="/meadow.webp" position="center 81%" preset={sync ? theme : cover} />
-    <div class="inside">
-      {#if demo === 'Workspace'}
-        <div class="row">
-          <h3>Field issues</h3>
-          <FieldButton onclick={() => openEditor()}>
-            <Plus size={18} aria-hidden="true" />Add issue
-          </FieldButton>
-        </div>
-        <div class="row">
-          <FieldSearch label="Search issues" bind:value={query} />
-          <FieldSwitch label="Hide done" bind:checked={filter} />
-        </div>
-        {#each sections as { group, rows, complete } (group)}
-          <div class="group">
-            <h4>
-              <button
-                aria-pressed={active === group}
-                title={`Add new issues to ${group}`}
-                onclick={() => (active = group)}
-              >
-                <span class="symbol">
-                  <FieldMark
-                    name={complete ? 'Clover' : group === 'In Progress' ? 'Bloom' : 'Sunburst'}
-                    active={complete || active === group}
-                    {complete}
-                    amount={70}
-                    hover
-                  />
-                </span>
-                {group} <span>{rows.length}</span>
-              </button>
-            </h4>
-            {#each rows as issue (issue.id)}
-              <div class={['issue', { compact, done: issue.done }]}>
-                <FieldCheckbox
-                  hideLabel
-                  variant="circle"
-                  label={`FLD-${issue.id} ${issue.text} ${issue.priority}`}
-                  bind:checked={issue.done}
-                />
-                <small>FLD-{issue.id}</small>
-                <button class="title" onclick={() => openEditor(issue)}>
-                  {issue.text}
-                </button>
-                <FieldBadge label={issue.priority} tone={tones[issue.priority]} />
-                {#if issue.assignee && issue.assignee !== members[0]}<FieldAvatar
-                    name={issue.assignee}
-                    size={28}
-                  />{:else}<span class="empty" aria-label="Unassigned" role="img">–</span>{/if}
-              </div>
-            {/each}
+{#if demo === 'Cinema'}<Cinema />{:else}
+  <div class="panel">
+    <div class="preview" data-field-theme={theme}>
+      <FieldCoverLight src="/meadow.webp" position="center 81%" preset={sync ? theme : cover} />
+      <div class="inside">
+        {#if demo === 'Workspace'}
+          <div class="row">
+            <h3>Field issues</h3>
+            <FieldButton onclick={() => openEditor()}>
+              <Plus size={18} aria-hidden="true" />Add issue
+            </FieldButton>
           </div>
-        {/each}
-        {#if query.trim() && sections.every((section) => !section.rows.length)}<p>
-            No matching issues.
-          </p>{:else if filter && issues.every((issue) => issue.done)}<p>
-            All issues complete.
-          </p>{/if}
-        <small aria-live="polite">
-          {issues.filter((issue) => issue.done).length} of {issues.length} complete
-        </small>
-      {:else}
-        <h3>Appearance</h3>
-        <FieldThemeSwitcher label="Workspace theme" bind:value={theme} />
-        <FieldSwitch label="Sync cover light" bind:checked={sync} />
-        <div class="row">
-          <span>Cover light</span>
-          <FieldSelect
-            label="Cover light"
-            items={coverPresets}
-            disabled={sync}
-            bind:value={() => (sync ? theme : cover), (v) => (cover = v)}
-          />
-        </div>
-        <FieldSwitch label="Compact issue rows" bind:checked={compact} />
-        <p>Switch to Workspace to try the new row spacing.</p>
-      {/if}
+          <div class="row">
+            <FieldSearch label="Search issues" bind:value={query} />
+            <FieldSwitch label="Hide done" bind:checked={filter} />
+          </div>
+          {#each sections as { group, rows, complete } (group)}
+            <div class="group">
+              <h4>
+                <button
+                  aria-pressed={active === group}
+                  title={`Add new issues to ${group}`}
+                  onclick={() => (active = group)}
+                >
+                  <span class="symbol">
+                    <FieldMark
+                      name={complete ? 'Clover' : group === 'In Progress' ? 'Bloom' : 'Sunburst'}
+                      active={complete || active === group}
+                      {complete}
+                      amount={70}
+                      hover
+                    />
+                  </span>
+                  {group} <span>{rows.length}</span>
+                </button>
+              </h4>
+              {#each rows as issue (issue.id)}
+                <div class={['issue', { compact, done: issue.done }]}>
+                  <FieldCheckbox
+                    hideLabel
+                    variant="circle"
+                    label={`FLD-${issue.id} ${issue.text} ${issue.priority}`}
+                    bind:checked={issue.done}
+                  />
+                  <small>FLD-{issue.id}</small>
+                  <button class="title" onclick={() => openEditor(issue)}>
+                    {issue.text}
+                  </button>
+                  <FieldBadge label={issue.priority} tone={tones[issue.priority]} />
+                  {#if issue.assignee && issue.assignee !== members[0]}<FieldAvatar
+                      name={issue.assignee}
+                      size={28}
+                    />{:else}<span class="empty" aria-label="Unassigned" role="img">–</span>{/if}
+                </div>
+              {/each}
+            </div>
+          {/each}
+          {#if query.trim() && sections.every((section) => !section.rows.length)}<p>
+              No matching issues.
+            </p>{:else if filter && issues.every((issue) => issue.done)}<p>
+              All issues complete.
+            </p>{/if}
+          <small aria-live="polite">
+            {issues.filter((issue) => issue.done).length} of {issues.length} complete
+          </small>
+        {:else}
+          <h3>Appearance</h3>
+          <FieldThemeSwitcher label="Workspace theme" bind:value={theme} />
+          <FieldSwitch label="Sync cover light" bind:checked={sync} />
+          <div class="row">
+            <span>Cover light</span>
+            <FieldSelect
+              label="Cover light"
+              items={coverPresets}
+              disabled={sync}
+              bind:value={() => (sync ? theme : cover), (v) => (cover = v)}
+            />
+          </div>
+          <FieldSwitch label="Compact issue rows" bind:checked={compact} />
+          <p>Switch to Workspace to try the new row spacing.</p>
+        {/if}
+      </div>
     </div>
+    <small>Interactive example · Changes reset on reload</small>
   </div>
-  <small>Interactive example · Changes reset on reload</small>
-</div>
-
+{/if}
 <div class="overlays" data-field-theme={theme}>
   <FieldDialog
     title={editingId === undefined ? 'New issue' : 'Edit FLD-' + editingId}
@@ -311,7 +316,8 @@
   }
 
   .selector {
-    max-width: 330px;
+    max-width: 485px;
+    overflow-x: auto;
     margin-bottom: 24px;
   }
   .preview {

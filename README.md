@@ -7,11 +7,11 @@ Field is the Svelte 5 design system for Freeborn Labs. This repository contains 
 Use a Svelte 5.63+ project with Svelte-aware bundling, such as SvelteKit. Choose one command for the versioned GitHub release.
 
 ```sh
-pnpm add https://github.com/freeborn-labs/field/releases/download/v0.11.0/freeborn-labs-field-0.11.0.tgz
+pnpm add https://github.com/freeborn-labs/field/releases/download/v0.12.0/freeborn-labs-field-0.12.0.tgz
 ```
 
 ```sh
-npm install https://github.com/freeborn-labs/field/releases/download/v0.11.0/freeborn-labs-field-0.11.0.tgz
+npm install https://github.com/freeborn-labs/field/releases/download/v0.12.0/freeborn-labs-field-0.12.0.tgz
 ```
 
 Import the shared stylesheet once in your layout or entry point. Field inherits the app font. The showcase uses Inter.
@@ -252,3 +252,18 @@ and `fit="cover"` to crop. Supply your own media and caption files.
   </div>
 </div>
 ```
+
+### Field video controls
+
+The default player uses Field controls. Set `nativeControls` to use the browser toolbar
+or `controls={false}` to supply external controls. Bind `paused`, `muted`, `volume`
+(0–1), `currentTime` (seconds) and `playbackRate` to drive it from a sidebar.
+
+- Set `superellipse={4} radius={54}` to control the exponent (2–6) and corner extent in pixels.
+- Toggle `showTime`, `showTimeline`, `showVolume`, `showSpeed`, `showStats`, `showPip` and `showFullscreen` independently.
+- Set `speeds={[0.5,1,1.5,2]}`, `seekStep={5}` in seconds and `hideDelay={2400}` in milliseconds. Zero keeps controls visible.
+- Open Player settings for captions, speed, picture-in-picture where supported and Stats for nerds. Frame counts depend on browser support. Stats update twice a second while open.
+- With a player button focused, K toggles playback, M toggles sound, F toggles fullscreen and the left and right arrows seek. Escape dismisses settings.
+
+The Cinema example includes Afterlight, a 16-second original loop with a stereo score,
+and Tide, a silent animation. Showcase media lives in the site’s static directory.

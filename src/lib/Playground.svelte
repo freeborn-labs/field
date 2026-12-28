@@ -67,7 +67,7 @@
     [
       'Video',
       Video,
-      'Play a silent wave study. Try portrait framing and switch between fitting and cropping the scene.',
+      'Try Afterlight with sound. Open player settings for speed, captions and Stats for nerds.',
     ],
     ['Tabs', PanelsTopLeft, 'Switch views while the wave follows your selection.'],
     ['Progress', Waves, 'Show how much of a task is complete.'],
@@ -109,12 +109,30 @@
     'Match fill': 'match',
   } as const;
   const trackNames = Object.keys(tracks) as (keyof typeof tracks)[];
+  const videoOptions = [
+    ['showStats', 'Stats for nerds'],
+    ['showSpeed', 'Speed'],
+    ['showVolume', 'Volume'],
+    ['showTimeline', 'Timeline'],
+    ['showTime', 'Time'],
+    ['showFullscreen', 'Fullscreen'],
+    ['showPip', 'Picture-in-picture'],
+  ] as const;
   const defaults = () => ({
     preset: 'Daylight' as CoverPreset,
     collapsed: false,
     loop: true,
     paused: true,
     portrait: false,
+    radius: 32,
+    showStats: true,
+    showTimeline: true,
+    showSpeed: true,
+    showTime: true,
+    showFullscreen: true,
+    showVolume: true,
+    showPip: true,
+    hideDelay: 2400,
     crop: false,
     fade: true,
     sync: false,
@@ -281,7 +299,12 @@
       case 'Video':
         return [
           '',
-          `<FieldVideo label="Tide" src="/tide.webm" poster="/tide.webp"${demo.loop ? ' loop' : ''}${demo.portrait ? ' aspect="9 / 16"' : ''}${demo.crop ? ' fit="cover"' : ''}${demo.curved ? ' superellipse' : ''} />`,
+          `<FieldVideo label="Afterlight" src="/afterlight.webm" poster="/afterlight.jpg"${demo.loop ? ' loop' : ''}${demo.portrait ? ' aspect="9 / 16"' : ''}${demo.crop ? ' fit="cover"' : ''}${demo.curved ? ` superellipse={${demo.power}} radius={${demo.radius}}` : ''}${videoOptions
+            .filter(([key]) => !demo[key])
+            .map(([key]) => ' ' + key + '={false}')
+            .join(
+              '',
+            )} hideDelay={${demo.hideDelay}}>\n  <track kind="captions" label="English" srclang="en" src="/afterlight.vtt" />\n</FieldVideo>`,
         ];
       case 'Dialog':
         return [
@@ -446,15 +469,26 @@
       {:else if selected === 'Video'}
         <div class={['player', { portrait: demo.portrait }]}>
           <FieldVideo
-            label="Tide"
-            src="/tide.webm"
-            poster="/tide.webp"
+            label="Afterlight"
+            src="/afterlight.webm"
+            poster="/afterlight.jpg"
             loop={demo.loop}
             aspect={demo.portrait ? '9 / 16' : '16 / 9'}
             fit={demo.crop ? 'cover' : 'contain'}
-            superellipse={demo.curved}
+            {superellipse}
+            radius={demo.radius}
+            hideDelay={demo.hideDelay}
+            showStats={demo.showStats}
+            showSpeed={demo.showSpeed}
+            showVolume={demo.showVolume}
+            showTimeline={demo.showTimeline}
+            showTime={demo.showTime}
+            showFullscreen={demo.showFullscreen}
+            showPip={demo.showPip}
             bind:paused={demo.paused}
-          />
+          >
+            <track kind="captions" label="English" srclang="en" src="/afterlight.vtt" />
+          </FieldVideo>
         </div>
       {:else if selected === 'Theme switcher'}
         <div class="theme-demo" data-field-theme={demo.preset}>
@@ -625,11 +659,41 @@
       {/if}
     </div>
     {#if selected === 'Video'}
-      <div class="options">
+      <div class="options video-options">
         <FieldSwitch label="Loop" bind:checked={demo.loop} />
         <FieldSwitch label="Portrait" bind:checked={demo.portrait} />
         <FieldSwitch label="Crop to fill" bind:checked={demo.crop} />
         <FieldSwitch label="Superellipse" bind:checked={demo.curved} />
+        {#each videoOptions as [key, label]}<FieldSwitch {label} bind:checked={demo[key]} />{/each}
+        <FieldSlider
+          fullWidth
+          label="Hide controls"
+          min={0}
+          max={6000}
+          step={200}
+          display={demo.hideDelay ? demo.hideDelay / 1000 + ' s' : 'Never'}
+          bind:value={demo.hideDelay}
+        />
+        {#if demo.curved}
+          <FieldSlider
+            fullWidth
+            label="Corner exponent"
+            min={2}
+            max={6}
+            step={0.1}
+            display={demo.power.toFixed(1)}
+            bind:value={demo.power}
+          />
+          <FieldSlider
+            fullWidth
+            label="Corner radius"
+            min={0}
+            max={96}
+            step={2}
+            display={demo.radius + ' px'}
+            bind:value={demo.radius}
+          />
+        {/if}
       </div>
     {:else if selected === 'Theme switcher'}
       <div class="options"><FieldSwitch label="Sync cover light" bind:checked={demo.sync} /></div>
@@ -911,6 +975,11 @@
     padding: 4px 0 16px;
     border-bottom: 1px solid var(--divider);
     margin-bottom: 10px;
+  }
+  .video-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr));
+    gap: 8px 24px;
   }
   .shape-controls {
     display: grid;
