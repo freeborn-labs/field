@@ -7,11 +7,11 @@ Field is the Svelte 5 design system for Freeborn Labs. This repository contains 
 Use a Svelte 5.63+ project with Svelte-aware bundling, such as SvelteKit. Choose one command for the versioned GitHub release.
 
 ```sh
-pnpm add https://github.com/freeborn-labs/field/releases/download/v0.10.0/freeborn-labs-field-0.10.0.tgz
+pnpm add https://github.com/freeborn-labs/field/releases/download/v0.11.0/freeborn-labs-field-0.11.0.tgz
 ```
 
 ```sh
-npm install https://github.com/freeborn-labs/field/releases/download/v0.10.0/freeborn-labs-field-0.10.0.tgz
+npm install https://github.com/freeborn-labs/field/releases/download/v0.11.0/freeborn-labs-field-0.11.0.tgz
 ```
 
 Import the shared stylesheet once in your layout or entry point. Field inherits the app font. The showcase uses Inter.

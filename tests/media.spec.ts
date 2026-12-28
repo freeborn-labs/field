@@ -19,7 +19,9 @@ test('sidebar controls video playback and preserves settings when collapsed', as
   await sidebar.getByRole('button', { name: 'Expand Playback' }).press('Enter');
   await expect(toggle('Loop')).toHaveAttribute('aria-checked', 'false');
   await toggle('Playing').click();
-  await expect.poll(() => video.evaluate((v) => v.currentTime)).toBeGreaterThan(0);
+  await expect
+    .poll(() => video.evaluate((v) => (v as HTMLVideoElement).currentTime))
+    .toBeGreaterThan(0);
   await toggle('Playing').click();
   await expect(video).toHaveJSProperty('paused', true);
   await panel.locator('.stage').screenshot({ path: info.outputPath('sidebar.png') });
