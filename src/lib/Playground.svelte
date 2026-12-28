@@ -267,7 +267,11 @@
           <div class="theme-body">
             <FieldThemeSwitcher bind:value={demo.preset} />
             <div class="row"><strong>Field issues</strong><FieldAvatar name="Mika Chen" /></div>
-            <FieldProgress label="Release progress" value={65} />
+            <FieldProgress
+              label="Release progress"
+              variant="linear"
+              value={demo.include ? 100 : 75}
+            />
             <FieldCheckbox label="Review cover artwork" bind:checked={demo.include} />
           </div>
         </div>
