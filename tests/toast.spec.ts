@@ -89,3 +89,33 @@ test('separate notifications fold, preview, pin and dismiss independently', asyn
   await page.mouse.move(0, 0);
   await expect(visible).toHaveCount(0);
 });
+
+test('folder cards ease open and closed at the configured speed', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/#components');
+  await page.waitForLoadState('networkidle');
+  const panel = page.locator('#components');
+  await panel.getByRole('button', { name: 'Toast', exact: true }).click();
+  await panel.getByLabel('Layout', { exact: true }).selectOption('Folder');
+  await panel.getByLabel('Position', { exact: true }).selectOption('Bottom right');
+  await panel.getByLabel('Slide in', { exact: true }).selectOption('Slow');
+  await panel.getByRole('button', { name: 'Show three' }).click();
+  await page.mouse.move(0, 0);
+  const summary = panel.getByRole('button', { name: '3 notifications' });
+  const card = panel.getByRole('group', { name: 'Notifications' }).locator('.card').nth(1);
+  await expect(card).toHaveCSS('visibility', 'hidden');
+  await card.evaluate((node) => {
+    node.addEventListener('transitionrun', (event) => {
+      if (event instanceof TransitionEvent && event.propertyName === 'grid-template-rows')
+        node.setAttribute('data-motion-tested', 'yes');
+    });
+  });
+  await summary.hover();
+  await expect(card).toHaveAttribute('data-motion-tested', 'yes');
+  await expect(card).toHaveCSS('opacity', '1');
+  await page.mouse.move(0, 0);
+  await expect(card).toHaveCSS('visibility', 'hidden');
+  await expect(card).toHaveCSS('height', '0px');
+  await panel.getByLabel('Slide in', { exact: true }).selectOption('Off');
+  await expect(card).toHaveCSS('transition-duration', /^(0s, )*0s$/);
+});
