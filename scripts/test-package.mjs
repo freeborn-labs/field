@@ -47,7 +47,13 @@ try {
   <field.FieldSuperellipse power={5}>FL</field.FieldSuperellipse>
   <field.FieldButton superellipse>Save</field.FieldButton>
   <field.FieldSwitch label="Alerts"/>
-  <field.FieldCheckbox label="Share"/>
+  <field.FieldCheckbox label="Share" variant="circle"/>
+  <field.FieldSearch label="Issues"/>
+  <field.FieldSelect label="Priority" items={['High','Low']} value="High"/>
+  <field.FieldBadge label="High" tone="red"/>
+  <field.FieldAvatar name="Sam Park"/>
+  <field.FieldDialog title="Details">Issue details</field.FieldDialog>
+  <field.FieldToast message="Saved"/>
   <field.FieldChips label="Tags" items={['Web']}/>
   <field.FieldSlider label="Volume"/>
   <field.FieldText label="Project"/>

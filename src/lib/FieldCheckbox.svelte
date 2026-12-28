@@ -4,20 +4,26 @@
   let {
     superellipse,
     label,
+    variant = 'default',
+    hideLabel = false,
     checked = $bindable(false),
     disabled = false,
   }: {
     label: string;
+    variant?: 'default' | 'circle';
+    hideLabel?: boolean;
     checked?: boolean;
     disabled?: boolean;
     superellipse?: boolean | number;
   } = $props();
 </script>
 
-<label data-field>
-  <input type="checkbox" bind:checked {disabled} />
-  <span {...curve(superellipse, 12)}><Check aria-hidden="true" size={17} strokeWidth={3} /></span>
-  {label}
+<label data-field class={{ circle: variant === 'circle' }}>
+  <input type="checkbox" aria-label={hideLabel ? label : undefined} bind:checked {disabled} />
+  <span {...curve(variant === 'circle' ? false : superellipse, 12)}>
+    <Check aria-hidden="true" size={17} strokeWidth={3} />
+  </span>
+  {#if !hideLabel}{label}{/if}
 </label>
 
 <style>
@@ -54,6 +60,16 @@
     border-color: var(--focus);
     color: white;
     border-radius: 50%;
+  }
+  .circle span {
+    border-radius: 50%;
+    border-color: var(--field-ring, var(--focus));
+    width: 20px;
+    height: 20px;
+  }
+  .circle input:checked + span {
+    box-shadow: inset 0 0 0 3px white;
+    color: transparent;
   }
   input:focus-visible + span {
     outline: 3px solid var(--focus);

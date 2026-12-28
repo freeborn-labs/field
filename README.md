@@ -7,11 +7,11 @@ Field is the Svelte 5 design system for Freeborn Labs. This repository contains 
 Use a Svelte 5.63+ project with Svelte-aware bundling, such as SvelteKit. Choose one command for the versioned GitHub release.
 
 ```sh
-pnpm add https://github.com/freeborn-labs/field/releases/download/v0.2.0/freeborn-labs-field-0.2.0.tgz
+pnpm add https://github.com/freeborn-labs/field/releases/download/v0.3.0/freeborn-labs-field-0.3.0.tgz
 ```
 
 ```sh
-npm install https://github.com/freeborn-labs/field/releases/download/v0.2.0/freeborn-labs-field-0.2.0.tgz
+npm install https://github.com/freeborn-labs/field/releases/download/v0.3.0/freeborn-labs-field-0.3.0.tgz
 ```
 
 Import the shared stylesheet once in your layout or entry point. Field inherits the app font. The showcase uses Inter.
@@ -38,7 +38,17 @@ Import the shared stylesheet once in your layout or entry point. Field inherits 
 | FieldTabs                  | label, items, bind:value (one item)                           |
 | FieldProgress              | label, value (0–100)                                          |
 | FieldSuperellipse          | power, size (pixels), children                                |
+| FieldSelect                | label, items, bind:value, disabled                            |
+| FieldSearch                | label, bind:value, disabled                                   |
+| FieldBadge                 | label, tone (neutral, red, gold, green or blue)               |
+| FieldAvatar                | name, size, superellipse                                      |
+| FieldDialog                | title, bind:open, children                                    |
+| FieldToast                 | message, bind:open, action, onaction                          |
 | FieldMark                  | name, amount, active, complete, hover                         |
+
+Use `<FieldCheckbox variant="circle" label="Complete issue" bind:checked />` for task completion. Set `hideLabel` when the row already displays the title. Keep a descriptive label for assistive technology. Circle takes precedence over superellipse.
+
+The issue example supports searching by ID, title and assignee. Select a title to edit its details. Escape discards the draft. The latest edit or creation can be undone until the notification is dismissed or replaced. Demo data resets on reload.
 
 Use `<FieldButton superellipse>Save</FieldButton>` for the default exponent of 4 or `superellipse={5}` for squarer corners. Button, Switch, Checkbox, Text, Chips and the Slider value badge accept this prop. Omit it or set it to false to keep the original shape. The range runs from 2 (round) to 6 (squarer). Browsers without CSS corner-shape use a rounded approximation.
 
@@ -50,7 +60,7 @@ Give FieldMark a parent with a width and height and provide a visible label for 
 
 ## Build the package
 
-After installing the development dependencies, run `npm pack` to build the release tarball. Run `node scripts/test-package.mjs` to install it in a temporary app, check types and build all ten components. The package excludes showcase pages, artwork and demo data.
+After installing the development dependencies, run `npm pack` to build the release tarball. Run `node scripts/test-package.mjs` to install it in a temporary app, check types and build all sixteen components. The package excludes showcase pages, artwork and demo data.
 
 ## Development
 

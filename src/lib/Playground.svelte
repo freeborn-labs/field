@@ -10,10 +10,22 @@
     Waves,
     Flower,
     Squircle,
+    Search,
+    CircleUserRound,
+    ListFilter,
+    Tag,
+    MessageSquare,
+    Bell,
     Copy,
     RotateCcw,
   } from '@lucide/svelte';
   import {
+    FieldSearch,
+    FieldAvatar,
+    FieldSelect,
+    FieldBadge,
+    FieldDialog,
+    FieldToast,
     FieldButton,
     FieldCheckbox,
     FieldChips,
@@ -38,12 +50,24 @@
     ['Progress', Waves, 'Show how much of a task is complete.'],
     ['Mark', Flower, 'Pair a shape with a label so status stays clear without color.'],
     ['Superellipse', Squircle, 'Frame an icon or initials. A higher exponent squares the corners.'],
+    ['Select', ListFilter, 'Pick one value from a short list.'],
+    ['Search', Search, 'Find an issue by title. Clear the query to see every result.'],
+    ['Badge', Tag, 'Use color and a label together to communicate priority.'],
+    ['Avatar', CircleUserRound, 'Show initials when a profile photo is unavailable.'],
+    ['Dialog', MessageSquare, 'Ask for confirmation. Press Escape to cancel.'],
+    ['Toast', Bell, 'Confirm a change and offer a way to undo it.'],
   ] as const;
   let current = $state.raw<(typeof choices)[number]>(choices[0]);
   const selected = $derived(current[0]);
   const periods = ['Day', 'Week', 'Month'];
   const filters = ['Design', 'Code', 'Docs'];
   const defaults = () => ({
+    circle: false,
+    query: '',
+    member: 'Mika Chen',
+    priority: 'Medium' as keyof typeof tones,
+    open: false,
+    confirmed: false,
     quiet: false,
     curved: false,
     power: 4,
@@ -63,7 +87,19 @@
   let copied = $state('');
   let copiedCode = $state('');
   const shape = $derived(shapes[demo.shape].name);
-  const canDisable = $derived(!['Tabs', 'Progress', 'Mark', 'Superellipse'].includes(selected));
+  const priorities = ['High', 'Medium', 'Low'] as const;
+  const tones = { High: 'red', Medium: 'gold', Low: 'green' } as const;
+  const matches = $derived(
+    ['Refine the focus ring', 'Tune page transitions', 'Build the color picker'].filter((text) =>
+      text.toLowerCase().includes(demo.query.trim().toLowerCase()),
+    ),
+  );
+  const canCurve = $derived(
+    ['Button', 'Switch', 'Checkbox', 'Text', 'Chips', 'Slider', 'Avatar'].includes(selected),
+  );
+  const canDisable = $derived(
+    (canCurve && selected !== 'Avatar') || selected === 'Search' || selected === 'Select',
+  );
   const disabled = $derived(demo.disabled ? ' disabled' : '');
 
   const curveProp = $derived(demo.curved ? ` superellipse={${demo.power}}` : '');
@@ -71,6 +107,30 @@
   function example() {
     const json = (v: unknown) => JSON.stringify(v).replaceAll('<', '\\u003c');
     switch (selected) {
+      case 'Search':
+        return [
+          `let value = $state(${json(demo.query)});`,
+          `<FieldSearch label="Search titles" bind:value${disabled} />`,
+        ];
+      case 'Select':
+        return [
+          `let value = $state<string>(${json(demo.priority)});`,
+          `<FieldSelect label="Priority" items={${json(priorities)}} bind:value${disabled} />`,
+        ];
+      case 'Badge':
+        return ['', `<FieldBadge label="${demo.priority}" tone="${tones[demo.priority]}" />`];
+      case 'Avatar':
+        return ['', `<FieldAvatar name={${json(demo.member)}} size={64}${curveProp} />`];
+      case 'Dialog':
+        return [
+          'let open = $state(false);',
+          `<button onclick={() => open = true}>Open dialog</button>\n<FieldDialog title="Archive issue?" bind:open>\n  <button onclick={() => open = false}>Cancel</button>\n</FieldDialog>`,
+        ];
+      case 'Toast':
+        return [
+          'let open = $state(false);',
+          `<button onclick={() => open = true}>Show notification</button>\n<FieldToast message="Issue saved" bind:open />`,
+        ];
       case 'Button':
         return [
           'let count = $state(0);',
@@ -84,7 +144,7 @@
       case 'Checkbox':
         return [
           `let checked = $state(${demo.include});`,
-          `<FieldCheckbox label="Include notes" bind:checked${curveProp}${disabled} />`,
+          `<FieldCheckbox label="Include notes"${demo.circle ? ' variant="circle"' : ''} bind:checked${curveProp}${disabled} />`,
         ];
       case 'Text':
         return [
@@ -166,7 +226,60 @@
     </div>
     <p>{current[2]}</p>
     <div class="stage">
-      {#if selected === 'Button'}
+      {#if selected === 'Search'}
+        <FieldSearch label="Search titles" bind:value={demo.query} disabled={demo.disabled} />
+        <div class="results" aria-live="polite">
+          {#each matches as text}<small>{text}</small>{:else}<small>
+              No matching titles
+            </small>{/each}
+        </div>
+      {:else if selected === 'Select'}
+        <FieldSelect
+          label="Priority"
+          items={priorities}
+          bind:value={demo.priority}
+          disabled={demo.disabled}
+        />
+        <FieldBadge label={demo.priority} tone={tones[demo.priority]} />
+      {:else if selected === 'Badge'}
+        <FieldBadge label={demo.priority} tone={tones[demo.priority]} />
+      {:else if selected === 'Avatar'}
+        <FieldAvatar name={demo.member} size={64} {superellipse} />
+        <FieldText label="Display name" maxlength={40} bind:value={demo.member} />
+      {:else if selected === 'Dialog'}
+        <FieldButton onclick={() => (demo.open = true)}>Open dialog</FieldButton>
+        {#if demo.confirmed}<small>Issue archived</small>{/if}
+        <FieldDialog title="Archive issue?" bind:open={demo.open}>
+          <p>You can restore it from the archive.</p>
+          <div class="row">
+            <FieldButton variant="quiet" onclick={() => (demo.open = false)}>Cancel</FieldButton>
+            <FieldButton
+              onclick={() => {
+                demo.confirmed = true;
+                demo.open = false;
+              }}
+            >
+              Archive
+            </FieldButton>
+          </div>
+        </FieldDialog>
+      {:else if selected === 'Toast'}
+        <FieldButton
+          onclick={() => {
+            demo.confirmed = true;
+            demo.open = true;
+          }}
+        >
+          Show notification
+        </FieldButton>
+        <FieldToast
+          message="Issue saved"
+          bind:open={demo.open}
+          action="Undo"
+          onaction={() => (demo.confirmed = false)}
+        />
+        <small>{demo.confirmed ? 'Saved' : 'No changes'}</small>
+      {:else if selected === 'Button'}
         <FieldButton
           {superellipse}
           disabled={demo.disabled}
@@ -187,6 +300,7 @@
       {:else if selected === 'Checkbox'}
         <FieldCheckbox
           label="Include notes"
+          variant={demo.circle ? 'circle' : 'default'}
           bind:checked={demo.include}
           {superellipse}
           disabled={demo.disabled}
@@ -227,12 +341,27 @@
         <small aria-live="polite">{shape}</small>
       {/if}
     </div>
-    {#if selected !== 'Tabs' && selected !== 'Superellipse'}
+    {#if canDisable || canCurve || ['Progress', 'Mark', 'Badge'].includes(selected)}
       <div class="options">
         {#if selected === 'Button'}<FieldSwitch label="Quiet" bind:checked={demo.quiet} />{/if}
+        {#if selected === 'Checkbox'}<FieldSwitch
+            label="Circle"
+            bind:checked={
+              () => demo.circle,
+              (v) => {
+                demo.circle = v;
+                if (v) demo.curved = false;
+              }
+            }
+          />{/if}
+        {#if canCurve && !demo.circle}<FieldSwitch
+            label="Superellipse"
+            bind:checked={demo.curved}
+          />{/if}
         {#if canDisable}
-          <FieldSwitch label="Superellipse" bind:checked={demo.curved} />
           <FieldSwitch label="Disabled" bind:checked={demo.disabled} />
+        {:else if selected === 'Badge'}
+          <FieldSelect label="Priority" items={priorities} bind:value={demo.priority} />
         {:else if selected === 'Progress'}
           <FieldSlider label="Completion" bind:value={demo.progress} />
         {:else if selected === 'Mark'}
@@ -245,7 +374,7 @@
         {/if}
       </div>
     {/if}
-    {#if selected === 'Superellipse' || (canDisable && demo.curved)}
+    {#if selected === 'Superellipse' || (canCurve && demo.curved)}
       <label class="curve">
         Corner exponent
         <span aria-hidden="true">{demo.power.toFixed(1)}</span>
@@ -289,8 +418,16 @@
     background: var(--selection);
     font-weight: 550;
   }
+  .results {
+    display: grid;
+    gap: 4px;
+    width: min(100%, 320px);
+  }
   .panel {
     min-width: 0;
+    position: sticky;
+    top: 12px;
+    align-self: start;
   }
   p {
     color: var(--secondary);

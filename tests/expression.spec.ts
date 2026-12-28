@@ -36,7 +36,7 @@ test('workspace marks reflect selection and completion', async ({ page }) => {
   await expect(first).toHaveAttribute('data-shape', 'Bloom');
   await expect(second).toHaveAttribute('data-shape', 'Sunburst');
   const previous = await second.evaluate((el) => getComputedStyle(el).clipPath);
-  await groups.last().getByRole('button').click();
+  await groups.last().locator('h4 button').click();
   await expect(second).not.toHaveCSS('clip-path', previous);
   for (const box of await groups.first().getByRole('checkbox').all()) await box.check();
   await expect(first).toHaveAttribute('data-shape', 'Clover');
