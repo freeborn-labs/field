@@ -133,7 +133,6 @@
     loop: true,
     paused: true,
     portrait: false,
-    radius: 32,
     showStats: true,
     backgroundPlayback: true,
     youtubeInput: '',
@@ -343,11 +342,11 @@
         if (demo.youtubeUrl)
           return [
             '',
-            `<FieldVideo label="YouTube video" src="${demo.youtubeUrl}"${demo.loop ? ' loop' : ''}${demo.portrait ? ' aspect="9 / 16"' : ''}${demo.curved ? ` superellipse={${demo.power}} radius={${demo.radius}}` : ''} />`,
+            `<FieldVideo label="YouTube video" src="${demo.youtubeUrl}"${demo.loop ? ' loop' : ''}${demo.portrait ? ' aspect="9 / 16"' : ''}${curveProp} />`,
           ];
         return [
           '',
-          `<FieldVideo label="Cloud Drift" src="/cloud-drift.webm" poster="/cloud-drift.jpg"${demo.loop ? ' loop' : ''}${demo.portrait ? ' aspect="9 / 16"' : ''}${demo.crop ? ' fit="cover"' : ''}${demo.curved ? ` superellipse={${demo.power}} radius={${demo.radius}}` : ''}${videoOptions
+          `<FieldVideo label="Cloud Drift" src="/cloud-drift.webm" poster="/cloud-drift.jpg"${demo.loop ? ' loop' : ''}${demo.portrait ? ' aspect="9 / 16"' : ''}${demo.crop ? ' fit="cover"' : ''}${curveProp}${videoOptions
             .filter(([key]) => !demo[key])
             .map(([key]) => ' ' + key + '={false}')
             .join(
@@ -554,7 +553,6 @@
             aspect={demo.portrait ? '9 / 16' : '16 / 9'}
             fit={demo.crop ? 'cover' : 'contain'}
             {superellipse}
-            radius={demo.radius}
             hideDelay={demo.hideDelay}
             backgroundPlayback={demo.backgroundPlayback}
             motionDuration={demo.motionDuration}
@@ -770,15 +768,6 @@
             step={0.1}
             display={demo.power.toFixed(1)}
             bind:value={demo.power}
-          />
-          <FieldSlider
-            fullWidth
-            label="Corner radius"
-            min={0}
-            max={96}
-            step={2}
-            display={demo.radius + ' px'}
-            bind:value={demo.radius}
           />
         {/if}
       </div>

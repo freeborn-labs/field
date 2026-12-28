@@ -59,7 +59,6 @@
         poster={film.poster}
         {loop}
         superellipse={curved ? power : false}
-        radius={54}
       >
         {#if index === 0}<track
             kind="captions"

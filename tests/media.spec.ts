@@ -29,6 +29,10 @@ test('sidebar controls video playback and preserves settings when collapsed', as
   await toggle('Portrait').click();
   await toggle('Crop to fill').click();
   await toggle('Superellipse').click();
+  await expect(panel.getByRole('slider', { name: 'Corner radius' })).toHaveCount(0);
+  await panel.getByRole('slider', { name: 'Corner exponent' }).press('ArrowRight');
+  await expect(code).toContainText('superellipse={4.1}');
+  await expect(code).not.toContainText(' radius={');
   await expect(video).toHaveCSS('object-fit', 'cover');
   await expect(code).toContainText('aspect="9 / 16"');
   compile(await code.innerText(), { generate: false });

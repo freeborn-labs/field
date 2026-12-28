@@ -29,7 +29,6 @@
     aspect = '16 / 9',
     fit = 'contain',
     superellipse,
-    radius = 32,
     controls = true,
     nativeControls = false,
     showStats = true,
@@ -58,7 +57,6 @@
     aspect?: string;
     fit?: 'contain' | 'cover';
     superellipse?: boolean | number;
-    radius?: number;
     paused?: boolean;
     currentTime?: number;
     playbackRate?: number;
@@ -280,7 +278,7 @@
 >
   <div
     class={['frame', { embedded: !!youtube }]}
-    {...curve(superellipse, Math.max(0, radius))}
+    {...curve(superellipse, 32)}
     style:aspect-ratio={aspect}
   >
     {#if youtube}

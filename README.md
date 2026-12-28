@@ -7,11 +7,11 @@ Field is the Svelte 5 design system for Freeborn Labs. This repository contains 
 Use a Svelte 5.63+ project with Svelte-aware bundling, such as SvelteKit. Choose one command for the versioned GitHub release.
 
 ```sh
-pnpm add https://github.com/freeborn-labs/field/releases/download/v0.14.0/freeborn-labs-field-0.14.0.tgz
+pnpm add https://github.com/freeborn-labs/field/releases/download/v0.15.0/freeborn-labs-field-0.15.0.tgz
 ```
 
 ```sh
-npm install https://github.com/freeborn-labs/field/releases/download/v0.14.0/freeborn-labs-field-0.14.0.tgz
+npm install https://github.com/freeborn-labs/field/releases/download/v0.15.0/freeborn-labs-field-0.15.0.tgz
 ```
 
 Import the shared stylesheet once in your layout or entry point. Field inherits the app font. The showcase uses Inter.
@@ -259,7 +259,7 @@ The default player uses Field controls. Set `nativeControls` to use the browser 
 or `controls={false}` to supply external controls. Bind `paused`, `muted`, `volume`
 (0–1), `currentTime` (seconds) and `playbackRate` to drive it from a sidebar.
 
-- Set `superellipse={4} radius={54}` to control the exponent (2–6) and corner extent in pixels.
+- Use `superellipse` for the default exponent of 4 or set `superellipse={5}` to adjust the shape (2–6).
 - Toggle `showTime`, `showTimeline`, `showVolume`, `showSpeed`, `showStats`, `showPip` and `showFullscreen` independently.
 - Set `speeds={[0.5,1,1.5,2]}`, `seekStep={5}` in seconds and `hideDelay={2400}` in milliseconds. Zero keeps controls visible.
 - Open Player settings for captions, speed, picture-in-picture where supported and Stats for nerds. Frame counts depend on browser support. Stats update twice a second while open.
@@ -314,7 +314,7 @@ the video ID and start time and builds a privacy-enhanced YouTube embed.
 ```
 
 YouTube handles playback, captions and settings. The frame supports `aspect`,
-`superellipse`, `radius`, `loop`, `controls`, `showFullscreen` and `autoplay`.
+`superellipse`, `loop`, `controls`, `showFullscreen` and `autoplay`.
 Custom buttons, the FieldProgress timeline, player stats and media bindings
 apply to direct video files. Use a video that allows embedding and allow
 `https://www.youtube-nocookie.com` in your site's frame policy. No third-party

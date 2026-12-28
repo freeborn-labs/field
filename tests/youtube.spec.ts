@@ -47,6 +47,9 @@ test('Video switches from Cloud Drift to YouTube and back', async ({ page }) => 
     'https://www.youtube-nocookie.com/embed/M7lc1UVf-VE?playsinline=1&start=42&loop=1&playlist=M7lc1UVf-VE',
   );
   await expect(panel.locator('video')).toHaveCount(0);
+  await panel.getByRole('switch', { name: 'Superellipse', exact: true }).click();
+  await expect(panel.locator('code')).toContainText('superellipse={4}');
+  await expect(panel.locator('code')).not.toContainText(' radius={');
   await expect(panel.locator('code')).toContainText('https://youtu.be/M7lc1UVf-VE?t=42');
   compile(await panel.locator('code').innerText(), { generate: false });
   await panel.getByRole('switch', { name: 'Loop', exact: true }).click();
