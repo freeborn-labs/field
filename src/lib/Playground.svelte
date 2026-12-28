@@ -31,6 +31,8 @@
     FieldBadge,
     FieldDialog,
     FieldToast,
+    FieldToastStack,
+    type ToastItem,
     toastPositions,
     FieldButton,
     FieldCheckbox,
@@ -73,6 +75,7 @@
   const selected = $derived(current[0]);
   const periods = ['Day', 'Week', 'Month'];
   const filters = ['Design', 'Code', 'Docs'];
+  const layouts = ['Single', 'Separate', 'Folder'] as const;
   const placements = toastPositions.map(
     (key) => key[0].toUpperCase() + key.slice(1).replace('-', ' '),
   );
@@ -94,6 +97,9 @@
     duration: durations[0],
     slide: 'Standard' as keyof typeof slideTimes,
     replay: 0,
+    layout: 'Single' as (typeof layouts)[number],
+    notices: [] as ToastItem[],
+    changes: 0,
     quiet: false,
     curved: false,
     power: 4,
@@ -115,6 +121,25 @@
   const position = $derived(toastPositions[placements.indexOf(demo.placement)]);
   const duration = $derived(durationTimes[demo.duration]);
   const animationDuration = $derived(slideTimes[demo.slide]);
+  const stackLayout = $derived(demo.layout === 'Folder' ? 'folder' : 'separate');
+  function notify(count = 1) {
+    if (demo.layout === 'Single') {
+      demo.confirmed = true;
+      demo.replay++;
+      demo.open = true;
+      return;
+    }
+    for (let i = 0; i < count; i++) {
+      const id = ++demo.replay;
+      demo.changes++;
+      demo.notices.unshift({
+        id,
+        message: 'Issue FLD-' + (100 + id) + ' saved',
+        action: 'Undo',
+        onaction: () => demo.changes--,
+      });
+    }
+  }
   let copied = $state('');
   let copiedCode = $state('');
   const shape = $derived(shapes[demo.shape].name);
@@ -168,6 +193,11 @@
           `<button onclick={() => open = true}>Open dialog</button>\n<FieldDialog title="Archive issue?" bind:open>\n  <button onclick={() => open = false}>Cancel</button>\n</FieldDialog>`,
         ];
       case 'Toast':
+        if (demo.layout !== 'Single')
+          return [
+            'let items = $state<ToastItem[]>([]);\n  let id = 0;',
+            `<button onclick={() => items.unshift({ id: ++id, message: "Issue saved" })}>Show notification</button>\n<FieldToastStack bind:items layout="${stackLayout}"\n  position="${position}" duration={${duration}}\n  ${animationDuration ? `animationDuration={${animationDuration}}` : 'animation="none"'} />`,
+          ];
         return [
           'let open = $state(false);',
           `<button onclick={() => open = true}>Show notification</button>\n<FieldToast message="Issue saved" bind:open\n  position="${position}" duration={${duration}}\n  ${animationDuration ? `animationDuration={${animationDuration}}` : 'animation="none"'} />`,
@@ -224,9 +254,11 @@
   const code = $derived.by(() => {
     const [state, markup] = example();
     const imports =
-      selected === 'Theme switcher'
-        ? 'FieldThemeSwitcher, type CoverPreset' + (demo.sync ? ', FieldCoverLight' : '')
-        : 'Field' + (selected === 'Cover light' ? 'CoverLight' : selected);
+      selected === 'Toast' && demo.layout !== 'Single'
+        ? 'FieldToastStack, type ToastItem'
+        : selected === 'Theme switcher'
+          ? 'FieldThemeSwitcher, type CoverPreset' + (demo.sync ? ', FieldCoverLight' : '')
+          : 'Field' + (selected === 'Cover light' ? 'CoverLight' : selected);
     return `<script lang="ts">\n  import '@freeborn-labs/field/field.css';\n  import { ${imports} } from '@freeborn-labs/field';${state ? '\n  ' + state : ''}\n<\/script>\n\n${markup}`;
   });
   async function copy() {
@@ -336,28 +368,37 @@
           </div>
         </FieldDialog>
       {:else if selected === 'Toast'}
-        <FieldButton
-          onclick={() => {
-            demo.confirmed = true;
-            demo.replay++;
-            demo.open = true;
-          }}
-        >
-          Show notification
-        </FieldButton>
-        {#key demo.replay}
-          <FieldToast
+        <div class="notice-actions">
+          <FieldButton onclick={() => notify()}>Show notification</FieldButton>
+          {#if demo.layout !== 'Single'}
+            <FieldButton variant="quiet" onclick={() => notify(3)}>Show three</FieldButton>
+          {/if}
+        </div>
+        {#if demo.layout === 'Single'}
+          {#key demo.replay}
+            <FieldToast
+              {position}
+              {duration}
+              {animationDuration}
+              animation={animationDuration ? 'slide' : 'none'}
+              message="Issue saved"
+              bind:open={demo.open}
+              action="Undo"
+              onaction={() => (demo.confirmed = false)}
+            />
+          {/key}
+          <small>{demo.confirmed ? 'Saved' : 'No changes'}</small>
+        {:else}
+          <FieldToastStack
+            bind:items={demo.notices}
+            layout={stackLayout}
             {position}
             {duration}
             {animationDuration}
             animation={animationDuration ? 'slide' : 'none'}
-            message="Issue saved"
-            bind:open={demo.open}
-            action="Undo"
-            onaction={() => (demo.confirmed = false)}
           />
-        {/key}
-        <small>{demo.confirmed ? 'Saved' : 'No changes'}</small>
+          <small>{demo.changes ? demo.changes + ' saved' : 'No changes'}</small>
+        {/if}
       {:else if selected === 'Button'}
         <FieldButton
           {superellipse}
@@ -432,6 +473,7 @@
       <div class="options"><FieldSwitch label="Crossfade" bind:checked={demo.fade} /></div>
     {:else if selected === 'Toast'}
       <div class="options toast-options">
+        <label>Layout<FieldSelect label="Layout" items={layouts} bind:value={demo.layout} /></label>
         <label>
           Position<FieldSelect label="Position" items={placements} bind:value={demo.placement} />
         </label>
@@ -592,6 +634,12 @@
     padding: 4px 0 16px;
     border-bottom: 1px solid var(--divider);
     margin-bottom: 10px;
+  }
+  .notice-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
   }
   .toast-options label {
     display: grid;

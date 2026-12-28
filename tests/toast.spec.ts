@@ -51,3 +51,41 @@ test('toast positions, motion, replay and dismissal', async ({ page }, info) => 
   await panel.getByRole('button', { name: 'Dismiss notification' }).click();
   await expect(toast).toBeHidden();
 });
+
+test('separate notifications fold, preview, pin and dismiss independently', async ({
+  page,
+}, info) => {
+  await page.goto('/#components');
+  await page.waitForLoadState('networkidle');
+  const panel = page.locator('#components');
+  await panel.getByRole('button', { name: 'Toast', exact: true }).click();
+  const layout = panel.getByLabel('Layout', { exact: true });
+  await layout.selectOption('Separate');
+  await panel.getByLabel('Position', { exact: true }).selectOption('Bottom right');
+  await panel.getByRole('button', { name: 'Show three' }).click();
+  const visible = panel.locator('.toast:visible');
+  await expect(visible).toHaveCount(3);
+  await layout.selectOption('Folder');
+  await page.mouse.move(0, 0);
+  await expect(visible).toHaveCount(1);
+  await expect(visible).toContainText('FLD-103');
+  compile(await panel.locator('code').innerText(), { generate: false });
+  const summary = panel.getByRole('button', { name: '3 notifications' });
+  await page.screenshot({ path: info.outputPath('folder.png') });
+  await summary.hover();
+  await expect(visible).toHaveCount(3);
+  await page.mouse.move(0, 0);
+  await expect(visible).toHaveCount(1);
+  await summary.press('Enter');
+  await expect(visible).toHaveCount(3);
+  await page.screenshot({ path: info.outputPath('expanded.png') });
+  await visible.nth(1).getByRole('button', { name: 'Undo' }).click();
+  await expect(panel.getByText('2 saved')).toBeVisible();
+  await expect(visible).toHaveCount(2);
+  await visible.first().getByRole('button', { name: 'Dismiss notification' }).click();
+  await expect(visible).toHaveCount(1);
+  await expect(visible).toContainText('FLD-101');
+  await panel.getByLabel('Duration', { exact: true }).selectOption('2 seconds');
+  await page.mouse.move(0, 0);
+  await expect(visible).toHaveCount(0);
+});

@@ -7,11 +7,11 @@ Field is the Svelte 5 design system for Freeborn Labs. This repository contains 
 Use a Svelte 5.63+ project with Svelte-aware bundling, such as SvelteKit. Choose one command for the versioned GitHub release.
 
 ```sh
-pnpm add https://github.com/freeborn-labs/field/releases/download/v0.6.1/freeborn-labs-field-0.6.1.tgz
+pnpm add https://github.com/freeborn-labs/field/releases/download/v0.7.0/freeborn-labs-field-0.7.0.tgz
 ```
 
 ```sh
-npm install https://github.com/freeborn-labs/field/releases/download/v0.6.1/freeborn-labs-field-0.6.1.tgz
+npm install https://github.com/freeborn-labs/field/releases/download/v0.7.0/freeborn-labs-field-0.7.0.tgz
 ```
 
 Import the shared stylesheet once in your layout or entry point. Field inherits the app font. The showcase uses Inter.
@@ -28,25 +28,26 @@ Import the shared stylesheet once in your layout or entry point. Field inherits 
 <FieldButton onclick={() => (alerts = true)} disabled={alerts}>Enable alerts</FieldButton>
 ```
 
-| Export                     | Main props                                                    |
-| -------------------------- | ------------------------------------------------------------- |
-| FieldButton                | children, onclick, variant (primary or quiet), type, disabled |
-| FieldSwitch, FieldCheckbox | label, bind:checked, disabled                                 |
-| FieldText                  | label, bind:value, maxlength, disabled                        |
-| FieldChips                 | label, items, bind:value (string array), disabled             |
-| FieldSlider                | label, bind:value (0–100), disabled                           |
-| FieldTabs                  | label, items, bind:value (one item)                           |
-| FieldProgress              | label, value (0–100), animated (default off), flowSpeed (1×)  |
-| FieldSuperellipse          | power, size (pixels), children                                |
-| FieldSelect                | label, items, bind:value, disabled                            |
-| FieldSearch                | label, bind:value, disabled                                   |
-| FieldBadge                 | label, tone (neutral, red, gold, green or blue)               |
-| FieldAvatar                | name, size, superellipse                                      |
-| FieldDialog                | title, bind:open, children                                    |
-| FieldThemeSwitcher         | bind:value, label                                             |
-| FieldCoverLight            | src, preset, alt, position, height, duration                  |
-| FieldToast                 | message, bind:open, action, onaction                          |
-| FieldMark                  | name, amount, active, complete, hover                         |
+| Export                     | Main props                                                           |
+| -------------------------- | -------------------------------------------------------------------- |
+| FieldButton                | children, onclick, variant (primary or quiet), type, disabled        |
+| FieldSwitch, FieldCheckbox | label, bind:checked, disabled                                        |
+| FieldText                  | label, bind:value, maxlength, disabled                               |
+| FieldChips                 | label, items, bind:value (string array), disabled                    |
+| FieldSlider                | label, bind:value (0–100), disabled                                  |
+| FieldTabs                  | label, items, bind:value (one item)                                  |
+| FieldProgress              | label, value (0–100), animated (default off), flowSpeed (1×)         |
+| FieldSuperellipse          | power, size (pixels), children                                       |
+| FieldSelect                | label, items, bind:value, disabled                                   |
+| FieldSearch                | label, bind:value, disabled                                          |
+| FieldBadge                 | label, tone (neutral, red, gold, green or blue)                      |
+| FieldAvatar                | name, size, superellipse                                             |
+| FieldDialog                | title, bind:open, children                                           |
+| FieldThemeSwitcher         | bind:value, label                                                    |
+| FieldCoverLight            | src, preset, alt, position, height, duration                         |
+| FieldToast                 | message, bind:open, action, onaction                                 |
+| FieldToastStack            | bind:items, layout, position, duration, animation, animationDuration |
+| FieldMark                  | name, amount, active, complete, hover                                |
 
 ### Toast
 
@@ -67,6 +68,25 @@ top layer. Set `duration` in milliseconds, or use `0` (default) to keep the
 toast open. Hover and keyboard focus suspend automatic dismissal. The full
 timer restarts when both leave. Set `animation="none"` to disable sliding.
 The default slide takes 300 ms and respects reduced motion.
+
+### Notification stacks
+
+```svelte
+<script lang="ts">
+  import { FieldToastStack, type ToastItem } from '@freeborn-labs/field';
+  let items = $state<ToastItem[]>([]);
+  let id = 0;
+</script>
+
+<button onclick={() => items.unshift({ id: ++id, message: 'Issue saved' })}>Save</button>
+<FieldToastStack bind:items layout="folder" position="bottom-right" duration={4000} />
+```
+
+Prepend each item with a unique ID. Dismissal removes just that item.
+Use `layout="separate"` (default) for a list. In `folder` mode the first item
+stays visible. Hover or focus the count to preview the rest, or tap to pin it open.
+Timers restart when the folder closes. Each item can set its own `duration`,
+`action`, and `onaction`. Use `duration={0}` for manual dismissal.
 
 ### Theme switcher
 
