@@ -8,7 +8,10 @@ test('artwork loads and sections fit', async ({ page }, info) => {
   const photo = page.locator('.landscape');
   await photo.evaluate((image: HTMLImageElement) => image.decode());
   await expect(photo).toHaveAttribute('src', '/meadow.webp');
-  await expect(page.locator('.sky')).toHaveCSS('background-image', /meadow\.webp/);
+  await expect(page.locator('[data-light="Daylight"]')).toHaveCSS(
+    'background-image',
+    /meadow\.webp/,
+  );
   await page.evaluate(() => document.fonts.ready);
   await expect(page.locator('.caption em')).toHaveCSS('font-style', 'italic');
   await page.screenshot({ path: info.outputPath('hero.png') });
@@ -87,4 +90,26 @@ test('reduced motion pauses Flow until played', async ({ page }) => {
   await expect(wave).toHaveCSS('animation-play-state', 'paused');
   await page.getByRole('button', { name: 'Play Flow' }).click();
   await expect(wave).toHaveCSS('animation-play-state', 'running');
+});
+
+test('Midnight fades from Dusk and stays selected in the workspace', async ({ page }, info) => {
+  await page.getByRole('button', { name: 'Appearance' }).click();
+  const select = page.getByLabel('Cover light');
+  const night = page.locator('[data-light="Midnight"]');
+  await select.selectOption('Dusk');
+  await expect(night).toHaveCSS('transition-duration', '0s');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect(night).toHaveCSS('transition-property', 'opacity');
+  await select.selectOption('Midnight');
+  await expect
+    .poll(() => night.evaluate((el) => Number(getComputedStyle(el).opacity)))
+    .toBeGreaterThan(0);
+  await expect(night).toHaveCSS('opacity', '1');
+  await expect(night).toHaveCSS('background-image', /midnight\.webp/);
+  await page.getByRole('button', { name: 'Workspace' }).click();
+  await expect(night).toHaveCSS('opacity', '1');
+  await page.locator('.sky').screenshot({ path: info.outputPath('midnight.png') });
+  await page.getByRole('button', { name: 'Appearance' }).click();
+  await select.selectOption('Daylight');
+  await expect(night).toHaveCSS('opacity', '0');
 });

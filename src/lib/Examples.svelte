@@ -43,12 +43,8 @@
     })),
   );
   let nextId = 204;
-  let album = $state('Daylight');
-  const moods: Record<string, string> = {
-    Daylight: 'none',
-    Dusk: 'sepia(.5) hue-rotate(305deg) saturate(1.6)',
-    Midnight: 'brightness(.42) saturate(1.5) hue-rotate(26deg)',
-  };
+  const moods = ['Daylight', 'Dusk', 'Midnight'] as const;
+  let cover = $state<(typeof moods)[number]>('Daylight');
 </script>
 
 <div class="selector">
@@ -56,7 +52,11 @@
 </div>
 <div class="panel">
   <div class="preview">
-    <div class="sky" style:filter={moods[album]}></div>
+    <div class="sky" aria-hidden="true">
+      {#each moods as mood}
+        <div class="light" data-light={mood} style:opacity={cover === mood ? 1 : 0}></div>
+      {/each}
+    </div>
     <div class="inside">
       {#if demo === 'Workspace'}
         <div class="row">
@@ -126,8 +126,8 @@
         <h3>Appearance</h3>
         <div class="row">
           <label for="sky">Cover light</label>
-          <select id="sky" bind:value={album}>
-            {#each Object.keys(moods) as name}<option>{name}</option>{/each}
+          <select id="sky" bind:value={cover}>
+            {#each moods as name}<option>{name}</option>{/each}
           </select>
         </div>
         <FieldSwitch label="Compact issue rows" bind:checked={compact} />
@@ -151,8 +151,21 @@
   }
   .sky {
     height: clamp(114px, 24vw, 340px);
+    display: grid;
+    isolation: isolate;
+  }
+  .light {
+    grid-area: 1/1;
     background: url(/meadow.webp) center 81% / cover;
-    transition: filter 0.55s;
+    /* Blend only the cover layers, keeping brightness stable during the fade. */
+    mix-blend-mode: plus-lighter;
+    transition: opacity 850ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .light[data-light='Dusk'] {
+    filter: sepia(0.5) hue-rotate(305deg) saturate(1.6);
+  }
+  .light[data-light='Midnight'] {
+    background-image: url(/midnight.webp);
   }
   .inside {
     padding: clamp(16px, 3vw, 44px);
