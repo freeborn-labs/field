@@ -170,7 +170,6 @@
       margin var(--fold-time) var(--ease),
       transform var(--fold-time) var(--ease),
       box-shadow var(--fold-time) var(--ease),
-      opacity var(--fold-time) ease,
       visibility var(--fold-time);
   }
   .content {
@@ -192,7 +191,6 @@
   .card[inert] {
     grid-template-rows: 0fr;
     visibility: hidden;
-    opacity: 0;
     transform: scale(0.94);
   }
   .cards .card[inert] {

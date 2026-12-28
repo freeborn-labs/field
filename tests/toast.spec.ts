@@ -121,11 +121,12 @@ test('folder cards ease open and closed at the configured speed', async ({ page 
   await summary.hover();
   await expect(cards).toHaveAttribute('data-motion-tested', 'yes');
   await expect(card.locator('.content')).toHaveCSS('overflow', 'visible');
+  await expect(card).toHaveCSS('opacity', '1');
   await page.screenshot({ path: info.outputPath('mid-fold.png') });
   await cards.evaluate((node) =>
     node.getAnimations({ subtree: true }).forEach((animation) => animation.play()),
   );
-  await expect(card).toHaveCSS('opacity', '1');
+  await expect(card).toHaveCSS('transform', 'none');
   await page.mouse.move(0, 0);
   await expect(card).toHaveCSS('visibility', 'hidden');
   await expect(card).toHaveCSS('height', '0px');
