@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Pause, Play } from '@lucide/svelte';
   import { prefersReducedMotion } from 'svelte/motion';
-  import tokens from './tokens.json';
+  import Expression from './Expression.svelte';
   let paused = $derived(prefersReducedMotion.current);
   const waveClip = $props.id();
   let amount = $state(55);
@@ -9,7 +9,7 @@
   const prompts = [
     'Soften a corner without changing the size of an icon.',
     'Adjust the bend as each wave travels across the frame.',
-    'Give a status mark a scalloped edge.',
+    'Tap to morph between five shapes. Adjust the slider to sharpen each silhouette.',
     'Let related controls breathe as a group.',
   ];
   // Two identical wavelengths let the animation wrap without a jump.
@@ -18,11 +18,11 @@
     return `M 6 ${44 + index * 8} q 37 ${-bend} 74 0 t 74 0 74 0 74 0`;
   }
 
-  function outline(power: number, depth = 0) {
+  function outline(power: number) {
     const curve = (v: number) => Math.sign(v) * Math.abs(v) ** (2 / power);
     return Array.from({ length: 160 }, (_, i) => {
       const a = (i * Math.PI) / 80;
-      const r = 46 - depth * (1 + Math.cos(8 * a));
+      const r = 46;
       return [80 + r * curve(Math.cos(a)), 60 + r * curve(Math.sin(a))].join(',');
     }).join(' ');
   }
@@ -31,30 +31,32 @@
 <div class="grid">
   {#each names as name, i}
     <div class="sample" style:--order={i}>
-      <svg viewBox="0 0 160 120" aria-hidden="true">
-        {#if i === 0}
-          <polygon points={outline(2 + amount / 25)} fill="#9ecff9" />
-        {:else if i === 1}
-          <clipPath id={waveClip}><rect x="6" width="148" height="120" /></clipPath>
-          <g
-            clip-path={'url(#' + waveClip + ')'}
-            data-paused={paused}
-            stroke="#1878a4"
-            stroke-width="3"
-            fill="none"
-          >
-            {#each [0, 1, 2, 3, 4] as n}
-              <path class="wave" d={wave(n, amount)} style:animation-delay={-n * 65 + 'ms'} />
+      {#if i === 2}
+        <Expression {amount} />
+      {:else}
+        <svg viewBox="0 0 160 120" aria-hidden="true">
+          {#if i === 0}
+            <polygon points={outline(2 + amount / 25)} fill="#9ecff9" />
+          {:else if i === 1}
+            <clipPath id={waveClip}><rect x="6" width="148" height="120" /></clipPath>
+            <g
+              clip-path={'url(#' + waveClip + ')'}
+              data-paused={paused}
+              stroke="#1878a4"
+              stroke-width="3"
+              fill="none"
+            >
+              {#each [0, 1, 2, 3, 4] as n}
+                <path class="wave" d={wave(n, amount)} style:animation-delay={-n * 65 + 'ms'} />
+              {/each}
+            </g>
+          {:else}
+            {#each [-1, 0, 1] as n}
+              <circle cx={80 + n * (26 + amount * 0.32)} cy="60" r="13" fill="#6b9b65" />
             {/each}
-          </g>
-        {:else if i === 2}
-          <polygon points={outline(2, amount / 12)} fill="#aca0f7" />
-        {:else}
-          {#each [-1, 0, 1] as n}
-            <circle cx={80 + n * (26 + amount * 0.32)} cy="60" r="13" fill="#6b9b65" />
-          {/each}
-        {/if}
-      </svg>
+          {/if}
+        </svg>
+      {/if}
       {#if i === 1}
         <button aria-label={paused ? 'Play Flow' : 'Pause Flow'} onclick={() => (paused = !paused)}>
           {#if paused}<Play size={16} />{:else}<Pause size={16} />{/if}
@@ -102,7 +104,7 @@
       transform: translateY(24px);
     }
   }
-  .sample button {
+  .sample > button {
     position: absolute;
     right: 0;
     top: 0;
@@ -110,7 +112,7 @@
     border-radius: 50%;
     color: #185572;
   }
-  .sample button:hover {
+  .sample > button:hover {
     background: #dcebf6;
   }
   .wave {
@@ -128,6 +130,7 @@
     }
   }
   svg {
+    display: block;
     background: #eef4f8;
     width: 100%;
     height: clamp(126px, 14vw, 210px);
