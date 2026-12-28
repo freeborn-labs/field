@@ -197,7 +197,14 @@
   });
   let demo = $state(defaults());
 
+  let localPreview = $state('');
   onMount(() => {
+    if (location.hostname === '127.0.0.1' || location.hostname === '[::1]') {
+      const target = new URL(location.pathname, location.origin);
+      target.hostname = 'localhost';
+      target.searchParams.set('preview', 'video');
+      localPreview = target.href;
+    }
     const preview = new URLSearchParams(location.search).get('preview');
     if (preview === 'superellipse' || preview === 'switch') {
       const name = preview === 'switch' ? 'Switch' : 'Superellipse';
@@ -206,6 +213,13 @@
       demo.separate = true;
     } else if (preview === 'sidebar' || preview === 'video') {
       current = choices.find(([name]) => name.toLowerCase() === preview)!;
+      if (preview === 'video' && location.hostname === 'localhost') {
+        const link = new URLSearchParams(location.search).get('youtube');
+        if (link && youtubeSource(link)) {
+          demo.youtubeInput = link;
+          applyYoutube();
+        }
+      }
     } else if (preview === 'folder') {
       current = choices.find(([name]) => name === 'Toast')!;
       demo.layout = 'Folder';
@@ -227,6 +241,9 @@
   });
   function loadYoutube(event: SubmitEvent) {
     event.preventDefault();
+    applyYoutube();
+  }
+  function applyYoutube() {
     const link = youtubeSource(demo.youtubeInput);
     demo.youtubeError = !link;
     if (!link) return;
@@ -510,10 +527,17 @@
       </form>
       {#if demo.youtubeError}<p role="alert">Enter a YouTube link to a single video.</p>{/if}
       {#if demo.youtubeUrl}<div class="embed-actions">
-          <FieldButton
-            variant="quiet"
-            onclick={() => (demo.youtubePrivate = !demo.youtubePrivate)}
-          >
+          {#if localPreview}
+            <a
+              href={localPreview +
+                '&youtube=' +
+                encodeURIComponent(demo.youtubeUrl) +
+                '#components'}
+            >
+              Retry on localhost
+            </a>
+          {/if}
+          <FieldButton variant="quiet" onclick={() => (demo.youtubePrivate = !demo.youtubePrivate)}>
             {demo.youtubePrivate ? 'Try standard YouTube player' : 'Use privacy-enhanced player'}
           </FieldButton>
           <a href={demo.youtubeUrl} target="_blank" rel="noopener noreferrer"> Open on YouTube </a>

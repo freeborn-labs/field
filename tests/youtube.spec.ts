@@ -45,6 +45,10 @@ test('Video switches from Cloud Drift to YouTube and back', async ({ page }) => 
   await expect(panel.locator('iframe')).toHaveCount(0);
   await input.fill('https://youtu.be/M7lc1UVf-VE?t=42&si=ignored');
   await submit.click();
+  const retry = panel.getByRole('link', { name: 'Retry on localhost' });
+  const target = new URL((await retry.getAttribute('href'))!);
+  expect(target.hostname).toBe('localhost');
+  expect(target.searchParams.get('youtube')).toBe('https://youtu.be/M7lc1UVf-VE?t=42');
   const frame = panel.locator('iframe');
   await expect(frame).toHaveAttribute(
     'src',
