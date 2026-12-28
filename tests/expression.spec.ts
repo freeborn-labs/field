@@ -9,6 +9,8 @@ test('Expression cycles through five contours and responds to the slider', async
   const shapes = new Set<string>();
   for (const name of ['Bloom', 'Glint', 'Sunburst', 'Clover', 'Orbit']) {
     await expect(button).toHaveAccessibleName('Change shape, currently ' + name);
+    await expect(mark).toHaveCSS('background-image', 'none');
+    await expect(mark).toHaveCSS('background-color', 'rgb(172, 160, 247)');
     shapes.add(await contour());
     await button.click();
   }

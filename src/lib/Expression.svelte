@@ -9,7 +9,6 @@
       depth: 0.46,
       power: 0.62,
       angle: 0,
-      colors: '#c2afff, #8656e8',
       hole: 16,
     },
     {
@@ -18,7 +17,6 @@
       depth: 0.66,
       power: 3,
       angle: 0,
-      colors: '#ffb575, #fa5b65',
       hole: 0,
     },
     {
@@ -27,7 +25,6 @@
       depth: 0.29,
       power: 1,
       angle: 0,
-      colors: '#ffdf64, #ff912e',
       hole: 26,
     },
     {
@@ -36,7 +33,6 @@
       depth: 0.57,
       power: 0.48,
       angle: 45,
-      colors: '#9adba2, #129679',
       hole: 0,
     },
     {
@@ -45,7 +41,6 @@
       depth: 0.42,
       power: 0.8,
       angle: 0,
-      colors: '#7adffe, #4776e8',
       hole: 33,
     },
   ];
@@ -73,7 +68,6 @@
     class="mark"
     style:clip-path={'polygon(' + contour + ')'}
     style:rotate={shape.angle + 'deg'}
-    style:background-image={'linear-gradient(145deg,' + shape.colors + ')'}
   >
     <span style:width={shape.hole + '%'}></span>
   </span>
@@ -92,6 +86,7 @@
     display: flex;
   }
   .mark {
+    background: #aca0f7;
     display: grid;
     place-items: center;
     height: 85%;
