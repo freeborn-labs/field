@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Pause, Play } from '@lucide/svelte';
   import { prefersReducedMotion } from 'svelte/motion';
+  import tokens from './tokens.json';
   import Expression from './Expression.svelte';
   let paused = $derived(prefersReducedMotion.current);
   const waveClip = $props.id();
