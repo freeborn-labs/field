@@ -181,3 +181,34 @@ test('player themes sync with the surrounding preset and allow independent overr
     'rgb(83, 75, 131)',
   );
 });
+
+test('buffered sections retain gaps on straight and Flow timelines', async ({ page }) => {
+  await page.goto('/?preview=video#components');
+  const panel = page.locator('#components');
+  const media = panel.locator('.stage video');
+  await expect(panel.getByRole('slider', { name: 'Seek', exact: true })).toBeEnabled();
+  await media.evaluate((node) => {
+    const video = node as HTMLVideoElement;
+    Object.defineProperty(video, 'buffered', {
+      configurable: true,
+      value: {
+        length: 2,
+        start: (i: number) => video.duration * (i ? 0.6 : 0),
+        end: (i: number) => video.duration * (i ? 0.9 : 0.2),
+      },
+    });
+    video.dispatchEvent(new Event('progress'));
+  });
+  const segments = panel.locator('.seek .buffer');
+  await expect(segments).toHaveCount(2);
+  const bounds = await segments.evaluateAll((nodes) =>
+    nodes.map((node) => node.getBoundingClientRect()),
+  );
+  expect(bounds[0].right).toBeLessThan(bounds[1].left);
+  await panel.getByRole('switch', { name: 'Use FieldProgress' }).click();
+  await expect(panel.locator('.seek path.buffer')).toHaveCount(2);
+  await expect(segments.last()).not.toHaveCSS('clip-path', 'none');
+  await panel.getByRole('switch', { name: 'Show preload' }).click();
+  await expect(segments).toHaveCount(0);
+  await expect(panel.locator('code')).toContainText('showBuffer={false}');
+});

@@ -11,6 +11,7 @@
     flowSpeed = 1,
     trackStyle = 'match',
     flow = {},
+    buffered = [],
     dot = false,
     marker = 'dot',
     dotSize = 14,
@@ -29,6 +30,8 @@
     flowSpeed?: number;
     /** Match the fill, or draw only the remainder as a broad wave, tapered wave or line. */
     flow?: ProgressFlow;
+    /** Loaded intervals in percentages. */
+    buffered?: readonly (readonly [number, number])[];
     trackStyle?: 'match' | 'long' | 'tapered' | 'flat';
     /** Enable a playback slider. Bind value to receive seek updates. */
     dot?: boolean;
@@ -93,6 +96,15 @@
     stroke-width={config.thickness}
   >
     <path class="remaining" d={paths.remaining} opacity={restStart < endX ? 1 : 0} />
+    {#each buffered as [from, to]}
+      {#if to > from && 4 + (track * to) / 100 > restStart}
+        <path
+          class="buffer"
+          d={paths.remaining}
+          style:clip-path={`inset(-20px ${to >= 100 ? 0 : 4 + track * (1 - to / 100)}px -20px ${from <= 0 ? 0 : 4 + (track * from) / 100}px) view-box`}
+        />
+      {/if}
+    {/each}
     <path class="fill" d={paths.fill} opacity={fillEnd > 4 ? 1 : 0} />
   </svg>
 {/snippet}
@@ -158,6 +170,9 @@
 
     stroke-linecap: round;
     stroke-linejoin: round;
+  }
+  .buffer {
+    stroke: var(--buffer-color, color-mix(in srgb, var(--focus) 45%, var(--mist)));
   }
   .fill {
     stroke: var(--focus);

@@ -113,6 +113,7 @@
     ['showSpeed', 'Speed'],
     ['showVolume', 'Volume'],
     ['showTimeline', 'Timeline'],
+    ['showBuffer', 'Show preload'],
     ['showTime', 'Time'],
     ['showFullscreen', 'Fullscreen'],
     ['showPip', 'Picture-in-picture'],
@@ -144,6 +145,7 @@
     surroundingTheme: 'Midnight' as CoverPreset,
     hoverColor: 'Theme',
     showTimeline: true,
+    showBuffer: true,
     showSpeed: true,
     showTime: true,
     showFullscreen: true,
@@ -643,7 +645,10 @@
             label={demo.youtubeUrl ? 'YouTube video' : 'Cloud Drift'}
             src={demo.youtubeUrl || '/cloud-drift.webm'}
             poster="/cloud-drift.jpg"
-            youtubeControls={demo.youtubeField ? 'field' : 'native'}
+            bind:youtubeControls={
+              () => (demo.youtubeField ? 'field' : 'native'),
+              (value) => (demo.youtubeField = value === 'field')
+            }
             youtubePrivacyEnhanced={demo.youtubePrivate}
             loop={demo.youtubeUrl ? demo.youtubeLoop : demo.loop}
             aspect={demo.portrait ? '9 / 16' : '16 / 9'}
@@ -660,6 +665,7 @@
             showSpeed={demo.showSpeed}
             showVolume={demo.showVolume}
             showTimeline={demo.showTimeline}
+            showBuffer={demo.showBuffer}
             showTime={demo.showTime}
             showFullscreen={demo.showFullscreen}
             showPip={demo.showPip}

@@ -9,6 +9,7 @@
     disabled = false,
     display,
     track,
+    buffered = [],
     dotOffset = 0,
     markerWidth = 14,
     markerHeight = 14,
@@ -22,6 +23,8 @@
     display?: string;
     /** Custom track drawn between the thumb centers. */
     track?: Snippet;
+    /** Loaded intervals in percentages. */
+    buffered?: readonly (readonly [number, number])[];
     dotOffset?: number;
     markerWidth?: number;
     markerHeight?: number;
@@ -50,7 +53,12 @@
     {#if track}
       {@render track()}
     {:else}
-      <span class="line"></span>
+      <span class="line">
+        {#each buffered as [from, to]}
+          {#if to > from}<i class="buffer" style:left={from + '%'} style:width={to - from + '%'}
+            ></i>{/if}
+        {/each}
+      </span>
     {/if}
     <i class="dot" style:height={markerHeight + 'px'} style:top={'calc(50% + ' + dotOffset + 'px)'}
     ></i>
@@ -114,11 +122,20 @@
       color: var(--focus);
     }
     .line {
+      position: relative;
+      overflow: hidden;
       height: 6px;
       border-radius: 6px;
       background: var(--field-slider-track, #c5d7e1);
     }
-    .line::before {
+    .buffer {
+      position: absolute;
+      inset-block: 0;
+      background: var(--buffer-color, color-mix(in srgb, currentColor 45%, transparent));
+      border-radius: inherit;
+    }
+    .line::after {
+      position: relative;
       content: '';
       display: block;
       height: 100%;

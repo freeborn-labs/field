@@ -35,12 +35,13 @@
     superellipse,
     controls = true,
     nativeControls = false,
-    youtubeControls = 'native',
+    youtubeControls = $bindable<'field' | 'native'>('native'),
     youtubePrivacyEnhanced = true,
     showStats = true,
     showFullscreen = true,
     showVolume = true,
     showTimeline = true,
+    showBuffer = true,
     showTime = true,
     showSpeed = true,
     showPip = true,
@@ -75,6 +76,7 @@
     showStats?: boolean;
     showVolume?: boolean;
     showTimeline?: boolean;
+    showBuffer?: boolean;
     showTime?: boolean;
     showSpeed?: boolean;
     showFullscreen?: boolean;
@@ -129,10 +131,40 @@
   const youtube = $derived(youtubeSource(src));
   let remote = $state.raw<YouTubePlayer>();
   let failed = $state(false);
+  let attempt = $state(0);
   let buffered = $state(0);
+  let ranges = $state.raw<[number, number][]>([]);
+  $effect(() => {
+    const media = video;
+    if (!media || youtube || !showBuffer || !showTimeline) {
+      ranges = [];
+      return;
+    }
+    const update = () => {
+      const loaded = media.buffered;
+      const duration = media.duration;
+      ranges =
+        Number.isFinite(duration) && duration > 0
+          ? Array.from({ length: loaded.length }, (_, i): [number, number] => [
+              (100 * loaded.start(i)) / duration,
+              (100 * loaded.end(i)) / duration,
+            ])
+          : [];
+    };
+    const events = ['progress', 'loadedmetadata', 'durationchange', 'seeked', 'canplay', 'emptied'];
+    events.forEach((event) => media.addEventListener(event, update));
+    update();
+    return () => events.forEach((event) => media.removeEventListener(event, update));
+  });
+  // YouTube exposes one fraction. Local media may have gaps after a seek.
+  const preloadRanges = $derived.by((): [number, number][] => {
+    if (!showBuffer || !length) return [];
+    if (youtube) return buffered > 0 ? [[0, Math.min(100, buffered * 100)]] : [];
+    return ranges;
+  });
   let rates = $state<number[]>([]);
   const fieldEmbed = $derived(
-    !!youtube && youtubeControls === 'field' && controls && !nativeControls && !failed,
+    !!youtube && youtubeControls === 'field' && controls && !nativeControls,
   );
   const custom = $derived(youtube ? fieldEmbed && !!remote : controls && !nativeControls);
   const embed = $derived(
@@ -155,12 +187,14 @@
     if (!remote || !youtube) return;
     lastAdvance = performance.now();
     stalled = false;
+    error = '';
     remote.loadVideoById(youtube.id, currentTime);
   }
   function readPlayer(player: YouTubePlayer) {
     const state = player.getPlayerState();
     duration = player.getDuration();
     buffered = player.getVideoLoadedFraction();
+    if (state === 1 && player.getCurrentTime() !== observed.time) error = '';
     const now = performance.now();
     const time = player.getCurrentTime();
     // YouTube reports its previous timestamp for a few polls after a seek.
@@ -182,6 +216,7 @@
     return connectYouTube(
       frame,
       (player) => {
+        failed = false;
         remote = player;
         rates = player.getAvailablePlaybackRates();
         if (muted) player.mute();
@@ -190,18 +225,19 @@
       },
       readPlayer,
       () => {
+        if (remote) {
+          error = 'YouTube playback interrupted';
+          return;
+        }
         failed = true;
       },
     );
   }
   $effect(() => {
-    void src;
-    void youtubePrivacyEnhanced;
-    void youtubeControls;
-    failed = false;
-  });
-  $effect(() => {
     void embed;
+    void attempt;
+    failed = false;
+    buffered = 0;
     stalled = false;
     lastAdvance = performance.now();
     seekDeadline = 0;
@@ -427,7 +463,7 @@
   >
     {#if embed}
       <div class="screen" style:aspect-ratio={aspect}>
-        {#key embed}
+        {#key embed + ':' + attempt}
           <iframe
             {@attach attach}
             title={label}
@@ -440,7 +476,14 @@
           ></iframe>
         {/key}
       </div>
-      {#if failed}<small role="status">Field controls unavailable. Using YouTube controls.</small>
+      {#if failed}
+        <div class="recovery" role="status">
+          Field controls unavailable
+          <button type="button" onclick={() => attempt++}>Retry</button>
+          <button type="button" onclick={() => (youtubeControls = 'native')}>
+            Use YouTube controls
+          </button>
+        </div>
       {:else if fieldEmbed && !remote}<small role="status">Connecting to YouTube…</small>{/if}
     {:else}
       <!-- svelte-ignore a11y_media_has_caption (Consumers supply caption tracks as children for clips with audio.) -->
@@ -494,6 +537,7 @@
               {#if progress}
                 <FieldProgress
                   label="Seek"
+                  buffered={preloadRanges}
                   compact
                   dot
                   disabled={!length}
@@ -513,6 +557,7 @@
               {:else}
                 <FieldRange
                   label="Seek"
+                  buffered={preloadRanges}
                   min={0}
                   max={length || 1}
                   step={0.1}
@@ -596,13 +641,13 @@
         </div>
       </div>
     {/if}
-    {#if stalled && remote}
+    {#if (stalled || error) && remote}
       <div class="recovery" role="status">
-        Playback stalled
+        {error || 'Playback stalled'}
         <button type="button" onclick={resumeYouTube}>Resume at {clock(currentTime)}</button>
       </div>
     {/if}
-    {#if error}<button type="button" class="error" onclick={() => (error = '')}>
+    {#if error && !remote}<button type="button" class="error" onclick={() => (error = '')}>
         {error} ×
       </button>{/if}
     {#if custom && panel}
@@ -752,6 +797,7 @@
     background: var(--video-surface);
   }
   .screen {
+    overflow: hidden;
     position: relative;
     min-height: 200px;
     width: 100%;
@@ -766,7 +812,11 @@
     width: 100%;
     box-shadow: none;
   }
+  .screen iframe:focus-visible {
+    outline-offset: -3px;
+  }
   .embedded .bar {
+    border-radius: 0;
     padding: 6px 10px;
     box-sizing: border-box;
   }
@@ -883,6 +933,10 @@
     pointer-events: none;
   }
   .seek {
+    --buffer-color: var(
+      --field-video-buffer,
+      color-mix(in srgb, var(--video-focus) 48%, var(--field-slider-track))
+    );
     margin: -5px 4px -5px;
   }
   .tools {

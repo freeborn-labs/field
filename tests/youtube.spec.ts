@@ -92,7 +92,7 @@ test('Field toolbar controls the YouTube API below the iframe', async ({ page })
       state=2; time=0; volume=100; muted=false; speed=1;
       getPlayerState(){return this.state}
       playVideo(){this.state=1;this.events.onStateChange()}
-      loadVideoById(id,time){this.time=time+1;this.playVideo()}
+      loadVideoById(id,time){this.time=time+1;this.playVideo();this.events.onError()}
       pauseVideo(){this.state=2;this.events.onStateChange()}
       getDuration(){return 120}
       getCurrentTime(){return this.time}
@@ -120,16 +120,25 @@ test('Field toolbar controls the YouTube API below the iframe', async ({ page })
     /enablejsapi=1.*origin=.*controls=0/,
   );
   const button = (name: string) => stage.getByRole('button', { name, exact: true });
+  await expect(stage.locator('.line .buffer')).toHaveCSS('width', /px$/);
+  await expect(stage.locator('.line .buffer')).toHaveAttribute('style', /75%/);
+  await expect(stage.locator('.bar')).toHaveCSS('border-radius', '0px');
   await button('Play').click();
   await expect(button('Pause')).toBeVisible();
   // The fake clock on the provider stays still while its state says playing.
   const retry = button('Resume at 0:00');
   await expect(retry).toBeVisible({ timeout: 11000 });
   await retry.click();
+  await expect(stage.locator('iframe')).toHaveAttribute('src', /controls=0/);
+  await expect(stage.getByRole('status')).toContainText('YouTube playback interrupted');
+
   await expect(stage.getByLabel('Seek')).toHaveValue('1');
   await button('Pause').click();
   await button('Mute').click();
   await panel.getByRole('switch', { name: 'Use FieldProgress' }).click();
+  await expect(stage.locator('path.buffer')).toHaveCount(1);
+  await panel.getByRole('switch', { name: 'Show preload' }).click();
+  await expect(stage.locator('path.buffer')).toHaveCount(0);
   await stage.getByLabel('Seek').press('End');
   await button('Player settings').click({ position: { x: 18, y: 4 } });
   await expect(button('Player settings')).toHaveAttribute('aria-expanded', 'true');
@@ -151,7 +160,7 @@ test('Field toolbar controls the YouTube API below the iframe', async ({ page })
   await expect(stage.locator('.bar')).toHaveCount(0);
 });
 
-test('a blocked YouTube API falls back to native controls', async ({ page }) => {
+test('a blocked YouTube API keeps Field selected until explicit fallback', async ({ page }) => {
   await page.route('https://www.youtube-nocookie.com/**', (route) =>
     route.fulfill({ body: 'Video' }),
   );
@@ -160,6 +169,9 @@ test('a blocked YouTube API falls back to native controls', async ({ page }) => 
   const panel = page.locator('#components');
   await panel.getByLabel('YouTube link').fill('https://youtu.be/M7lc1UVf-VE');
   await panel.getByRole('button', { name: 'Load video' }).click();
-  await expect(panel.getByRole('status')).toContainText('Using YouTube controls');
+  await expect(panel.getByRole('status')).toContainText('Field controls unavailable');
+  await expect(panel.locator('iframe')).toHaveAttribute('src', /controls=0/);
+  await panel.getByRole('button', { name: 'Use YouTube controls' }).click();
+  await expect(panel.getByRole('switch', { name: 'Field controls' })).not.toBeChecked();
   await expect(panel.locator('iframe')).not.toHaveAttribute('src', /controls=0/);
 });
