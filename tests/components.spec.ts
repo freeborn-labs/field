@@ -180,6 +180,9 @@ test('progress motion respects speed, toggle and reduced motion', async ({ page 
   for (let i = 0; i < 6; i++) await panel.getByLabel('Dot size').press('ArrowRight');
   await seek.press('ArrowRight');
   await expect(completion).toHaveValue('41');
+  // Keyboard focus can scroll the sticky preview while the pointer drag starts.
+  await seek.evaluate((input) => input.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await seek.hover();
   const bounds = (await seek.boundingBox())!;
   await page.mouse.move(bounds.x + 12 + (bounds.width - 24) * 0.41, bounds.y + 20);
   await page.mouse.down();
