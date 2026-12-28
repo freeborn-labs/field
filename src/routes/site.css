@@ -19,18 +19,14 @@ body {
   --action: var(--field-action);
   background: light-dark(#fbfcfd, var(--field-surface));
 }
-:root[data-site-theme='Daylight'] {
+/* Use explicit schemes so compiled light-dark() colors switch with the site. */
+:root[data-site-theme='Daylight'],
+:root[data-site-theme='Daylight'] [data-field-theme='System'] {
   color-scheme: light;
-  --site-scheme: light;
 }
-:root[data-site-theme='Midnight'] {
+:root[data-site-theme='Midnight'],
+:root[data-site-theme='Midnight'] [data-field-theme='System'] {
   color-scheme: dark;
-  --site-scheme: dark;
-}
-/* Follow the site's choice only where a demo hasn't pinned a palette. */
-.site [data-field-theme='System'],
-.site[data-field-theme='System'] {
-  color-scheme: var(--site-scheme, light dark);
 }
 :root[data-site-theme] .site .sky.system [data-light] {
   opacity: 0;
