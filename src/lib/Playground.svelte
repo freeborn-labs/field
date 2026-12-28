@@ -1,6 +1,8 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import {
+    PanelLeft,
+    Video,
     MousePointer2,
     ToggleRight,
     PanelsTopLeft,
@@ -23,6 +25,8 @@
     RotateCcw,
   } from '@lucide/svelte';
   import {
+    FieldSidebar,
+    FieldVideo,
     FieldCoverLight,
     FieldThemeSwitcher,
     type CoverPreset,
@@ -55,6 +59,16 @@
     ['Text', TextCursorInput, 'Collect a short answer and show the character limit.'],
     ['Chips', Tags, 'Combine filters. Select a chip again to remove it.'],
     ['Slider', SlidersHorizontal, 'Adjust a percentage by dragging or using the arrow keys.'],
+    [
+      'Sidebar',
+      PanelLeft,
+      'Group controls beside your content. Collapse the sidebar to give the player more space.',
+    ],
+    [
+      'Video',
+      Video,
+      'Play a silent wave study. Try portrait framing and switch between fitting and cropping the scene.',
+    ],
     ['Tabs', PanelsTopLeft, 'Switch views while the wave follows your selection.'],
     ['Progress', Waves, 'Show how much of a task is complete.'],
     [
@@ -97,6 +111,11 @@
   const trackNames = Object.keys(tracks) as (keyof typeof tracks)[];
   const defaults = () => ({
     preset: 'Daylight' as CoverPreset,
+    collapsed: false,
+    loop: true,
+    paused: true,
+    portrait: false,
+    crop: false,
     fade: true,
     sync: false,
     circle: false,
@@ -146,6 +165,8 @@
       current = choices.find(([label]) => label === name)!;
       demo.curved = true;
       demo.separate = true;
+    } else if (preview === 'sidebar' || preview === 'video') {
+      current = choices.find(([name]) => name.toLowerCase() === preview)!;
     } else if (preview === 'folder') {
       current = choices.find(([name]) => name === 'Toast')!;
       demo.layout = 'Folder';
@@ -252,6 +273,16 @@
         return ['', `<FieldBadge label="${demo.priority}" tone="${tones[demo.priority]}" />`];
       case 'Avatar':
         return ['', `<FieldAvatar name={${json(demo.member)}} size={64}${curveProp} />`];
+      case 'Sidebar':
+        return [
+          `let collapsed = $state(${demo.collapsed});\n  let loop = $state(${demo.loop});\n  let paused = $state(true);`,
+          `<div style="display:flex; gap:16px; flex-wrap:wrap">\n  <FieldSidebar label="Playback" width="192px" bind:collapsed>\n    <FieldSwitch label="Playing" bind:checked={() => !paused, (playing) => paused = !playing} />\n    <FieldSwitch label="Loop" bind:checked={loop} />\n    {#snippet footer()}<FieldAvatar name="Mika Chen" /> Mika Chen{/snippet}\n  </FieldSidebar>\n  <div style="flex:1 1 300px; min-width:0">\n    <FieldVideo label="Tide" src="/tide.webm" poster="/tide.webp" {loop} bind:paused />\n  </div>\n</div>`,
+        ];
+      case 'Video':
+        return [
+          '',
+          `<FieldVideo label="Tide" src="/tide.webm" poster="/tide.webp"${demo.loop ? ' loop' : ''}${demo.portrait ? ' aspect="9 / 16"' : ''}${demo.crop ? ' fit="cover"' : ''}${demo.curved ? ' superellipse' : ''} />`,
+        ];
       case 'Dialog':
         return [
           'let open = $state(false);',
@@ -322,13 +353,15 @@
   const code = $derived.by(() => {
     const [state, markup] = example();
     const imports =
-      standalone && split
-        ? 'FieldSuperellipse, FieldSwitch'
-        : selected === 'Toast' && demo.layout !== 'Single'
-          ? 'FieldToastStack, type ToastItem'
-          : selected === 'Theme switcher'
-            ? 'FieldThemeSwitcher, type CoverPreset' + (demo.sync ? ', FieldCoverLight' : '')
-            : 'Field' + (selected === 'Cover light' ? 'CoverLight' : selected);
+      selected === 'Sidebar'
+        ? 'FieldSidebar, FieldSwitch, FieldAvatar, FieldVideo'
+        : standalone && split
+          ? 'FieldSuperellipse, FieldSwitch'
+          : selected === 'Toast' && demo.layout !== 'Single'
+            ? 'FieldToastStack, type ToastItem'
+            : selected === 'Theme switcher'
+              ? 'FieldThemeSwitcher, type CoverPreset' + (demo.sync ? ', FieldCoverLight' : '')
+              : 'Field' + (selected === 'Cover light' ? 'CoverLight' : selected);
     return `<script lang="ts">\n  import '@freeborn-labs/field/field.css';\n  import { ${imports} } from '@freeborn-labs/field';${state ? '\n  ' + state : ''}\n<\/script>\n\n${markup}`;
   });
   async function copy() {
@@ -388,7 +421,42 @@
     </div>
     <p>{current[2]}</p>
     <div class={['stage', { cover: selected === 'Cover light' || selected === 'Theme switcher' }]}>
-      {#if selected === 'Theme switcher'}
+      {#if selected === 'Sidebar'}
+        <div class="cinema">
+          <FieldSidebar label="Playback" width="192px" bind:collapsed={demo.collapsed}>
+            <FieldSwitch
+              label="Playing"
+              bind:checked={() => !demo.paused, (playing) => (demo.paused = !playing)}
+            />
+            <FieldSwitch label="Loop" bind:checked={demo.loop} />
+            {#snippet footer()}<div class="profile">
+                <FieldAvatar name="Mika Chen" /> Mika Chen
+              </div>{/snippet}
+          </FieldSidebar>
+          <div class="screen">
+            <FieldVideo
+              label="Tide"
+              src="/tide.webm"
+              poster="/tide.webp"
+              loop={demo.loop}
+              bind:paused={demo.paused}
+            />
+          </div>
+        </div>
+      {:else if selected === 'Video'}
+        <div class={['player', { portrait: demo.portrait }]}>
+          <FieldVideo
+            label="Tide"
+            src="/tide.webm"
+            poster="/tide.webp"
+            loop={demo.loop}
+            aspect={demo.portrait ? '9 / 16' : '16 / 9'}
+            fit={demo.crop ? 'cover' : 'contain'}
+            superellipse={demo.curved}
+            bind:paused={demo.paused}
+          />
+        </div>
+      {:else if selected === 'Theme switcher'}
         <div class="theme-demo" data-field-theme={demo.preset}>
           {#if demo.sync}
             <FieldCoverLight
@@ -556,7 +624,14 @@
         <small aria-live="polite">{shape}</small>
       {/if}
     </div>
-    {#if selected === 'Theme switcher'}
+    {#if selected === 'Video'}
+      <div class="options">
+        <FieldSwitch label="Loop" bind:checked={demo.loop} />
+        <FieldSwitch label="Portrait" bind:checked={demo.portrait} />
+        <FieldSwitch label="Crop to fill" bind:checked={demo.crop} />
+        <FieldSwitch label="Superellipse" bind:checked={demo.curved} />
+      </div>
+    {:else if selected === 'Theme switcher'}
       <div class="options"><FieldSwitch label="Sync cover light" bind:checked={demo.sync} /></div>
     {:else if selected === 'Cover light'}
       <FieldThemeSwitcher label="Lighting presets" bind:value={demo.preset} />
@@ -701,6 +776,28 @@
 </div>
 
 <style>
+  .cinema {
+    width: 100%;
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .profile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .screen {
+    flex: 1 1 300px;
+    min-width: 0;
+    align-self: center;
+  }
+  .player {
+    width: min(100%, 680px);
+  }
+  .portrait {
+    width: min(100%, 248px);
+  }
   .play {
     display: grid;
     grid-template-columns: minmax(184px, 1fr) minmax(0, 4fr);
@@ -864,6 +961,28 @@
     color: #254761;
   }
   @media (max-width: 720px) {
+    .cinema {
+      width: 100%;
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .profile {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .screen {
+      flex: 1 1 300px;
+      min-width: 0;
+      align-self: center;
+    }
+    .player {
+      width: min(100%, 680px);
+    }
+    .portrait {
+      width: min(100%, 248px);
+    }
     .play {
       display: block;
     }

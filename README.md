@@ -28,27 +28,29 @@ Import the shared stylesheet once in your layout or entry point. Field inherits 
 <FieldButton onclick={() => (alerts = true)} disabled={alerts}>Enable alerts</FieldButton>
 ```
 
-| Export                     | Main props                                                           |
-| -------------------------- | -------------------------------------------------------------------- |
-| FieldButton                | children, onclick, variant (primary or quiet), type, disabled        |
-| FieldSwitch, FieldCheckbox | label, bind:checked, disabled                                        |
-| FieldText                  | label, bind:value, maxlength, disabled                               |
-| FieldChips                 | label, items, bind:value (string array), disabled                    |
-| FieldRange                 | label, bind:value, min, max, step, display, disabled                 |
-| FieldSlider                | label, bind:value, min, max, step, display, disabled, fullWidth      |
-| FieldTabs                  | label, items, bind:value (one item), flowSpeed                       |
-| FieldProgress              | label, value (0–100), animated, flowSpeed, trackStyle, dot           |
-| FieldSuperellipse          | power, size (pixels), children                                       |
-| FieldSelect                | label, items, bind:value, disabled                                   |
-| FieldSearch                | label, bind:value, disabled                                          |
-| FieldBadge                 | label, tone (neutral, red, gold, green or blue)                      |
-| FieldAvatar                | name, size, superellipse                                             |
-| FieldDialog                | title, bind:open, children                                           |
-| FieldThemeSwitcher         | bind:value, label                                                    |
-| FieldCoverLight            | src, preset, alt, position, height, duration                         |
-| FieldToast                 | message, bind:open, action, onaction                                 |
-| FieldToastStack            | bind:items, layout, position, duration, animation, animationDuration |
-| FieldMark                  | name, amount, active, complete, hover                                |
+| Export                     | Main props                                                                              |
+| -------------------------- | --------------------------------------------------------------------------------------- |
+| FieldButton                | children, onclick, variant (primary or quiet), type, disabled                           |
+| FieldSwitch, FieldCheckbox | label, bind:checked, disabled                                                           |
+| FieldText                  | label, bind:value, maxlength, disabled                                                  |
+| FieldChips                 | label, items, bind:value (string array), disabled                                       |
+| FieldRange                 | label, bind:value, min, max, step, display, disabled                                    |
+| FieldSlider                | label, bind:value, min, max, step, display, disabled, fullWidth                         |
+| FieldTabs                  | label, items, bind:value (one item), flowSpeed                                          |
+| FieldProgress              | label, value (0–100), animated, flowSpeed, trackStyle, dot                              |
+| FieldSuperellipse          | power, size (pixels), children                                                          |
+| FieldSelect                | label, items, bind:value, disabled                                                      |
+| FieldSearch                | label, bind:value, disabled                                                             |
+| FieldBadge                 | label, tone (neutral, red, gold, green or blue)                                         |
+| FieldAvatar                | name, size, superellipse                                                                |
+| FieldSidebar               | label, children, footer, width, bind:collapsed, superellipse                            |
+| FieldVideo                 | label, src, aspect, fit, bind:paused, bind:muted, superellipse, native video attributes |
+| FieldDialog                | title, bind:open, children                                                              |
+| FieldThemeSwitcher         | bind:value, label                                                                       |
+| FieldCoverLight            | src, preset, alt, position, height, duration                                            |
+| FieldToast                 | message, bind:open, action, onaction                                                    |
+| FieldToastStack            | bind:items, layout, position, duration, animation, animationDuration                    |
+| FieldMark                  | name, amount, active, complete, hover                                                   |
 
 ### Dialog forms
 
@@ -225,3 +227,28 @@ Run `pnpm format` before committing. CI checks formatting, Svelte diagnostics, t
 - Use the same text-free landscape for the full-height hero and workspace cover. Preserve the glass entering the grass and the open sky around the heading. Keep reduced motion available.
 
 Deploy the generated `build/` directory at the root of a static host. The examples use in-memory data and require no credentials.
+
+### Sidebar and video
+
+Place any controls inside the sidebar. Collapsing it keeps their state, and an optional
+`footer` snippet stays below the scrollable content. The video defaults to inline
+playback with native controls and a 16:9 frame. Use `aspect="9 / 16"` for portrait
+and `fit="cover"` to crop. Supply your own media and caption files.
+
+```svelte
+<script lang="ts">
+  import { FieldSidebar, FieldSwitch, FieldVideo } from '@freeborn-labs/field';
+  let loop = $state(false);
+</script>
+
+<div style="display:flex; flex-wrap:wrap; gap:16px">
+  <FieldSidebar label="Playback">
+    <FieldSwitch label="Loop" bind:checked={loop} />
+  </FieldSidebar>
+  <div style="flex:1 1 300px; min-width:0">
+    <FieldVideo label="Studio tour" src="/tour.mp4" {loop}>
+      <track kind="captions" label="English" srclang="en" src="/tour.vtt" default />
+    </FieldVideo>
+  </div>
+</div>
+```

@@ -1,3 +1,5 @@
+export { default as FieldSidebar } from './FieldSidebar.svelte';
+export { default as FieldVideo } from './FieldVideo.svelte';
 export { default as FieldRange } from './FieldRange.svelte';
 export type { ToggleCurve } from './curve.js';
 export { default as FieldButton } from './FieldButton.svelte';

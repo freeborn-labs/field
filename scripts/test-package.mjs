@@ -57,6 +57,8 @@ try {
   <field.FieldSelect label="Priority" items={['High','Low']} value="High"/>
   <field.FieldBadge label="High" tone="red"/>
   <field.FieldAvatar name="Sam Park"/>
+  <field.FieldSidebar label="Media"><field.FieldSwitch label="Loop" /></field.FieldSidebar>
+  <field.FieldVideo label="Tide" src="/tide.webm" />
   <field.FieldDialog title="Details">Issue details</field.FieldDialog>
   <field.FieldToast message="Saved"/>
   <field.FieldChips label="Tags" items={['Web']}/>
