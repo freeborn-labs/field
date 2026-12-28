@@ -122,3 +122,32 @@ test('Midnight uses the cover filter across the hero and matches the Expression 
   }
   await expect(art).toHaveCSS('filter', 'none');
 });
+
+test('header appearance overrides the OS, survives reload and can return to system', async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/');
+  await page.waitForLoadState('networkidle');
+  const picker = page.getByRole('group', { name: 'Site appearance' });
+  const action = (name: string) => picker.getByRole('button', { name, exact: true });
+  const art = page.locator('.hero-art');
+  const night = page.locator('#examples [data-light="Midnight"]');
+  await expect(action('Follow system')).toHaveAttribute('aria-pressed', 'true');
+  await action('Night').click();
+  await expect(art).toHaveCSS('filter', /hero-midnight-tone/);
+  await expect(night).toHaveCSS('opacity', '1');
+  await expect(page.locator('.site')).toHaveCSS('color', 'rgb(237, 244, 255)');
+  await page.reload();
+  await expect(action('Night')).toHaveAttribute('aria-pressed', 'true');
+  await expect(art).toHaveCSS('filter', /hero-midnight-tone/);
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await action('Day').click();
+  await expect(night).toHaveCSS('opacity', '0');
+  await expect(art).toHaveCSS('filter', 'none');
+  await expect(page.locator('.site')).toHaveCSS('color', 'rgb(17, 38, 50)');
+  await action('Follow system').click();
+  await expect(art).toHaveCSS('filter', /hero-midnight-tone/);
+  await page.emulateMedia({ colorScheme: 'light' });
+  await expect(art).toHaveCSS('filter', 'none');
+});
