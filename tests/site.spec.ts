@@ -10,7 +10,7 @@ test('artwork loads and sections fit', async ({ page }, info) => {
   await expect(photo).toHaveAttribute('src', '/meadow.webp');
   await expect(page.locator('.sky')).toHaveCSS('background-image', /meadow\.webp/);
   await page.evaluate(() => document.fonts.ready);
-  await expect(page.locator('.caption em')).toHaveCSS('font-family', /Caveat/);
+  await expect(page.locator('.caption em')).toHaveCSS('font-style', 'italic');
   await page.screenshot({ path: info.outputPath('hero.png') });
   await page.screenshot({ path: info.outputPath('site.png'), fullPage: true });
   for (const [width, height] of [

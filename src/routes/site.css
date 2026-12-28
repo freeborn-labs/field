@@ -147,14 +147,6 @@ h1 {
   background: linear-gradient(transparent, #081f17b0 76%, #081f17c9);
   font-size: 15px;
 }
-.caption em {
-  display: inline-block;
-  font:
-    570 1.9em/1 'Caveat Variable',
-    cursive;
-  transform: rotate(-5deg);
-  margin-left: 0.05em;
-}
 main,
 footer {
   width: min(86%, 1240px);
