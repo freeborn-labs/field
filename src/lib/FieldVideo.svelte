@@ -132,7 +132,7 @@
   let remote = $state.raw<YouTubePlayer>();
   let failed = $state(false);
   let attempt = $state(0);
-  let buffered = $state(0);
+  let buffered = $state<number>();
   let ranges = $state.raw<[number, number][]>([]);
   $effect(() => {
     const media = video;
@@ -159,7 +159,7 @@
   // YouTube exposes one fraction. Local media may have gaps after a seek.
   const preloadRanges = $derived.by((): [number, number][] => {
     if (!showBuffer || !length) return [];
-    if (youtube) return buffered > 0 ? [[0, Math.min(100, buffered * 100)]] : [];
+    if (youtube) return buffered ? [[0, buffered * 100]] : [];
     return ranges;
   });
   let rates = $state<number[]>([]);
@@ -199,6 +199,9 @@
     const state = player.getPlayerState();
     const now = performance.now();
     const time = player.getCurrentTime();
+    // Loading can continue even while the playback position is unavailable.
+    const fraction = player.getVideoLoadedFraction();
+    buffered = Number.isFinite(fraction) && fraction >= 0 && fraction <= 1 ? fraction : undefined;
     // A recovering iframe can briefly report an empty timeline. Keep the
     // last good position for manual recovery and let YouTube retry in place.
     if (interruptedAt !== undefined) {
@@ -209,7 +212,6 @@
       }
     }
     duration = player.getDuration();
-    buffered = player.getVideoLoadedFraction();
     // YouTube reports its previous timestamp for a few polls after a seek.
     // Ignore stale samples until it lands, without locking out a later drag.
     if (now >= seekDeadline || Math.abs(time - observed.time) < 1) {
@@ -250,7 +252,7 @@
     void embed;
     void attempt;
     failed = false;
-    buffered = 0;
+    buffered = undefined;
     resetRecovery();
     seekDeadline = 0;
     remote = undefined;
@@ -291,6 +293,10 @@
     }
   });
   const length = $derived(Number.isFinite(duration) ? duration : 0);
+  // YouTube reports a fraction, not contiguous ranges like HTMLMediaElement.
+  const estimatedAhead = $derived(
+    buffered !== undefined && length > 0 ? Math.max(0, buffered * length - currentTime) : undefined,
+  );
   const pip = $derived(
     !youtube &&
       showPip &&
@@ -687,7 +693,12 @@
             {#if panel === 'stats' && youtube}
               <div class="youtube-stats">
                 <span>Video ID · {youtube.id}</span><span>
-                  Buffered · {Math.round(buffered * 100)}%
+                  Buffered · {buffered === undefined ? '—' : Math.round(buffered * 100) + '%'}
+                </span>
+                <span>
+                  Buffered ahead · {estimatedAhead === undefined
+                    ? '—'
+                    : '≈ ' + estimatedAhead.toFixed(1) + ' s'}
                 </span>
                 <span>Playback · {clock(currentTime)} / {clock(length)}</span><span>
                   Speed · {playbackRate}×
@@ -834,6 +845,9 @@
     max-height: 220px;
     border-radius: 0;
     background: var(--video-menu);
+  }
+  .youtube-stats {
+    font-variant-numeric: tabular-nums;
   }
   .embedded small,
   .youtube-stats {

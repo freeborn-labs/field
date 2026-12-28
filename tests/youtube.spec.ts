@@ -112,7 +112,7 @@ test('Field toolbar controls the YouTube API below the iframe', async ({ page })
       getDuration(){return 120}
       getCurrentTime(){return this.time}
       seekTo(t){this.frame.dataset.commands+='seek ';this.time=t}
-      getVideoLoadedFraction(){return .75}
+      getVideoLoadedFraction(){return this.state === -1 ? .8 : .75}
       getVolume(){return this.volume}
       setVolume(v){this.volume=v}
       isMuted(){return this.muted}
@@ -141,6 +141,7 @@ test('Field toolbar controls the YouTube API below the iframe', async ({ page })
   await button('Play').click();
   await expect(button('Pause')).toBeVisible();
   await expect(stage.getByLabel('Seek')).toHaveValue('23');
+  await expect(stage.locator('.line .buffer')).toHaveAttribute('style', /80%/);
   await expect(stage.getByRole('status')).toHaveCount(0);
   await expect(stage.getByLabel('Seek')).toHaveValue('24');
   await expect(stage.locator('iframe')).toHaveAttribute('data-commands', 'play ');
@@ -166,6 +167,9 @@ test('Field toolbar controls the YouTube API below the iframe', async ({ page })
   await expect(stage).toContainText('Buffered · 75%');
   await expect(stage).toContainText('Speed · 1.5×');
   await expect(stage).toContainText('2:00 / 2:00');
+  await expect(stage).toContainText('Buffered ahead · ≈ 0.0 s');
+  await stage.getByLabel('Seek').press('Home');
+  await expect(stage).toContainText('Buffered ahead · ≈ 90.0 s');
   await expect(button('Unmute')).toBeVisible();
   const screen = (await stage.locator('iframe').boundingBox())!;
   for (const part of ['.bar', '.sheet']) {
