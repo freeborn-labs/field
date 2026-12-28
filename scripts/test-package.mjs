@@ -48,6 +48,7 @@ try {
   <field.FieldButton superellipse>Save</field.FieldButton>
   <field.FieldSwitch label="Alerts"/>
   <field.FieldCheckbox label="Share" variant="circle"/>
+  <field.FieldCoverLight src="/cover.webp" preset={field.coverPresets[2]}/>
   <field.FieldSearch label="Issues"/>
   <field.FieldSelect label="Priority" items={['High','Low']} value="High"/>
   <field.FieldBadge label="High" tone="red"/>

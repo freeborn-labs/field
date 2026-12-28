@@ -8,6 +8,10 @@
     Tags,
     SlidersHorizontal,
     Waves,
+    Image,
+    Sun,
+    Sunset,
+    Moon,
     Flower,
     Squircle,
     Search,
@@ -20,6 +24,9 @@
     RotateCcw,
   } from '@lucide/svelte';
   import {
+    FieldCoverLight,
+    coverPresets,
+    type CoverPreset,
     FieldSearch,
     FieldAvatar,
     FieldSelect,
@@ -48,6 +55,7 @@
     ['Slider', SlidersHorizontal, 'Adjust a percentage by dragging or using the arrow keys.'],
     ['Tabs', PanelsTopLeft, 'Switch views while the wave follows your selection.'],
     ['Progress', Waves, 'Show how much of a task is complete.'],
+    ['Cover light', Image, 'Change the light on one photograph without moving the horizon.'],
     ['Mark', Flower, 'Pair a shape with a label so status stays clear without color.'],
     ['Superellipse', Squircle, 'Frame an icon or initials. A higher exponent squares the corners.'],
     ['Select', ListFilter, 'Pick one value from a short list.'],
@@ -62,6 +70,8 @@
   const periods = ['Day', 'Week', 'Month'];
   const filters = ['Design', 'Code', 'Docs'];
   const defaults = () => ({
+    preset: 'Daylight' as CoverPreset,
+    fade: true,
     circle: false,
     query: '',
     member: 'Mika Chen',
@@ -107,6 +117,11 @@
   function example() {
     const json = (v: unknown) => JSON.stringify(v).replaceAll('<', '\\u003c');
     switch (selected) {
+      case 'Cover light':
+        return [
+          '',
+          `<FieldCoverLight src="/meadow.webp" position="center 81%" preset="${demo.preset}"${demo.fade ? '' : ' duration={0}'} />`,
+        ];
       case 'Search':
         return [
           `let value = $state(${json(demo.query)});`,
@@ -179,7 +194,7 @@
   }
   const code = $derived.by(() => {
     const [state, markup] = example();
-    return `<script lang="ts">\n  import '@freeborn-labs/field/field.css';\n  import { Field${selected} } from '@freeborn-labs/field';${state ? '\n  ' + state : ''}\n<\/script>\n\n${markup}`;
+    return `<script lang="ts">\n  import '@freeborn-labs/field/field.css';\n  import { Field${selected === 'Cover light' ? 'CoverLight' : selected} } from '@freeborn-labs/field';${state ? '\n  ' + state : ''}\n<\/script>\n\n${markup}`;
   });
   async function copy() {
     const snapshot = code;
@@ -225,8 +240,15 @@
       </button>
     </div>
     <p>{current[2]}</p>
-    <div class="stage">
-      {#if selected === 'Search'}
+    <div class={['stage', { cover: selected === 'Cover light' }]}>
+      {#if selected === 'Cover light'}
+        <FieldCoverLight
+          src="/meadow.webp"
+          position="center 81%"
+          preset={demo.preset}
+          duration={demo.fade ? 850 : 0}
+        />
+      {:else if selected === 'Search'}
         <FieldSearch label="Search titles" bind:value={demo.query} disabled={demo.disabled} />
         <div class="results" aria-live="polite">
           {#each matches as text}<small>{text}</small>{:else}<small>
@@ -341,7 +363,19 @@
         <small aria-live="polite">{shape}</small>
       {/if}
     </div>
-    {#if canDisable || canCurve || ['Progress', 'Mark', 'Badge'].includes(selected)}
+    {#if selected === 'Cover light'}
+      <div role="group" aria-label="Lighting presets" class="presets">
+        {#each coverPresets as preset}
+          <button aria-pressed={demo.preset === preset} onclick={() => (demo.preset = preset)}>
+            {#if preset === 'Daylight'}<Sun size={18} aria-hidden="true" />
+            {:else if preset === 'Dusk'}<Sunset size={18} aria-hidden="true" />
+            {:else}<Moon size={18} aria-hidden="true" />{/if}
+            {preset}
+          </button>
+        {/each}
+      </div>
+      <div class="options"><FieldSwitch label="Crossfade" bind:checked={demo.fade} /></div>
+    {:else if canDisable || canCurve || ['Progress', 'Mark', 'Badge'].includes(selected)}
       <div class="options">
         {#if selected === 'Button'}<FieldSwitch label="Quiet" bind:checked={demo.quiet} />{/if}
         {#if selected === 'Checkbox'}<FieldSwitch
@@ -445,6 +479,36 @@
     border-radius: 18px;
     padding: 20px 12px;
     margin-bottom: 12px;
+  }
+  .stage.cover {
+    padding: 0;
+    overflow: hidden;
+    min-height: 0;
+  }
+  .presets {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+    margin-bottom: 8px;
+  }
+  .presets button {
+    border-radius: 22px;
+  }
+  .presets button:hover {
+    background: white;
+  }
+  .presets [aria-pressed='true'] {
+    background: var(--selection);
+    font-weight: 550;
+  }
+  @media (max-width: 540px) {
+    .presets button {
+      flex-direction: column;
+      gap: 4px;
+      min-height: 62px;
+      font-size: 13px;
+      border-radius: 18px;
+    }
   }
   .symbol {
     width: 96px;

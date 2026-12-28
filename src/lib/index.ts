@@ -15,3 +15,8 @@ export { default as FieldAvatar } from './FieldAvatar.svelte';
 export { default as FieldBadge } from './FieldBadge.svelte';
 export { default as FieldToast } from './FieldToast.svelte';
 export { default as FieldDialog } from './FieldDialog.svelte';
+export {
+  default as FieldCoverLight,
+  coverPresets,
+  type CoverPreset,
+} from './FieldCoverLight.svelte';

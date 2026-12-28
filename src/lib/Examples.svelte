@@ -4,6 +4,9 @@
   import FieldButton from './FieldButton.svelte';
   import FieldSwitch from './FieldSwitch.svelte';
   import {
+    FieldCoverLight,
+    coverPresets,
+    type CoverPreset,
     FieldSelect,
     FieldCheckbox,
     FieldSearch,
@@ -108,8 +111,7 @@
     })),
   );
   let nextId = 204;
-  const moods = ['Daylight', 'Dusk', 'Midnight'] as const;
-  let cover = $state<(typeof moods)[number]>('Daylight');
+  let cover = $state<CoverPreset>('Daylight');
 </script>
 
 <div class="selector">
@@ -117,22 +119,7 @@
 </div>
 <div class="panel">
   <div class="preview">
-    <div class="sky" aria-hidden="true">
-      <!-- Map luminance to navy shadows and silver-blue highlights. -->
-      <svg width="0" height="0" style="position:absolute">
-        <filter id="midnight-tone" color-interpolation-filters="sRGB">
-          <feColorMatrix type="saturate" values="0.12" />
-          <feComponentTransfer>
-            <feFuncR type="table" tableValues=".01 .02 .03 .045 .07 .10 .16 .25 .58" />
-            <feFuncG type="table" tableValues=".025 .04 .065 .095 .14 .20 .29 .41 .70" />
-            <feFuncB type="table" tableValues=".065 .095 .15 .22 .3 .39 .51 .64 .87" />
-          </feComponentTransfer>
-        </filter>
-      </svg>
-      {#each moods as mood}
-        <div class="light" data-light={mood} style:opacity={cover === mood ? 1 : 0}></div>
-      {/each}
-    </div>
+    <FieldCoverLight src="/meadow.webp" position="center 81%" preset={cover} />
     <div class="inside">
       {#if demo === 'Workspace'}
         <div class="row">
@@ -228,7 +215,7 @@
         <h3>Appearance</h3>
         <div class="row">
           <span>Cover light</span>
-          <FieldSelect label="Cover light" items={moods} bind:value={cover} />
+          <FieldSelect label="Cover light" items={coverPresets} bind:value={cover} />
         </div>
         <FieldSwitch label="Compact issue rows" bind:checked={compact} />
         <p>Switch to Workspace to try the new row spacing.</p>
@@ -307,24 +294,6 @@
     overflow: hidden;
     border-radius: 20px;
     margin-bottom: 12px;
-  }
-  .sky {
-    height: clamp(114px, 24vw, 340px);
-    display: grid;
-    isolation: isolate;
-  }
-  .light {
-    grid-area: 1/1;
-    background: url(/meadow.webp) center 81% / cover;
-    /* Blend only the cover layers, keeping brightness stable during the fade. */
-    mix-blend-mode: plus-lighter;
-    transition: opacity 850ms cubic-bezier(0.4, 0, 0.2, 1);
-  }
-  .light[data-light='Dusk'] {
-    filter: sepia(0.5) hue-rotate(305deg) saturate(1.6);
-  }
-  .light[data-light='Midnight'] {
-    filter: url(#midnight-tone);
   }
   .inside {
     padding: clamp(16px, 3vw, 44px);

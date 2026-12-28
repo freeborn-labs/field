@@ -7,11 +7,11 @@ Field is the Svelte 5 design system for Freeborn Labs. This repository contains 
 Use a Svelte 5.63+ project with Svelte-aware bundling, such as SvelteKit. Choose one command for the versioned GitHub release.
 
 ```sh
-pnpm add https://github.com/freeborn-labs/field/releases/download/v0.3.0/freeborn-labs-field-0.3.0.tgz
+pnpm add https://github.com/freeborn-labs/field/releases/download/v0.4.0/freeborn-labs-field-0.4.0.tgz
 ```
 
 ```sh
-npm install https://github.com/freeborn-labs/field/releases/download/v0.3.0/freeborn-labs-field-0.3.0.tgz
+npm install https://github.com/freeborn-labs/field/releases/download/v0.4.0/freeborn-labs-field-0.4.0.tgz
 ```
 
 Import the shared stylesheet once in your layout or entry point. Field inherits the app font. The showcase uses Inter.
@@ -43,8 +43,32 @@ Import the shared stylesheet once in your layout or entry point. Field inherits 
 | FieldBadge                 | label, tone (neutral, red, gold, green or blue)               |
 | FieldAvatar                | name, size, superellipse                                      |
 | FieldDialog                | title, bind:open, children                                    |
+| FieldCoverLight            | src, preset, alt, position, height, duration                  |
 | FieldToast                 | message, bind:open, action, onaction                          |
 | FieldMark                  | name, amount, active, complete, hover                         |
+
+### Cover light
+
+Supply your own image URL. Changing the preset keeps the crop fixed and crossfades over 850 ms. Set `duration={0}` for an instant change. Reduced motion disables the transition. Give meaningful covers an `alt` description and omit it for decorative images.
+
+```svelte
+<script lang="ts">
+  import {
+    FieldCoverLight,
+    FieldSelect,
+    coverPresets,
+    type CoverPreset,
+  } from '@freeborn-labs/field';
+  let preset = $state<CoverPreset>('Daylight');
+</script>
+
+<FieldCoverLight src="/cover.webp" {preset} position="center 81%" height="240px" />
+<FieldSelect label="Cover light" items={coverPresets} bind:value={preset} />
+```
+
+The exported presets are Daylight, Dusk and Midnight. Each cover has its own Midnight filter so multiple covers can share a page.
+
+### Tracker controls
 
 Use `<FieldCheckbox variant="circle" label="Complete issue" bind:checked />` for task completion. Set `hideLabel` when the row already displays the title. Keep a descriptive label for assistive technology. Circle takes precedence over superellipse.
 
@@ -60,7 +84,7 @@ Give FieldMark a parent with a width and height and provide a visible label for 
 
 ## Build the package
 
-After installing the development dependencies, run `npm pack` to build the release tarball. Run `node scripts/test-package.mjs` to install it in a temporary app, check types and build all sixteen components. The package excludes showcase pages, artwork and demo data.
+After installing the development dependencies, run `npm pack` to build the release tarball. Run `node scripts/test-package.mjs` to install it in a temporary app, check types and build all seventeen components. The package excludes showcase pages, artwork and demo data.
 
 ## Development
 
