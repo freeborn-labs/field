@@ -83,6 +83,13 @@
   const durations = Object.keys(durationTimes) as (keyof typeof durationTimes)[];
   const slides = ['Off', 'Quick', 'Standard', 'Slow'] as const;
   const slideTimes = { Off: 0, Quick: 160, Standard: 300, Slow: 600 };
+  const tracks = {
+    Flat: 'flat',
+    'Long wave': 'long',
+    'Tapered wave': 'tapered',
+    'Match fill': 'match',
+  } as const;
+  const trackNames = Object.keys(tracks) as (keyof typeof tracks)[];
   const defaults = () => ({
     preset: 'Daylight' as CoverPreset,
     fade: true,
@@ -119,13 +126,12 @@
     animated: false,
     progressSpeed: 1,
     progressDot: false,
-    trackStyle: 'Flat' as 'Flat' | 'Long wave' | 'Match fill',
+    trackStyle: 'Flat' as keyof typeof tracks,
     shape: 0,
     hover: true,
     count: 0,
   });
   let demo = $state(defaults());
-  const tracks = { Flat: 'flat', 'Long wave': 'long', 'Match fill': 'match' } as const;
   const trackStyle = $derived(tracks[demo.trackStyle]);
   const position = $derived(toastPositions[placements.indexOf(demo.placement)]);
   const duration = $derived(durationTimes[demo.duration]);
@@ -622,7 +628,7 @@
                 Remaining track
                 <FieldSelect
                   label="Remaining track"
-                  items={['Flat', 'Long wave', 'Match fill']}
+                  items={trackNames}
                   bind:value={demo.trackStyle}
                 />
               </div>

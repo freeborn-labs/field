@@ -206,3 +206,32 @@ test('progress motion respects speed, toggle and reduced motion', async ({ page 
   await toggle.click();
   await expect(wave).toHaveCSS('animation-name', 'none');
 });
+
+test('tapered progress moves at the join and stays flat at the end', async ({ page }, info) => {
+  await page.goto('/#components');
+  await page.waitForLoadState('networkidle');
+  const panel = page.locator('#components');
+  await panel.getByRole('button', { name: 'Progress', exact: true }).click();
+  await panel.getByLabel('Remaining track').selectOption('Tapered wave');
+  await panel.getByRole('switch', { name: 'Playback dot' }).click();
+  await panel.getByRole('switch', { name: 'Animate' }).click();
+  const stage = panel.locator('.stage');
+  const path = stage.locator('.remaining');
+  await expect(panel.locator('code')).toContainText('trackStyle="tapered"');
+  compile(await panel.locator('code').innerText(), { generate: false });
+  await stage.screenshot({ path: info.outputPath('tapered.png') });
+  const before = await path.getAttribute('d');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect.poll(() => path.getAttribute('d')).not.toBe(before);
+  const points = await path.evaluate((node) => {
+    const line = node as SVGPathElement;
+    return [0, 15, 30].map((distance) => line.getPointAtLength(line.getTotalLength() - distance).y);
+  });
+  for (const y of points) expect(y).toBeCloseTo(10, 2);
+  const seek = stage.getByRole('slider');
+  await seek.press('End');
+  await expect(path).toHaveAttribute('opacity', '0');
+  await seek.press('ArrowLeft');
+  await expect(path).toHaveAttribute('opacity', '1');
+  await expect(path).not.toHaveAttribute('d', /NaN|Infinity/);
+});

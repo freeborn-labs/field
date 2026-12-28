@@ -14,8 +14,8 @@
     value: number;
     animated?: boolean;
     flowSpeed?: number;
-    /** Match the fill, or draw only the remainder as a broad wave or line. */
-    trackStyle?: 'match' | 'long' | 'flat';
+    /** Match the fill, or draw only the remainder as a broad wave, tapered wave or line. */
+    trackStyle?: 'match' | 'long' | 'tapered' | 'flat';
     /** Enable a playback slider. Bind value to receive seek updates. */
     dot?: boolean;
   } = $props();
@@ -68,7 +68,17 @@
     const amplitude = 6 - 1.5 * mix;
     const y = 10 - amplitude * Math.sin(angle);
     const slope = ((t * (1 - t)) / 8) * Math.sin(angle) - amplitude * frequency * Math.cos(angle);
-    return { y, slope };
+    if (trackStyle !== 'tapered') return { y, slope };
+
+    // Ease the wave onto a level final quarter. Keep enough room to bend
+    // smoothly near completion, even when the dot is almost at the end.
+    const remaining = 296 - boundary;
+    const finish = boundary + remaining * 0.75;
+    const width = Math.max(30, remaining * 0.55);
+    const r = Math.max(0, Math.min(1, (finish - x) / width));
+    const gain = r * r * (3 - 2 * r);
+    const derivative = (-6 * r * (1 - r)) / width;
+    return { y: 10 + (y - 10) * gain, slope: slope * gain + (y - 10) * derivative };
   }
   function longWave(start: number, end: number, boundary: number, offset: number) {
     let point = sample(start, boundary, offset);

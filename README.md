@@ -7,11 +7,11 @@ Field is the Svelte 5 design system for Freeborn Labs. This repository contains 
 Use a Svelte 5.63+ project with Svelte-aware bundling, such as SvelteKit. Choose one command for the versioned GitHub release.
 
 ```sh
-pnpm add https://github.com/freeborn-labs/field/releases/download/v0.9.0/freeborn-labs-field-0.9.0.tgz
+pnpm add https://github.com/freeborn-labs/field/releases/download/v0.10.0/freeborn-labs-field-0.10.0.tgz
 ```
 
 ```sh
-npm install https://github.com/freeborn-labs/field/releases/download/v0.9.0/freeborn-labs-field-0.9.0.tgz
+npm install https://github.com/freeborn-labs/field/releases/download/v0.10.0/freeborn-labs-field-0.10.0.tgz
 ```
 
 Import the shared stylesheet once in your layout or entry point. Field inherits the app font. The showcase uses Inter.
@@ -66,8 +66,9 @@ Import the shared stylesheet once in your layout or entry point. Field inherits 
 to cap its width at 320px. For a bare track, use `FieldRange` with an
 accessible label. Both share the same 14px dot, keyboard behavior and
 44px interaction area with `<FieldProgress label="Playback" bind:value dot />`.
-Progress accepts `trackStyle="match"`, `"flat"` or `"long"` for the remaining
-track. Without `dot`, progress is a read-only indicator.
+Progress accepts `trackStyle="match"`, `"flat"`, `"long"` or `"tapered"` for the remaining
+track. Tapered wave stretches the crests and settles into a straight line over
+the final quarter of the remaining track. Without `dot`, progress is a read-only indicator.
 
 ### Toast
 
