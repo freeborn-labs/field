@@ -7,11 +7,11 @@ Field is the Svelte 5 design system for Freeborn Labs. This repository contains 
 Use a Svelte 5.63+ project with Svelte-aware bundling, such as SvelteKit. Choose one command for the versioned GitHub release.
 
 ```sh
-pnpm add https://github.com/freeborn-labs/field/releases/download/v0.5.1/freeborn-labs-field-0.5.1.tgz
+pnpm add https://github.com/freeborn-labs/field/releases/download/v0.6.0/freeborn-labs-field-0.6.0.tgz
 ```
 
 ```sh
-npm install https://github.com/freeborn-labs/field/releases/download/v0.5.1/freeborn-labs-field-0.5.1.tgz
+npm install https://github.com/freeborn-labs/field/releases/download/v0.6.0/freeborn-labs-field-0.6.0.tgz
 ```
 
 Import the shared stylesheet once in your layout or entry point. Field inherits the app font. The showcase uses Inter.
@@ -47,6 +47,26 @@ Import the shared stylesheet once in your layout or entry point. Field inherits 
 | FieldCoverLight            | src, preset, alt, position, height, duration                  |
 | FieldToast                 | message, bind:open, action, onaction                          |
 | FieldMark                  | name, amount, active, complete, hover                         |
+
+### Toast
+
+```svelte
+<FieldToast
+  message="Issue saved"
+  bind:open
+  position="bottom-right"
+  duration={4000}
+  animation="slide"
+  animationDuration={300}
+/>
+```
+
+Choose `inline` (default) or `top-left`, `top-center`, `top-right`,
+`bottom-left`, `bottom-center`, or `bottom-right`. Popups use the browser's
+top layer. Set `duration` in milliseconds, or use `0` (default) to keep the
+toast open. Hover and keyboard focus suspend automatic dismissal. The full
+timer restarts when both leave. Set `animation="none"` to disable sliding.
+The default slide takes 300 ms and respects reduced motion.
 
 ### Theme switcher
 

@@ -13,7 +13,7 @@ export { default as FieldSelect } from './FieldSelect.svelte';
 export { default as FieldSearch } from './FieldSearch.svelte';
 export { default as FieldAvatar } from './FieldAvatar.svelte';
 export { default as FieldBadge } from './FieldBadge.svelte';
-export { default as FieldToast } from './FieldToast.svelte';
+export { default as FieldToast, toastPositions, type ToastPosition } from './FieldToast.svelte';
 export { default as FieldDialog } from './FieldDialog.svelte';
 export {
   default as FieldCoverLight,

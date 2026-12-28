@@ -31,6 +31,7 @@
     FieldBadge,
     FieldDialog,
     FieldToast,
+    toastPositions,
     FieldButton,
     FieldCheckbox,
     FieldChips,
@@ -72,6 +73,13 @@
   const selected = $derived(current[0]);
   const periods = ['Day', 'Week', 'Month'];
   const filters = ['Design', 'Code', 'Docs'];
+  const placements = toastPositions.map(
+    (key) => key[0].toUpperCase() + key.slice(1).replace('-', ' '),
+  );
+  const durationTimes = { Off: 0, '2 seconds': 2000, '4 seconds': 4000, '8 seconds': 8000 };
+  const durations = Object.keys(durationTimes) as (keyof typeof durationTimes)[];
+  const slides = ['Off', 'Quick', 'Standard', 'Slow'] as const;
+  const slideTimes = { Off: 0, Quick: 160, Standard: 300, Slow: 600 };
   const defaults = () => ({
     preset: 'Daylight' as CoverPreset,
     fade: true,
@@ -82,6 +90,10 @@
     priority: 'Medium' as keyof typeof tones,
     open: false,
     confirmed: false,
+    placement: placements[0],
+    duration: durations[0],
+    slide: 'Standard' as keyof typeof slideTimes,
+    replay: 0,
     quiet: false,
     curved: false,
     power: 4,
@@ -100,6 +112,9 @@
     count: 0,
   });
   let demo = $state(defaults());
+  const position = $derived(toastPositions[placements.indexOf(demo.placement)]);
+  const duration = $derived(durationTimes[demo.duration]);
+  const animationDuration = $derived(slideTimes[demo.slide]);
   let copied = $state('');
   let copiedCode = $state('');
   const shape = $derived(shapes[demo.shape].name);
@@ -155,7 +170,7 @@
       case 'Toast':
         return [
           'let open = $state(false);',
-          `<button onclick={() => open = true}>Show notification</button>\n<FieldToast message="Issue saved" bind:open />`,
+          `<button onclick={() => open = true}>Show notification</button>\n<FieldToast message="Issue saved" bind:open\n  position="${position}" duration={${duration}}\n  ${animationDuration ? `animationDuration={${animationDuration}}` : 'animation="none"'} />`,
         ];
       case 'Button':
         return [
@@ -324,17 +339,24 @@
         <FieldButton
           onclick={() => {
             demo.confirmed = true;
+            demo.replay++;
             demo.open = true;
           }}
         >
           Show notification
         </FieldButton>
-        <FieldToast
-          message="Issue saved"
-          bind:open={demo.open}
-          action="Undo"
-          onaction={() => (demo.confirmed = false)}
-        />
+        {#key demo.replay}
+          <FieldToast
+            {position}
+            {duration}
+            {animationDuration}
+            animation={animationDuration ? 'slide' : 'none'}
+            message="Issue saved"
+            bind:open={demo.open}
+            action="Undo"
+            onaction={() => (demo.confirmed = false)}
+          />
+        {/key}
         <small>{demo.confirmed ? 'Saved' : 'No changes'}</small>
       {:else if selected === 'Button'}
         <FieldButton
@@ -408,6 +430,18 @@
     {:else if selected === 'Cover light'}
       <FieldThemeSwitcher label="Lighting presets" bind:value={demo.preset} />
       <div class="options"><FieldSwitch label="Crossfade" bind:checked={demo.fade} /></div>
+    {:else if selected === 'Toast'}
+      <div class="options toast-options">
+        <label>
+          Position<FieldSelect label="Position" items={placements} bind:value={demo.placement} />
+        </label>
+        <label>
+          Slide in<FieldSelect label="Slide in" items={slides} bind:value={demo.slide} />
+        </label>
+        <label>
+          Duration<FieldSelect label="Duration" items={durations} bind:value={demo.duration} />
+        </label>
+      </div>
     {:else if canDisable || canCurve || ['Progress', 'Mark', 'Badge'].includes(selected)}
       <div class="options">
         {#if selected === 'Button'}<FieldSwitch label="Quiet" bind:checked={demo.quiet} />{/if}
@@ -558,6 +592,12 @@
     padding: 4px 0 16px;
     border-bottom: 1px solid var(--divider);
     margin-bottom: 10px;
+  }
+  .toast-options label {
+    display: grid;
+    gap: 6px;
+    font-size: 15px;
+    flex: 1 1 145px;
   }
   .curve {
     display: grid;
