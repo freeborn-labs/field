@@ -112,16 +112,21 @@
     include: false,
     title: 'Summer meadow',
     tags: ['Design'],
-    volume: 65,
+    completion: 40,
+    fullWidth: true,
     period: 'Week',
     progress: 40,
     animated: false,
     progressSpeed: 1,
+    progressDot: false,
+    trackStyle: 'Flat' as 'Flat' | 'Long wave' | 'Match fill',
     shape: 0,
     hover: true,
     count: 0,
   });
   let demo = $state(defaults());
+  const tracks = { Flat: 'flat', 'Long wave': 'long', 'Match fill': 'match' } as const;
+  const trackStyle = $derived(tracks[demo.trackStyle]);
   const position = $derived(toastPositions[placements.indexOf(demo.placement)]);
   const duration = $derived(durationTimes[demo.duration]);
   const animationDuration = $derived(slideTimes[demo.slide]);
@@ -250,8 +255,8 @@
         ];
       case 'Slider':
         return [
-          `let value = $state(${demo.volume});`,
-          `<FieldSlider label="Volume" bind:value${curveProp}${disabled} />`,
+          `let value = $state(${demo.completion});`,
+          `<FieldSlider label="Completion" bind:value${demo.fullWidth ? ' fullWidth' : ''}${curveProp}${disabled} />`,
         ];
       case 'Tabs':
         return [
@@ -260,8 +265,8 @@
         ];
       case 'Progress':
         return [
-          '',
-          `<FieldProgress label="Uploading" value={${demo.progress}}${demo.animated ? ` animated flowSpeed={${demo.progressSpeed}}` : ''} />`,
+          demo.progressDot ? `let value = $state(${demo.progress});` : '',
+          `<FieldProgress label="Uploading" ${demo.progressDot ? 'bind:value dot' : `value={${demo.progress}}`}${trackStyle === 'match' ? '' : ` trackStyle="${trackStyle}"`}${demo.animated ? ` animated flowSpeed={${demo.progressSpeed}}` : ''} />`,
         ];
       case 'Superellipse':
         return [
@@ -470,8 +475,9 @@
         <small>{demo.tags.length ? demo.tags.length + ' selected' : 'All topics'}</small>
       {:else if selected === 'Slider'}
         <FieldSlider
-          label="Volume"
-          bind:value={demo.volume}
+          label="Completion"
+          bind:value={demo.completion}
+          fullWidth={demo.fullWidth}
           {superellipse}
           disabled={demo.disabled}
         />
@@ -481,9 +487,11 @@
       {:else if selected === 'Progress'}
         <FieldProgress
           label="Uploading"
-          value={demo.progress}
+          bind:value={demo.progress}
           animated={demo.animated}
+          dot={demo.progressDot}
           flowSpeed={demo.progressSpeed}
+          {trackStyle}
         />
       {:else if selected === 'Superellipse'}
         <FieldSuperellipse power={previewPower} size={demo.size}>FL</FieldSuperellipse>
@@ -555,6 +563,10 @@
           {/if}
         </div>
         <div class="shape-settings">
+          {#if selected === 'Slider'}<FieldSwitch
+              label="Full width"
+              bind:checked={demo.fullWidth}
+            />{/if}
           {#if selected === 'Button'}<FieldSwitch label="Quiet" bind:checked={demo.quiet} />{/if}
           {#if selected === 'Checkbox'}<FieldSwitch
               label="Circle"
@@ -590,22 +602,34 @@
         {:else if selected === 'Badge'}
           <FieldSelect label="Priority" items={priorities} bind:value={demo.priority} />
         {:else if selected === 'Progress'}
-          <FieldSlider label="Completion" bind:value={demo.progress} />
-          <FieldSwitch label="Animate" bind:checked={demo.animated} />
-          {#if demo.animated}
-            <label class="curve">
-              Flow speed
-              <span aria-hidden="true">{demo.progressSpeed}×</span>
-              <input
-                type="range"
-                min="0"
-                max="3"
-                step="0.05"
-                bind:value={demo.progressSpeed}
-                aria-valuetext={demo.progressSpeed + ' times'}
-              />
-            </label>
-          {/if}
+          <div class="progress-controls">
+            <div class="progress-sliders">
+              <FieldSlider label="Completion" fullWidth bind:value={demo.progress} />
+              {#if demo.animated}
+                <FieldSlider
+                  label="Flow speed"
+                  fullWidth
+                  min={0}
+                  max={3}
+                  step={0.05}
+                  bind:value={demo.progressSpeed}
+                  display={demo.progressSpeed + '×'}
+                />
+              {/if}
+            </div>
+            <div class="progress-settings">
+              <div class="track-choice">
+                Remaining track
+                <FieldSelect
+                  label="Remaining track"
+                  items={['Flat', 'Long wave', 'Match fill']}
+                  bind:value={demo.trackStyle}
+                />
+              </div>
+              <FieldSwitch label="Playback dot" bind:checked={demo.progressDot} />
+              <FieldSwitch label="Animate" bind:checked={demo.animated} />
+            </div>
+          </div>
         {:else if selected === 'Mark'}
           <FieldSwitch label="Hover animation" bind:checked={demo.hover} />
           {#each shapes as entry, i}
@@ -704,6 +728,35 @@
     width: 96px;
     height: 96px;
   }
+  .progress-controls {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    gap: 16px 40px;
+    align-items: start;
+  }
+  .progress-sliders,
+  .progress-settings {
+    display: grid;
+    min-width: 0;
+    gap: 8px;
+  }
+  .progress-sliders > :global(label[data-field]),
+  .progress-settings > :global(button[role='switch']) {
+    width: 100%;
+  }
+  .progress-settings > :global(button[role='switch']) {
+    justify-content: space-between;
+    padding-inline: 0;
+    min-height: 44px;
+  }
+  .track-choice {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
   .options {
     display: flex;
     flex-wrap: wrap;
@@ -747,22 +800,6 @@
     gap: 6px;
     font-size: 15px;
     flex: 1 1 145px;
-  }
-  .curve {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    max-width: 360px;
-    margin: 12px 0;
-  }
-  .options .curve {
-    width: min(320px, 100%);
-  }
-  .curve input {
-    grid-column: 1/-1;
-  }
-  .curve span {
-    font-variant-numeric: tabular-nums;
-    color: var(--focus);
   }
   .row button {
     color: var(--focus);

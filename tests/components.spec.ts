@@ -34,6 +34,8 @@ test('component previews and Svelte snippets follow the controls', async ({ page
   await expect(code).toContainText('["Design","Docs"]');
   await panel.screenshot({ path: info.outputPath('components.png') });
   await choose('Slider');
+  await expect(panel.getByRole('slider', { name: 'Completion' })).toHaveValue('40');
+  await panel.locator('.stage').screenshot({ path: info.outputPath('completion.png') });
   await panel.getByRole('slider').press('End');
   await expect(code).toContainText('$state(100)');
   await choose('Tabs');
@@ -121,7 +123,7 @@ test('progress motion respects speed, toggle and reduced motion', async ({ page 
   await panel.getByRole('button', { name: 'Progress', exact: true }).click();
   const toggle = panel.getByRole('switch', { name: 'Animate' });
   const bar = panel.getByRole('progressbar');
-  const wave = bar.locator('path').first();
+  const wave = bar.locator('.fill');
   await expect(wave).toHaveCSS('stroke-linecap', 'round');
   const completion = panel.getByRole('slider', { name: 'Completion' });
   await bar.screenshot({ path: info.outputPath('progress.png') });
@@ -135,8 +137,64 @@ test('progress motion respects speed, toggle and reduced motion', async ({ page 
   await toggle.click();
   await expect(wave).toHaveCSS('animation-name', 'none');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await expect(wave).toHaveCSS('animation-duration', '2.9s');
+  const initial = await wave.getAttribute('d');
+  await expect.poll(() => wave.getAttribute('d')).not.toBe(initial);
+  const rest = bar.locator('.remaining');
+  const style = panel.getByRole('combobox', { name: 'Remaining track' });
+  await expect(rest).toHaveAttribute('d', 'M120.8 10H296');
+  await expect(wave).toHaveAttribute('d', / 120\.8 10$/);
+  await expect(rest).toHaveCSS('animation-name', 'none');
   await bar.screenshot({ path: info.outputPath('progress-moving.png') });
+  await style.selectOption({ label: 'Long wave' });
+  await expect(bar.locator('linearGradient')).toHaveCount(0);
+  const marker = panel.getByRole('switch', { name: 'Playback dot' });
+  await marker.click();
+  const seek = panel.getByRole('slider', { name: 'Uploading' });
+  await expect(panel.locator('.stage .rail .dot')).toBeVisible();
+  await expect(panel.locator('code')).toContainText('bind:value dot');
+  await seek.press('ArrowRight');
+  await expect(completion).toHaveValue('41');
+  const bounds = (await seek.boundingBox())!;
+  await page.mouse.move(bounds.x + 12 + (bounds.width - 24) * 0.41, bounds.y + 20);
+  await page.mouse.down();
+  await page.mouse.move(bounds.x + 12 + (bounds.width - 24) * 0.75, bounds.y + 20, { steps: 8 });
+  await page.mouse.up();
+  await expect(completion).toHaveValue('75');
+  await toggle.click();
+  const offset = await panel.locator('.stage .rail').evaluate((rail) => {
+    const path = rail.querySelector<SVGPathElement>('.fill')!;
+    const end = path.getPointAtLength(path.getTotalLength()).matrixTransform(path.getScreenCTM()!);
+    const dot = rail.querySelector('.dot')!.getBoundingClientRect();
+    return Math.hypot(end.x - dot.x - dot.width / 2, end.y - dot.y - dot.height / 2);
+  });
+  expect(offset).toBeLessThan(1);
+  await expect(seek).toBeEnabled();
+  await expect(panel.getByRole('switch', { name: 'Disabled', exact: true })).toHaveCount(0);
+  await seek.press('Home');
+  await expect(completion).toHaveValue('0');
+  await panel.getByRole('button', { name: 'Reset preview' }).click();
+  await toggle.click();
+  await style.selectOption({ label: 'Long wave' });
+  await expect(bar.locator('.dot')).toHaveCount(0);
+  const band = await rest.getAttribute('d');
+  await expect.poll(() => rest.getAttribute('d')).not.toBe(band);
+  const [end, start] = await bar.evaluate((element) => {
+    const fill = element.querySelector<SVGPathElement>('.fill')!;
+    const track = element.querySelector<SVGPathElement>('.remaining')!;
+    const a = fill.getPointAtLength(fill.getTotalLength());
+    const b = track.getPointAtLength(0);
+    return [
+      [a.x, a.y],
+      [b.x, b.y],
+    ];
+  });
+  expect(end[0]).toBeCloseTo(start[0], 3);
+  expect(end[1]).toBeCloseTo(start[1], 3);
+  await expect(panel.getByRole('slider', { name: 'Track gap' })).toHaveCount(0);
+  await expect(panel.locator('code')).toContainText('trackStyle="long"');
+  await style.selectOption({ label: 'Match fill' });
+  await expect(rest).toHaveCount(0);
+  await expect(bar.locator('path').first()).toHaveCSS('animation-duration', '2.9s');
   const speed = panel.getByRole('slider', { name: 'Flow speed' });
   await speed.press('End');
   await expect(panel.locator('code')).toContainText('animated flowSpeed={3}');

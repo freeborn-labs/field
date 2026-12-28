@@ -42,10 +42,8 @@ test('toggle shapes follow each control and the copied example', async ({ page }
     await expect(target).not.toHaveAttribute('data-field-curve');
   }
   await choose('Superellipse');
-  const dot = panel.locator('.shape-sliders i').first();
-  await expect
-    .poll(() => dot.evaluate((node) => getComputedStyle(node, '::after').width))
-    .toBe('14px');
+  const dot = panel.locator('.shape-sliders .dot').first();
+  await expect(dot).toHaveCSS('width', '14px');
   await slider('Size').press('End');
   await expect(dot).toHaveCSS('--portion', '1');
   await toggle('Separate states');

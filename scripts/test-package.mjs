@@ -60,7 +60,8 @@ try {
   <field.FieldDialog title="Details">Issue details</field.FieldDialog>
   <field.FieldToast message="Saved"/>
   <field.FieldChips label="Tags" items={['Web']}/>
-  <field.FieldSlider label="Volume"/>
+  <field.FieldRange label="Seek" value={40}/>
+  <field.FieldSlider label="Completion" value={40} fullWidth/>
   <field.FieldText label="Project"/>
   <field.FieldProgress label="Loading" value={40}/>
   <field.FieldTabs label="View" items={['List','Grid']} value="List"/>

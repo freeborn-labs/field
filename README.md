@@ -7,11 +7,11 @@ Field is the Svelte 5 design system for Freeborn Labs. This repository contains 
 Use a Svelte 5.63+ project with Svelte-aware bundling, such as SvelteKit. Choose one command for the versioned GitHub release.
 
 ```sh
-pnpm add https://github.com/freeborn-labs/field/releases/download/v0.8.0/freeborn-labs-field-0.8.0.tgz
+pnpm add https://github.com/freeborn-labs/field/releases/download/v0.9.0/freeborn-labs-field-0.9.0.tgz
 ```
 
 ```sh
-npm install https://github.com/freeborn-labs/field/releases/download/v0.8.0/freeborn-labs-field-0.8.0.tgz
+npm install https://github.com/freeborn-labs/field/releases/download/v0.9.0/freeborn-labs-field-0.9.0.tgz
 ```
 
 Import the shared stylesheet once in your layout or entry point. Field inherits the app font. The showcase uses Inter.
@@ -34,9 +34,10 @@ Import the shared stylesheet once in your layout or entry point. Field inherits 
 | FieldSwitch, FieldCheckbox | label, bind:checked, disabled                                        |
 | FieldText                  | label, bind:value, maxlength, disabled                               |
 | FieldChips                 | label, items, bind:value (string array), disabled                    |
-| FieldSlider                | label, bind:value, min, max, step, display, disabled                 |
+| FieldRange                 | label, bind:value, min, max, step, display, disabled                 |
+| FieldSlider                | label, bind:value, min, max, step, display, disabled, fullWidth      |
 | FieldTabs                  | label, items, bind:value (one item)                                  |
-| FieldProgress              | label, value (0–100), animated (default off), flowSpeed (1×)         |
+| FieldProgress              | label, value (0–100), animated, flowSpeed, trackStyle, dot           |
 | FieldSuperellipse          | power, size (pixels), children                                       |
 | FieldSelect                | label, items, bind:value, disabled                                   |
 | FieldSearch                | label, bind:value, disabled                                          |
@@ -48,6 +49,25 @@ Import the shared stylesheet once in your layout or entry point. Field inherits 
 | FieldToast                 | message, bind:open, action, onaction                                 |
 | FieldToastStack            | bind:items, layout, position, duration, animation, animationDuration |
 | FieldMark                  | name, amount, active, complete, hover                                |
+
+### Completion slider
+
+```svelte
+<script lang="ts">
+  import { FieldSlider } from '@freeborn-labs/field';
+  import '@freeborn-labs/field/field.css';
+  let completion = $state(40);
+</script>
+
+<FieldSlider label="Completion" bind:value={completion} fullWidth />
+```
+
+`FieldSlider` adds a label and value badge to `FieldRange`. Omit `fullWidth`
+to cap its width at 320px. For a bare track, use `FieldRange` with an
+accessible label. Both share the same 14px dot, keyboard behavior and
+44px interaction area with `<FieldProgress label="Playback" bind:value dot />`.
+Progress accepts `trackStyle="match"`, `"flat"` or `"long"` for the remaining
+track. Without `dot`, progress is a read-only indicator.
 
 ### Toast
 
