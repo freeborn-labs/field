@@ -17,9 +17,12 @@
     X,
     ChartNoAxesColumn,
     PictureInPicture2,
+    Palette,
+    ChevronLeft,
   } from '@lucide/svelte';
   import { curve } from './curve.js';
   import FieldRange from './FieldRange.svelte';
+  import FieldVideoTheme, { hoverPaint, type VideoTheme } from './FieldVideoTheme.svelte';
   import FieldVideoStats from './FieldVideoStats.svelte';
 
   let {
@@ -43,6 +46,8 @@
     seekStep = 5,
     progress = false,
     buttons = {},
+    theme = $bindable<VideoTheme>('Sync'),
+    hoverColor = $bindable<string>(),
     backgroundPlayback = true,
     motionDuration = 260,
     muted = $bindable(false),
@@ -79,10 +84,13 @@
           flowSpeed?: number;
           trackStyle?: 'flat' | 'match' | 'long' | 'tapered';
         };
+    theme?: VideoTheme;
+    hoverColor?: string;
     buttons?: {
       size?: number;
-      radius?: number;
+      superellipse?: boolean | number;
       hover?: boolean;
+      /** @deprecated Use the player's hoverColor prop instead. */
       hoverColor?: string;
       hoverScale?: number;
       duration?: number;
@@ -98,7 +106,11 @@
     full = $state(false),
     idle = $state(false),
     activity = $state(0);
-  let panel = $state<'settings' | 'stats' | null>(null);
+  let panel = $state<'settings' | 'stats' | 'theme' | null>(null);
+  const panelTitle = $derived(
+    panel === 'theme' ? 'Theming' : panel === 'stats' ? 'Stats for nerds' : 'Playback settings',
+  );
+  const hoverChoice = $derived(hoverColor ?? buttons.hoverColor ?? 'Theme');
   let trigger = $state<HTMLButtonElement>(),
     closeButton = $state<HTMLButtonElement>();
   let error = $state('');
@@ -117,6 +129,8 @@
   const pip = $derived(
     showPip && video && document.pictureInPictureEnabled && !attributes.disablepictureinpicture,
   );
+  const buttonSize = $derived(Math.min(54, Math.max(36, buttons.size ?? 44)));
+  const buttonShape = $derived(curve(buttons.superellipse, buttonSize / 2));
   const motion = $derived(prefersReducedMotion.current ? 0 : Math.max(0, motionDuration));
   const wave = $derived(typeof progress === 'object' ? progress : {});
   const percent = $derived(length ? (currentTime * 100) / length : 0);
@@ -263,11 +277,12 @@
 />
 <div
   bind:this={frame}
+  data-field-theme={theme === 'Sync' ? undefined : theme}
   data-field
   class={['player', { hover: buttons.hover !== false }]}
-  style:--button-size={Math.min(54, Math.max(36, buttons.size ?? 44)) + 'px'}
-  style:--button-radius={Math.max(0, buttons.radius ?? 22) + 'px'}
-  style:--hover-color={buttons.hoverColor ?? '#344557'}
+  style:--button-size={buttonSize + 'px'}
+  style:--hover-color={hoverPaint(hoverChoice)}
+  style:--hover-ink={hoverChoice === 'Theme' ? 'var(--video-ink)' : 'white'}
   style:--hover-scale={Math.max(1, Math.min(1.25, buttons.hoverScale ?? 1.08))}
   style:--button-time={Math.max(0, buttons.duration ?? 180) + 'ms'}
   style:--motion={motion + 'ms'}
@@ -333,7 +348,9 @@
               wake();
             }}
           >
-            {#if !panel && paused && buttons.center !== false}<span>
+            {#if !panel && paused && buttons.center !== false}<span
+                {...curve(buttons.superellipse, buttonSize / 2 + 8)}
+              >
                 <Play size={26} fill="currentColor" />
               </span>{/if}
           </button>
@@ -367,6 +384,7 @@
             {/if}
             <div class="tools">
               <button
+                {...buttonShape}
                 type="button"
                 aria-label={paused ? 'Play' : 'Pause'}
                 onclick={() => (paused = !paused)}
@@ -382,6 +400,7 @@
               <div class="spacer"></div>
               {#if showVolume}
                 <button
+                  {...buttonShape}
                   type="button"
                   aria-label={muted ? 'Unmute' : 'Mute'}
                   onclick={() => (muted = !muted)}
@@ -406,6 +425,7 @@
                 </div>
               {/if}
               <button
+                {...buttonShape}
                 type="button"
                 bind:this={trigger}
                 aria-label="Player settings"
@@ -415,6 +435,7 @@
                 <Settings2 size={20} />
               </button>
               {#if pip}<button
+                  {...buttonShape}
                   class="pip"
                   type="button"
                   aria-label="Picture-in-picture"
@@ -423,6 +444,7 @@
                   <PictureInPicture2 size={18} />
                 </button>{/if}
               {#if showFullscreen}<button
+                  {...buttonShape}
                   type="button"
                   aria-label={full ? 'Exit fullscreen' : 'Fullscreen'}
                   onclick={fullscreen}
@@ -442,11 +464,20 @@
         transition:fly={{ y: 10, duration: motion, easing: cubicOut }}
         class="sheet"
         role="group"
-        aria-label={panel === 'stats' ? 'Stats for nerds' : 'Playback settings'}
+        aria-label={panelTitle}
       >
         <div class="heading">
-          <strong>{panel === 'stats' ? 'Stats for nerds' : 'Playback settings'}</strong>
+          {#if panel !== 'settings'}<button
+              {...buttonShape}
+              aria-label="Back to playback settings"
+              type="button"
+              onclick={() => menu('settings')}
+            >
+              <ChevronLeft size={16} />
+            </button>{/if}
+          <strong>{panelTitle}</strong>
           <button
+            {...buttonShape}
             bind:this={closeButton}
             type="button"
             aria-label="Close panel"
@@ -459,11 +490,20 @@
           <div class="sheet-body">
             {#if panel === 'stats' && video}
               <FieldVideoStats {video} />
+            {:else if panel === 'theme'}
+              <FieldVideoTheme
+                bind:theme
+                bind:hoverColor={() => hoverChoice, (value) => (hoverColor = value)}
+                hover={buttons.hover !== false}
+              />
             {:else}
               <div class="settings">
-                {#if showStats}<button type="button" onclick={() => menu('stats')}>
+                {#if showStats}<button {...buttonShape} type="button" onclick={() => menu('stats')}>
                     <ChartNoAxesColumn size={18} />Stats for nerds
                   </button>{/if}
+                <button {...buttonShape} type="button" onclick={() => menu('theme')}>
+                  <Palette size={18} />Theming
+                </button>
                 {#if showSpeed}<label>
                     Speed<select aria-label="Speed" bind:value={playbackRate}>
                       {#each speeds as speed}<option value={speed}>{speed}×</option>{/each}
@@ -500,7 +540,7 @@
                       }
                     />
                   </label>{/if}
-                {#if pip}<button class="mobile" type="button" onclick={floating}>
+                {#if pip}<button {...buttonShape} class="mobile" type="button" onclick={floating}>
                     <PictureInPicture2 size={18} />Picture-in-picture
                   </button>{/if}
               </div>
@@ -516,12 +556,16 @@
   .player {
     width: 100%;
     min-width: 0;
-    color: white;
     font-size: 14px;
     container-type: inline-size;
-    --field-focus: #a7e4ff;
-    --field-slider-track: #526475;
-    --field-mist: #526475;
+    --field-slider-track: var(--field-track, #526475);
+    background: transparent;
+    --video-menu: var(--field-mist, #1c304e);
+    --video-ink: var(--field-ink, #edf4ff);
+    --video-surface: var(--field-surface, #101c33);
+    --video-secondary: var(--field-secondary, #b4c5df);
+    --video-focus: var(--field-focus, #89ccff);
+    color: var(--video-ink);
   }
   .player:fullscreen {
     display: flex;
@@ -544,9 +588,9 @@
     border-radius: 18px;
     background: #10151b;
     overflow: hidden;
-    color: white;
-    --field-focus: #a7e4ff;
-    --field-slider-track: #526475;
+    color: var(--video-ink);
+    --field-focus: var(--video-focus);
+    --field-mist: var(--field-slider-track);
     font-size: 14px;
   }
 
@@ -568,14 +612,14 @@
   }
   button {
     background: transparent;
-    color: white;
+    color: var(--video-ink);
     padding: 0;
     min-width: min(var(--button-size), 18cqw);
     min-height: var(--button-size);
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border-radius: var(--button-radius);
+    border-radius: 999px;
     transition:
       background-color var(--button-time),
       transform var(--button-time) cubic-bezier(0.2, 0.85, 0.22, 1.25);
@@ -589,6 +633,7 @@
     .hover button:not(.surface):hover,
     .hover .surface:hover span {
       background: var(--hover-color);
+      color: var(--hover-ink);
       transform: scale(var(--hover-scale));
     }
   }
@@ -597,10 +642,11 @@
   }
   button:focus-visible,
   select:focus-visible {
-    outline: 2px solid #a7e4ff;
+    outline: 2px solid var(--video-focus);
     outline-offset: -3px;
   }
   .surface {
+    border-radius: 0;
     display: grid;
     place-items: center;
     padding-bottom: 40px;
@@ -610,8 +656,8 @@
     place-items: center;
     width: calc(var(--button-size) + 16px);
     height: calc(var(--button-size) + 16px);
-    border-radius: calc(var(--button-radius) * 1.4);
-    background: #102438e8;
+    border-radius: 50%;
+    background: var(--video-surface);
     transition:
       transform var(--button-time),
       background-color var(--button-time);
@@ -619,7 +665,8 @@
   .bar,
   .error {
     position: absolute;
-    background: #0e1c2df5;
+    background: var(--video-surface);
+    box-shadow: 0 3px 18px #07173329;
     border-radius: 18px;
     bottom: 12px;
     right: 12px;
@@ -628,6 +675,8 @@
   }
   .bar {
     transition:
+      background-color var(--motion),
+      color var(--motion),
       opacity var(--motion),
       transform var(--motion) cubic-bezier(0.2, 0.8, 0.2, 1);
   }
@@ -655,7 +704,7 @@
     font-size: 13px;
   }
   .total {
-    color: #c5dae9;
+    color: var(--video-secondary);
   }
   .volume {
     width: min(15cqw, 100px);
@@ -669,12 +718,17 @@
     max-height: calc(100% - var(--button-size) - 64px);
     display: flex;
     flex-direction: column;
-    background: #101f30f7;
+    background: var(--video-surface);
     box-shadow: 0 6px 24px #07173333;
-    color-scheme: dark;
+    --field-mist: var(--video-menu, #1c304e);
     border-radius: 16px;
     font-size: 13px;
     overflow: hidden;
+  }
+  .sheet {
+    transition:
+      background-color var(--motion),
+      color var(--motion);
   }
   .sheet-body {
     min-height: 0;
@@ -692,7 +746,7 @@
   .heading {
     padding-left: 12px;
     padding-right: 4px;
-    border-bottom: 1px solid #ffffff24;
+    border-bottom: 1px solid var(--field-divider, #304767);
   }
   .heading button {
     min-height: 36px;
@@ -732,8 +786,8 @@
     font: inherit;
     border: none;
     border-radius: 12px;
-    background: #314355;
-    color: white;
+    background: var(--field-selection, #31557e);
+    color: var(--video-ink);
     padding: 6px;
     max-width: 62%;
   }

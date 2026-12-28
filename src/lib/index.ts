@@ -1,3 +1,4 @@
+export type { VideoTheme } from './FieldVideoTheme.svelte';
 export { default as FieldSidebar } from './FieldSidebar.svelte';
 export { default as FieldVideo } from './FieldVideo.svelte';
 export { default as FieldRange } from './FieldRange.svelte';

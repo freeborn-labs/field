@@ -47,7 +47,7 @@
     font-variant-numeric: tabular-nums;
   }
   dt {
-    color: #c4d5e4;
+    color: var(--video-secondary);
   }
   dd {
     text-align: right;

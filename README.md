@@ -280,13 +280,14 @@ interactive FieldProgress track. You can also pass a configuration object.
   progress={{ trackStyle: 'tapered', animated: true, flowSpeed: 1.25 }}
   buttons={{
     size: 44,
-    radius: 18,
+    superellipse: 4,
     center: true,
     hover: true,
     hoverScale: 1.08,
-    hoverColor: '#285777',
     duration: 180,
   }}
+  theme="Sync"
+  hoverColor="Theme"
   motionDuration={260}
 >
   <track kind="captions" label="English" srclang="en" src="/cloud-drift.vtt" />
@@ -294,9 +295,16 @@ interactive FieldProgress track. You can also pass a configuration object.
 ```
 
 Track styles include `flat`, `match`, `long` and `tapered`. The wave moves during
-playback when animation is enabled. Button dimensions use pixels and durations
+playback when animation is enabled. Use `buttons={{ superellipse: true }}` for exponent 4, a number from 2–6 for a custom exponent, or `false` for round buttons. The frame shape is independent. Button size uses pixels and durations
 use milliseconds. Set `buttons={{ hover: false }}` to disable pointer effects.
 Settings open inside the player. Click the picture or press Escape to close them. Reduced motion disables transitions.
+
+Open **Player settings → Theming** to choose Daylight, Dusk or Midnight.
+The default `theme="Sync"` follows the nearest `data-field-theme` and falls back
+to Midnight when no theme is present. Use `bind:theme` to share the selection.
+The default `hoverColor="Theme"` follows the active preset. Choose Ocean,
+Lavender, Meadow or Slate for a fixed hover color, or supply a CSS color
+through the prop. Use `bind:hoverColor` to track changes made in the player.
 
 Background playback is enabled by default. Field keeps media playing on focus
 changes and integrates with system playback controls where available.

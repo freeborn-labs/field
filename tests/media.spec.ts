@@ -103,6 +103,20 @@ test('Video uses a plain timeline by default and supports a seekable FieldProgre
     .poll(() => media.evaluate((v) => (v as HTMLVideoElement).currentTime))
     .toBeGreaterThan(0);
   await panel.getByText('Buttons and hover', { exact: true }).click();
+  await expect(panel.getByRole('slider', { name: 'Button radius' })).toHaveCount(0);
+  await toggle('Button superellipse').click();
+  const exponent = panel.getByRole('slider', { name: 'Button exponent' });
+  await exponent.press('ArrowRight');
+  await expect(panel.locator('.surface span')).toHaveAttribute('data-field-curve', '4.1');
+  await expect(panel.getByRole('button', { name: 'Player settings' })).toHaveAttribute(
+    'data-field-curve',
+    '4.1',
+  );
+  await expect(panel.locator('.frame')).not.toHaveAttribute('data-field-curve');
+  await expect(panel.locator('code')).toContainText('"superellipse":4.1');
+  await toggle('Button superellipse').click();
+  await expect(exponent).toHaveCount(0);
+  await expect(panel.locator('.surface span')).not.toHaveAttribute('data-field-curve');
   await toggle('Hover effects').click();
   await expect(panel.getByRole('slider', { name: 'Hover scale' })).toHaveCount(0);
   await expect(panel.locator('code')).toContainText('"hover":false');
@@ -133,4 +147,37 @@ test('Cloud Drift continues playing when another tab is active', async ({ page, 
   await expect.poll(position).toBeGreaterThan(initial + 0.3);
   await other.close();
   await expect(media).toHaveJSProperty('paused', false);
+});
+
+test('player themes sync with the surrounding preset and allow independent overrides', async ({
+  page,
+}, info) => {
+  await page.goto('/?preview=video#components');
+  const panel = page.locator('#components');
+  const stage = panel.locator('.stage');
+  const bar = stage.locator('.bar');
+  await expect(bar).toHaveCSS('background-color', 'rgb(16, 28, 51)');
+  await panel.locator('summary').filter({ hasText: 'Theming' }).click();
+  const surrounding = panel.getByRole('group', { name: 'Surrounding theme' });
+  await surrounding.getByRole('button', { name: 'Dusk' }).click();
+  await expect(bar).toHaveCSS('background-color', 'rgb(255, 245, 236)');
+  await stage.getByRole('button', { name: 'Player settings' }).click();
+  await stage.getByRole('button', { name: 'Theming' }).click();
+  const sheet = stage.getByRole('group', { name: 'Theming' });
+  const select = sheet.getByRole('combobox', { name: 'Player theme' });
+  await select.selectOption('Daylight');
+  await expect(sheet).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await sheet.getByRole('combobox', { name: 'Hover color' }).selectOption('Lavender');
+  await expect(panel.locator('code')).toContainText('hoverColor="Lavender"');
+  await expect(panel.locator('code')).toContainText('theme="Daylight"');
+  await stage.screenshot({ path: info.outputPath('player-theme.png') });
+  await select.selectOption('Sync');
+  await expect(sheet).toHaveCSS('background-color', 'rgb(255, 245, 236)');
+  await sheet.getByRole('button', { name: 'Close panel' }).click();
+  await expect(bar).toHaveCSS('background-color', 'rgb(255, 245, 236)');
+  await stage.getByRole('button', { name: 'Player settings' }).hover();
+  await expect(stage.getByRole('button', { name: 'Player settings' })).toHaveCSS(
+    'background-color',
+    'rgb(83, 75, 131)',
+  );
 });

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import FieldVideoTheme from './FieldVideoTheme.svelte';
   import { youtubeSource } from './youtube.js';
   import { onMount } from 'svelte';
   import {
@@ -31,6 +32,7 @@
     FieldCoverLight,
     FieldThemeSwitcher,
     type CoverPreset,
+    type VideoTheme,
     FieldSearch,
     FieldAvatar,
     FieldSelect,
@@ -110,13 +112,6 @@
     'Match fill': 'match',
   } as const;
   const trackNames = Object.keys(tracks) as (keyof typeof tracks)[];
-  const hoverColors = {
-    Ocean: '#285777',
-    Lavender: '#534b83',
-    Meadow: '#266153',
-    Slate: '#344557',
-  };
-  const colorNames = Object.keys(hoverColors) as (keyof typeof hoverColors)[];
   const videoOptions = [
     ['backgroundPlayback', 'Background playback'],
     ['showStats', 'Stats for nerds'],
@@ -141,12 +136,15 @@
     useProgress: false,
     motionDuration: 260,
     buttonSize: 44,
-    buttonRadius: 22,
+    buttonCurved: false,
+    buttonPower: 4,
     buttonCenter: true,
     buttonHover: true,
     buttonScale: 1.08,
     buttonDuration: 180,
-    buttonColor: 'Slate' as keyof typeof hoverColors,
+    videoTheme: 'Sync' as VideoTheme,
+    surroundingTheme: 'Midnight' as CoverPreset,
+    hoverColor: 'Theme',
     showTimeline: true,
     showSpeed: true,
     showTime: true,
@@ -234,10 +232,10 @@
   }
   const playerButtons = $derived({
     size: demo.buttonSize,
-    radius: demo.buttonRadius,
+    superellipse: demo.buttonCurved ? demo.buttonPower : false,
     center: demo.buttonCenter,
     hover: demo.buttonHover,
-    hoverColor: hoverColors[demo.buttonColor],
+
     hoverScale: demo.buttonScale,
     duration: demo.buttonDuration,
   });
@@ -346,12 +344,12 @@
           ];
         return [
           '',
-          `<FieldVideo label="Cloud Drift" src="/cloud-drift.webm" poster="/cloud-drift.jpg"${demo.loop ? ' loop' : ''}${demo.portrait ? ' aspect="9 / 16"' : ''}${demo.crop ? ' fit="cover"' : ''}${curveProp}${videoOptions
+          `${demo.videoTheme === 'Sync' ? `<div data-field-theme="${demo.surroundingTheme}">\n  ` : ''}<FieldVideo label="Cloud Drift" theme="${demo.videoTheme}" hoverColor="${demo.hoverColor}" src="/cloud-drift.webm" poster="/cloud-drift.jpg"${demo.loop ? ' loop' : ''}${demo.portrait ? ' aspect="9 / 16"' : ''}${demo.crop ? ' fit="cover"' : ''}${curveProp}${videoOptions
             .filter(([key]) => !demo[key])
             .map(([key]) => ' ' + key + '={false}')
             .join(
               '',
-            )} hideDelay={${demo.hideDelay}} motionDuration={${demo.motionDuration}}\n  buttons={${json(playerButtons)}}${playerProgress ? `\n  progress={${json(playerProgress)}}` : ''}>\n  <track kind="captions" label="English" srclang="en" src="/cloud-drift.vtt" />\n</FieldVideo>`,
+            )} hideDelay={${demo.hideDelay}} motionDuration={${demo.motionDuration}}\n  buttons={${json(playerButtons)}}${playerProgress ? `\n  progress={${json(playerProgress)}}` : ''}>\n  <track kind="captions" label="English" srclang="en" src="/cloud-drift.vtt" />\n</FieldVideo>${demo.videoTheme === 'Sync' ? '\n</div>' : ''}`,
         ];
       case 'Dialog':
         return [
@@ -544,7 +542,11 @@
           </div>
         </div>
       {:else if selected === 'Video'}
-        <div class={['player', { portrait: demo.portrait }]}>
+        <div
+          data-field-theme={demo.surroundingTheme}
+          class={['player', { portrait: demo.portrait }]}
+          style="background:transparent"
+        >
           <FieldVideo
             label={demo.youtubeUrl ? 'YouTube video' : 'Cloud Drift'}
             src={demo.youtubeUrl || '/cloud-drift.webm'}
@@ -556,6 +558,8 @@
             hideDelay={demo.hideDelay}
             backgroundPlayback={demo.backgroundPlayback}
             motionDuration={demo.motionDuration}
+            bind:theme={demo.videoTheme}
+            bind:hoverColor={demo.hoverColor}
             buttons={playerButtons}
             progress={playerProgress}
             showStats={demo.showStats}
@@ -773,6 +777,20 @@
       </div>
       {#if !demo.youtubeUrl}
         <details>
+          <summary>Theming</summary>
+          <div class="video-theme">
+            <FieldVideoTheme
+              bind:theme={demo.videoTheme}
+              bind:hoverColor={demo.hoverColor}
+              hover={demo.buttonHover}
+            />
+            {#if demo.videoTheme === 'Sync'}
+              <small>Synced with the surrounding Field theme</small>
+              <FieldThemeSwitcher label="Surrounding theme" bind:value={demo.surroundingTheme} />
+            {/if}
+          </div>
+        </details>
+        <details>
           <summary>Buttons and hover</summary>
           <div class="options video-options">
             <FieldSwitch label="Center play icon" bind:checked={demo.buttonCenter} />
@@ -785,22 +803,19 @@
               bind:value={demo.buttonSize}
               display={demo.buttonSize + ' px'}
             />
-            <FieldSlider
-              fullWidth
-              label="Button radius"
-              min={0}
-              max={28}
-              bind:value={demo.buttonRadius}
-              display={demo.buttonRadius + ' px'}
-            />
+            <FieldSwitch label="Button superellipse" bind:checked={demo.buttonCurved} />
+            {#if demo.buttonCurved}
+              <FieldSlider
+                fullWidth
+                label="Button exponent"
+                min={2}
+                max={6}
+                step={0.1}
+                bind:value={demo.buttonPower}
+                display={demo.buttonPower.toFixed(1)}
+              />
+            {/if}
             {#if demo.buttonHover}
-              <label>
-                Hover color <FieldSelect
-                  label="Hover color"
-                  items={colorNames}
-                  bind:value={demo.buttonColor}
-                />
-              </label>
               <FieldSlider
                 fullWidth
                 label="Hover scale"
@@ -1150,6 +1165,11 @@
   .source :global(label) {
     flex: 1 1 210px;
     min-width: 0;
+  }
+  .video-theme {
+    display: grid;
+    gap: 12px;
+    padding-bottom: 18px;
   }
   .video-options {
     display: grid;
