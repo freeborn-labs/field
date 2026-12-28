@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { tick } from 'svelte';
+  import { Plus } from '@lucide/svelte';
   import FieldMark from './FieldMark.svelte';
   import FieldTabs from './FieldTabs.svelte';
   import FieldButton from './FieldButton.svelte';
@@ -19,14 +21,12 @@
   } from './index';
   let demo = $state('Workspace'),
     compact = $state(false),
-    filter = $state(false),
-    title = $state('');
+    filter = $state(false);
   const groups = ['In Progress', 'Backlog'] as const;
   const priorities = ['High', 'Medium', 'Low'] as const;
   type Group = (typeof groups)[number];
   type Priority = (typeof priorities)[number];
   let active = $state<Group>('In Progress');
-  let priority = $state<Priority>('Medium');
   const members = ['Unassigned', 'Mika Chen', 'Sam Park', 'Alex Lane'];
   const tones = { High: 'red', Medium: 'gold', Low: 'green' } as const;
   type Issue = {
@@ -39,7 +39,27 @@
   };
   let query = $state('');
   let editing = $state(false);
-  let draft = $state<Required<Issue>>();
+  type Draft = Required<Pick<Issue, 'text' | 'group' | 'priority' | 'assignee'>>;
+  let draft = $state<Draft>({
+    text: '',
+    group: 'In Progress',
+    priority: 'Medium',
+    assignee: members[0],
+  });
+  let editingId = $state<number>();
+  let editor: HTMLFormElement;
+  async function openEditor(issue?: Issue) {
+    editingId = issue?.id;
+    draft = {
+      text: issue?.text ?? '',
+      group: issue?.group ?? active,
+      priority: issue?.priority ?? 'Medium',
+      assignee: issue?.assignee ?? members[0],
+    };
+    editing = true;
+    await tick();
+    if (editing) editor.querySelector('input')?.focus();
+  }
   let undo = $state<(() => void) | undefined>();
   let message = $state('');
   let visible = $state(false);
@@ -50,15 +70,29 @@
   }
   function save(e: SubmitEvent) {
     e.preventDefault();
-    if (!draft?.text.trim()) return;
-    const target = issues.find((i) => i.id === draft?.id);
-    if (!target) return;
-    const { text, priority, group, assignee } = target;
-    Object.assign(target, { ...draft, text: draft.text.trim() });
+    const text = draft.text.trim();
+    if (!text) return;
+    const fields = { ...draft, text };
+    if (editingId === undefined) {
+      const id = nextId++;
+      issues.push({ ...fields, id, done: false });
+      query = '';
+      notify('FLD-' + id + ' created', () => {
+        issues = issues.filter((issue) => issue.id !== id);
+      });
+    } else {
+      const target = issues.find((issue) => issue.id === editingId);
+      if (!target) return;
+      const previous = {
+        text: target.text,
+        group: target.group,
+        priority: target.priority,
+        assignee: target.assignee,
+      };
+      Object.assign(target, fields);
+      notify('FLD-' + target.id + ' updated', () => Object.assign(target, previous));
+    }
     editing = false;
-    notify('FLD-' + target.id + ' updated', () =>
-      Object.assign(target, { text, priority, group, assignee }),
-    );
   }
   let issues = $state<Issue[]>([
     {
@@ -127,38 +161,14 @@
       {#if demo === 'Workspace'}
         <div class="row">
           <h3>Field issues</h3>
+          <FieldButton onclick={() => openEditor()}>
+            <Plus size={18} aria-hidden="true" />Add issue
+          </FieldButton>
+        </div>
+        <div class="row">
           <FieldSearch label="Search issues" bind:value={query} />
           <FieldSwitch label="Hide done" bind:checked={filter} />
         </div>
-        <form
-          onsubmit={(e) => {
-            e.preventDefault();
-            if (title.trim()) {
-              const id = nextId++;
-              issues.push({
-                id,
-                group: active,
-                priority,
-                text: title.trim(),
-                done: false,
-              });
-              title = '';
-              query = '';
-              notify('FLD-' + id + ' created', () => {
-                issues = issues.filter((i) => i.id !== id);
-              });
-            }
-          }}
-        >
-          <input
-            aria-label="Issue title"
-            placeholder="Issue title"
-            maxlength="96"
-            bind:value={title}
-          />
-          <FieldSelect label="Issue priority" items={priorities} bind:value={priority} />
-          <FieldButton type="submit" disabled={!title.trim()}>Add issue</FieldButton>
-        </form>
         {#each sections as { group, rows, complete } (group)}
           <div class="group">
             <h4>
@@ -188,13 +198,7 @@
                   bind:checked={issue.done}
                 />
                 <small>FLD-{issue.id}</small>
-                <button
-                  class="title"
-                  onclick={() => {
-                    draft = { ...issue, assignee: issue.assignee ?? members[0] };
-                    editing = true;
-                  }}
-                >
+                <button class="title" onclick={() => openEditor(issue)}>
                   {issue.text}
                 </button>
                 <FieldBadge label={issue.priority} tone={tones[issue.priority]} />
@@ -236,22 +240,28 @@
 </div>
 
 <div class="overlays" data-field-theme={theme}>
-  <FieldDialog title={draft ? 'Edit FLD-' + draft.id : 'Edit issue'} bind:open={editing}>
-    {#if draft}
-      <form class="editor" onsubmit={save}>
-        <FieldText label="Title" maxlength={96} bind:value={draft.text} />
-        <div class="row">
-          Priority<FieldSelect label="Priority" items={priorities} bind:value={draft.priority} />
-        </div>
-        <div class="row">
-          Status<FieldSelect label="Status" items={groups} bind:value={draft.group} />
-        </div>
-        <div class="row">
-          Assignee<FieldSelect label="Assignee" items={members} bind:value={draft.assignee} />
-        </div>
-        <FieldButton type="submit" disabled={!draft.text.trim()}>Save issue</FieldButton>
-      </form>
-    {/if}
+  <FieldDialog
+    title={editingId === undefined ? 'New issue' : 'Edit FLD-' + editingId}
+    bind:open={editing}
+  >
+    <form class="editor" bind:this={editor} onsubmit={save}>
+      <FieldText label="Title" maxlength={96} bind:value={draft.text} />
+      <div class="row">
+        Priority<FieldSelect label="Priority" items={priorities} bind:value={draft.priority} />
+      </div>
+      <div class="row">
+        Status<FieldSelect label="Status" items={groups} bind:value={draft.group} />
+      </div>
+      <div class="row">
+        Assignee<FieldSelect label="Assignee" items={members} bind:value={draft.assignee} />
+      </div>
+      <div class="actions">
+        <FieldButton variant="quiet" onclick={() => (editing = false)}>Cancel</FieldButton>
+        <FieldButton type="submit" disabled={!draft.text.trim()}>
+          {editingId === undefined ? 'Create issue' : 'Save issue'}
+        </FieldButton>
+      </div>
+    </form>
   </FieldDialog>
   {#if visible}
     <div class="notice">
@@ -348,29 +358,24 @@
   .issue small {
     white-space: nowrap;
   }
-  form {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
-  form input {
-    border: 1px solid var(--field-border);
-    border-radius: 14px;
-    padding: 10px 16px;
-    background: var(--field-surface);
-    color: inherit;
-  }
-  form input {
-    flex: 1;
-    min-width: 0;
+  .editor > :global(label) {
     width: 100%;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+  .editor .row > :global(span) {
+    width: min(60%, 180px);
   }
   .row {
     flex-wrap: wrap;
   }
   @media (max-width: 780px) {
-    form input {
-      flex-basis: 100%;
+    .actions > :global(button) {
+      padding-inline: 14px;
     }
     .issue {
       grid-template-columns: 20px minmax(0, 1fr) 76px 28px;

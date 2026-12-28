@@ -47,7 +47,7 @@ test('live controls', async ({ page }, info) => {
   await page.getByRole('button', { name: 'Month' }).click();
   await expect(page.getByText('Viewing this month')).toBeVisible();
 });
-test('create and filter an issue', async ({ page }) => {
+test('create and filter an issue', async ({ page }, info) => {
   const backlog = page.getByRole('button', { name: /Backlog/ });
   await expect(page.getByRole('button', { name: /In Progress/ })).toHaveAttribute(
     'aria-pressed',
@@ -55,9 +55,29 @@ test('create and filter an issue', async ({ page }) => {
   );
   await backlog.click();
   await expect(backlog).toHaveAttribute('aria-pressed', 'true');
-  await page.getByLabel('Issue priority').selectOption('Low');
-  await page.getByLabel('Issue title').fill('Review glass artwork');
-  await page.getByText('Add issue', { exact: true }).click();
+  const add = page.getByRole('button', { name: 'Add issue' });
+  await add.click();
+  const dialog = page.getByRole('dialog', { name: 'New issue' });
+  const title = dialog.getByRole('textbox');
+  const create = dialog.getByRole('button', { name: 'Create issue' });
+  await expect(title).toBeFocused();
+  await expect(dialog.getByLabel('Status')).toHaveValue('Backlog');
+  await title.fill('   ');
+  await expect(create).toBeDisabled();
+  await title.fill('Discard this');
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+  await expect(add).toBeFocused();
+  await add.click();
+  await expect(title).toHaveValue('');
+  await dialog.getByLabel('Priority').selectOption('Low');
+  await dialog.getByLabel('Assignee').selectOption('Sam Park');
+  await title.fill('Review glass artwork');
+  await dialog.screenshot({ path: info.outputPath('create-issue.png') });
+  await create.click();
+  await expect(dialog).not.toBeVisible();
+  await expect(
+    page.locator('.issue').filter({ hasText: 'Review glass artwork' }).getByRole('img'),
+  ).toHaveAccessibleName('Sam Park');
   await expect(backlog).toContainText('4');
   await page.getByRole('checkbox', { name: /Review glass artwork.*Low/ }).check();
   await page.getByRole('switch', { name: 'Hide done' }).click();

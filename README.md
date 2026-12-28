@@ -50,6 +50,26 @@ Import the shared stylesheet once in your layout or entry point. Field inherits 
 | FieldToastStack            | bind:items, layout, position, duration, animation, animationDuration |
 | FieldMark                  | name, amount, active, complete, hover                                |
 
+### Dialog forms
+
+`FieldDialog` accepts a form as its child. The Workspace example uses the same
+dialog for creating and editing issues. Keep changes in a draft until submit
+so Cancel, Escape and the close button leave the original issue untouched.
+
+```svelte
+<FieldDialog title="New issue" bind:open>
+  <form onsubmit={save}>
+    <FieldText label="Title" maxlength={96} bind:value={draft.text} />
+    <FieldSelect label="Priority" items={priorities} bind:value={draft.priority} />
+    <FieldButton variant="quiet" onclick={() => (open = false)}>Cancel</FieldButton>
+    <FieldButton type="submit" disabled={!draft.text.trim()}>Create issue</FieldButton>
+  </form>
+</FieldDialog>
+```
+
+In `save`, call `event.preventDefault()`, validate the draft and set `open` to
+`false` after saving.
+
 ### Completion slider
 
 ```svelte

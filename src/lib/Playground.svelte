@@ -69,7 +69,11 @@
     ['Search', Search, 'Find an issue by title. Clear the query to see every result.'],
     ['Badge', Tag, 'Use color and a label together to communicate priority.'],
     ['Avatar', CircleUserRound, 'Show initials when a profile photo is unavailable.'],
-    ['Dialog', MessageSquare, 'Ask for confirmation. Press Escape to cancel.'],
+    [
+      'Dialog',
+      MessageSquare,
+      'Show a confirmation or a form. Try Add issue in the Workspace example.',
+    ],
     ['Toast', Bell, 'Confirm a change and offer a way to undo it.'],
   ] as const;
   let current = $state.raw<(typeof choices)[number]>(choices[0]);

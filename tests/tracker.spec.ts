@@ -67,3 +67,28 @@ test('tracker component demos', async ({ page }) => {
   await choose('Undo');
   await expect(panel.getByText('No changes')).toBeVisible();
 });
+
+test('creating with Enter clears a stale search and supports Undo', async ({ page }) => {
+  await page.goto('/#examples');
+  await page.waitForLoadState('networkidle');
+  const search = page.getByRole('searchbox', { name: 'Search issues' });
+  await search.fill('nothing matches');
+  const add = page.getByRole('button', { name: 'Add issue' });
+  await add.click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('textbox').fill('Canceled draft');
+  await page.keyboard.press('Escape');
+  await expect(add).toBeFocused();
+  await expect(search).toHaveValue('nothing matches');
+  await add.click();
+  await dialog.getByLabel('Status').selectOption('Backlog');
+  await dialog.getByRole('textbox').fill('  Check dialog focus  ');
+  await page.keyboard.press('Enter');
+  await expect(search).toHaveValue('');
+  const row = page.locator('.group').last().getByRole('button', { name: 'Check dialog focus' });
+  await expect(row).toBeVisible();
+  await expect(page.getByText('FLD-204 created')).toBeVisible();
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(row).toHaveCount(0);
+  await expect(page.locator('.issue')).toHaveCount(6);
+});
