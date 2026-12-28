@@ -34,7 +34,7 @@ Import the shared stylesheet once in your layout or entry point. Field inherits 
 | FieldSwitch, FieldCheckbox | label, bind:checked, disabled                                        |
 | FieldText                  | label, bind:value, maxlength, disabled                               |
 | FieldChips                 | label, items, bind:value (string array), disabled                    |
-| FieldSlider                | label, bind:value (0–100), disabled                                  |
+| FieldSlider                | label, bind:value, min, max, step, display, disabled                 |
 | FieldTabs                  | label, items, bind:value (one item)                                  |
 | FieldProgress              | label, value (0–100), animated (default off), flowSpeed (1×)         |
 | FieldSuperellipse          | power, size (pixels), children                                       |

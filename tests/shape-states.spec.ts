@@ -30,6 +30,7 @@ test('toggle shapes follow each control and the copied example', async ({ page }
     await click();
     await expect(target).toHaveAttribute('data-field-curve', '2');
     await toggle('Untoggled superellipse');
+    await expect(slider('Untoggled exponent')).toBeDisabled();
     await expect(target).not.toHaveAttribute('data-field-curve');
     await expect(code).toContainText('superellipse={{ on: 6, off: false }}');
     compile(await code.innerText(), { generate: false });
@@ -41,7 +42,12 @@ test('toggle shapes follow each control and the copied example', async ({ page }
     await expect(target).not.toHaveAttribute('data-field-curve');
   }
   await choose('Superellipse');
+  const dot = panel.locator('.shape-sliders i').first();
+  await expect
+    .poll(() => dot.evaluate((node) => getComputedStyle(node, '::after').width))
+    .toBe('14px');
   await slider('Size').press('End');
+  await expect(dot).toHaveCSS('--portion', '1');
   await toggle('Separate states');
   const outline = panel.locator('.stage polygon');
   const before = await outline.getAttribute('points');

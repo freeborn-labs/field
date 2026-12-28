@@ -514,33 +514,36 @@
       <div class="options shape-controls">
         <div class="shape-sliders">
           {#if standalone}
-            <label>
-              Size <span aria-hidden="true">{demo.size} px</span>
-              <input type="range" min="32" max="160" step="4" bind:value={demo.size} />
-            </label>
+            <FieldSlider
+              label="Size"
+              min={32}
+              max={160}
+              step={4}
+              bind:value={demo.size}
+              display={demo.size + ' px'}
+            />
           {/if}
           {#if split}
             {#each [demo.on, demo.off] as state, i}
-              <label class={{ muted: !state.enabled }}>
-                {i === 0 ? 'Toggled' : 'Untoggled'} exponent
-                <span aria-hidden="true">
-                  {state.enabled ? state.power.toFixed(1) : standalone ? 'Circle' : 'Default'}
-                </span>
-                <input
-                  type="range"
-                  min="2"
-                  max="6"
-                  step="0.1"
-                  disabled={!state.enabled}
-                  bind:value={state.power}
-                />
-              </label>
+              <FieldSlider
+                label={i === 0 ? 'Toggled exponent' : 'Untoggled exponent'}
+                min={2}
+                max={6}
+                step={0.1}
+                disabled={!state.enabled}
+                bind:value={state.power}
+                display={state.enabled ? state.power.toFixed(1) : standalone ? 'Circle' : 'Default'}
+              />
             {/each}
           {:else if standalone || demo.curved}
-            <label>
-              Corner exponent <span aria-hidden="true">{demo.power.toFixed(1)}</span>
-              <input type="range" min="2" max="6" step="0.1" bind:value={demo.power} />
-            </label>
+            <FieldSlider
+              label="Corner exponent"
+              min={2}
+              max={6}
+              step={0.1}
+              bind:value={demo.power}
+              display={demo.power.toFixed(1)}
+            />
           {:else}
             <small>
               {demo.circle
@@ -730,29 +733,8 @@
     padding-top: 12px;
     line-height: 1.5;
   }
-  .shape-sliders label {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: center;
-    gap: 8px;
-  }
-  .shape-sliders span {
-    font-weight: 500;
-    font-variant-numeric: tabular-nums;
-    background: var(--selection);
-    padding: 4px 10px;
-    border-radius: 14px;
-  }
-  .shape-sliders .muted {
-    color: var(--secondary);
-  }
-  .muted span {
-    background: var(--mist);
-  }
-  .shape-sliders input {
-    grid-column: 1 / -1;
+  .shape-sliders > :global(label[data-field]) {
     width: 100%;
-    margin: 0;
   }
   .notice-actions {
     display: flex;
