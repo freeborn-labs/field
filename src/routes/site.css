@@ -46,6 +46,7 @@ button:disabled {
 .hero {
   position: relative;
   isolation: isolate;
+  overflow: clip;
   height: 100vh;
   height: 100dvh;
   min-height: 360px;
@@ -277,6 +278,47 @@ small {
   }
   .caption {
     padding-bottom: 4px;
+  }
+}
+/* Keep scrolling native. The hero and section headings follow viewport progress. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .hero {
+      view-timeline-name: --hero;
+    }
+    .landscape {
+      transform-origin: 72% 76%;
+      animation: drift linear both;
+      animation-timeline: --hero;
+      animation-range: exit 0% exit 100%;
+    }
+    .intro:not(:focus-within) {
+      animation: recede linear both;
+      animation-timeline: --hero;
+      animation-range: exit 6% exit 55%;
+    }
+    main h2 {
+      animation: arrive ease-out both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+  }
+}
+@keyframes drift {
+  to {
+    transform: translateY(7%) scale(1.035);
+  }
+}
+@keyframes recede {
+  to {
+    opacity: 0.22;
+    translate: 0 -24px;
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0.3;
+    transform: translateY(16px);
   }
 }
 @media (prefers-reduced-motion: reduce) {

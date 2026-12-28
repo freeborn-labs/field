@@ -30,7 +30,7 @@
 
 <div class="grid">
   {#each names as name, i}
-    <div class="sample">
+    <div class="sample" style:--order={i}>
       <svg viewBox="0 0 160 120" aria-hidden="true">
         {#if i === 0}
           <polygon points={outline(2 + amount / 25)} fill="#9ecff9" />
@@ -86,6 +86,21 @@
   }
   .sample {
     position: relative;
+  }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .sample:not(:focus-within) {
+        animation: unfold ease-out both;
+        animation-timeline: view();
+        animation-range: entry calc(var(--order) * 6%) entry calc(62% + var(--order) * 6%);
+      }
+    }
+  }
+  @keyframes unfold {
+    from {
+      opacity: 0.22;
+      transform: translateY(24px);
+    }
   }
   .sample button {
     position: absolute;

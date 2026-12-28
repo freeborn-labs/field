@@ -60,7 +60,7 @@ test('create and filter an issue', async ({ page }) => {
 test('Flow travels, pauses and responds to the shape slider', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   const wave = page.locator('.wave').first();
-  await wave.scrollIntoViewIfNeeded();
+  await page.locator('#foundations').scrollIntoViewIfNeeded();
   const position = () => wave.evaluate((el) => getComputedStyle(el).transform);
   const start = await position();
   await expect.poll(position).not.toBe(start);
