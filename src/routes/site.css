@@ -1,0 +1,279 @@
+* {
+  box-sizing: border-box;
+}
+html {
+  scroll-behavior: smooth;
+}
+body {
+  margin: 0;
+  font:
+    16px/1.5 'Inter Variable',
+    sans-serif;
+  color: #112632;
+  background: #fbfcfd;
+  letter-spacing: -0.022em;
+}
+a,
+button {
+  color: inherit;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55em;
+  min-height: 44px;
+}
+button,
+input,
+select {
+  font: inherit;
+  letter-spacing: inherit;
+}
+button {
+  border: 0;
+  background: none;
+  cursor: pointer;
+  padding: 0;
+}
+button:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 4px;
+}
+.hero {
+  height: clamp(540px, 54vw, 100svh);
+  position: relative;
+  isolation: isolate;
+  background: #d5eaff;
+}
+picture,
+picture img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+}
+picture img {
+  object-fit: cover;
+  object-position: 95% 68%;
+}
+header,
+.caption,
+footer,
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+}
+header,
+.caption {
+  position: absolute;
+  inset: 3% 4.5% auto;
+}
+.brand {
+  font-size: clamp(18px, 1.5vw, 26px);
+  font-weight: 550;
+  letter-spacing: -0.045em;
+}
+nav {
+  display: flex;
+  gap: 3vw;
+  font-weight: 500;
+}
+nav a:hover,
+footer a:hover,
+.caption a:hover {
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+.menu {
+  display: none;
+}
+.intro {
+  position: absolute;
+  left: 7%;
+  top: 43%;
+  transform: translateY(-50%);
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+  font-weight: 450;
+}
+h1 {
+  font-size: clamp(90px, 10.4vw, 220px);
+  letter-spacing: -0.085em;
+  line-height: 1.05;
+  margin-left: -0.065em;
+}
+.intro p {
+  font-size: clamp(17px, 1.56vw, 30px);
+  letter-spacing: -0.036em;
+  margin: 1vw 0 2vw;
+  font-weight: 400;
+}
+.pill {
+  border-radius: 100px;
+  background: var(--action);
+  padding: 0 22px;
+  font-weight: 520;
+  transition:
+    transform 0.16s,
+    filter 0.16s;
+  gap: 16px;
+}
+.pill:hover {
+  filter: brightness(0.93);
+}
+.pill:active {
+  transform: scale(0.97);
+}
+.dark {
+  background: #122935;
+  color: white;
+  min-height: 50px;
+}
+.caption {
+  inset: auto 0 0;
+  padding: 4% 4.5% 1.7%;
+  color: white;
+  background: linear-gradient(transparent, #0b240ec4);
+  font-size: 15px;
+}
+main,
+footer {
+  width: min(86%, 1240px);
+  margin: auto;
+}
+section {
+  padding: clamp(52px, 6vw, 110px) 0;
+  border-bottom: 1px solid var(--divider);
+}
+h2 {
+  font-size: clamp(42px, 5vw, 78px);
+  letter-spacing: -0.065em;
+  line-height: 1.1;
+  margin-bottom: 36px;
+}
+h3 {
+  font-size: 24px;
+  letter-spacing: -0.045em;
+}
+footer {
+  padding: 38px 0;
+}
+.panel {
+  border-radius: 28px;
+  background: #ebf2f7;
+  padding: clamp(18px, 3vw, 44px);
+}
+input[type='range'] {
+  accent-color: var(--focus);
+  min-height: 44px;
+  width: 100%;
+  margin: 0;
+}
+small {
+  color: var(--secondary);
+  font-size: 14px;
+}
+@media (min-aspect-ratio: 6/5) and (max-aspect-ratio: 8/5) {
+  .hero {
+    height: 55vw;
+    min-height: 420px;
+  }
+  .intro {
+    left: 5%;
+  }
+}
+@media (max-aspect-ratio: 6/5) {
+  .hero {
+    height: max(720px, 100svh);
+  }
+  picture img {
+    object-position: center bottom;
+  }
+  .intro {
+    top: 30%;
+    left: 7%;
+  }
+  .intro p {
+    margin: 12px 0 24px;
+  }
+}
+@media (max-width: 800px) {
+  .menu {
+    display: flex;
+    width: 44px;
+  }
+  header {
+    z-index: 2;
+    top: 12px;
+  }
+  nav {
+    display: none;
+  }
+  nav.open {
+    display: grid;
+    position: absolute;
+    top: 55px;
+    right: 0;
+    background: white;
+    border-radius: 20px;
+    padding: 15px 32px;
+    gap: 4px;
+    box-shadow: 0 8px 40px #1232;
+  }
+  .intro p {
+    max-width: 245px;
+  }
+  .intro {
+    left: 6%;
+  }
+  .caption {
+    font-size: 13px;
+    padding-bottom: 16px;
+  }
+  main,
+  footer {
+    width: 90%;
+  }
+  footer {
+    flex-wrap: wrap;
+  }
+}
+@media (max-aspect-ratio: 6/5) and (min-aspect-ratio: 3/5) {
+  picture img {
+    object-fit: fill;
+  }
+}
+@media (max-width: 600px) and (min-aspect-ratio: 6/5) {
+  h1 {
+    font-size: 64px;
+  }
+  .intro p {
+    max-width: 160px;
+  }
+  .dark {
+    font-size: 13px;
+    padding: 0 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

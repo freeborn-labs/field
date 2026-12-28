@@ -1,0 +1,93 @@
+<script lang="ts">
+  import '@fontsource-variable/inter';
+  import './site.css';
+  import { ArrowDown, ArrowUpRight, Menu, X } from '@lucide/svelte';
+  import Foundations from '../lib/Foundations.svelte';
+  import Playground from '../lib/Playground.svelte';
+  import Examples from '../lib/Examples.svelte';
+  import tokens from '../lib/tokens.json';
+  let open = $state(false);
+  let trigger: HTMLButtonElement;
+  const colors = Object.entries(tokens.colors)
+    .map(([name, value]) => '--' + name + ':' + value)
+    .join(';');
+  const repo = 'https://github.com/freeborn-labs/field';
+</script>
+
+<svelte:head>
+  <title>Freeborn Field — Design system</title><meta
+    name="description"
+    content="Explore Freeborn Field through interactive shapes, Svelte components and working interface examples."
+  />
+</svelte:head>
+<svelte:window
+  onkeydown={(e) => {
+    if (e.key === 'Escape' && open) {
+      open = false;
+      trigger.focus();
+    }
+  }}
+/>
+<div style={colors}>
+  <div class="hero" id="top">
+    <picture>
+      <source media="(max-aspect-ratio: 6/5)" srcset="/tall.webp" /><img
+        src="/field.webp"
+        alt=""
+        fetchpriority="high"
+      />
+    </picture>
+    <header>
+      <a href="#top" class="brand" onclick={() => (open = false)}>
+        <img src="/field.svg" alt="" width="39" />Freeborn Field
+      </a>
+      <button
+        class="menu"
+        bind:this={trigger}
+        aria-expanded={open}
+        aria-controls="links"
+        aria-label="Menu"
+        onclick={() => (open = !open)}
+      >
+        {#if open}<X />{:else}<Menu />{/if}
+      </button>
+      <nav id="links" class={{ open }}>
+        {#each ['Foundations', 'Components', 'Examples'] as name}
+          <a href={'#' + name.toLowerCase()} onclick={() => (open = false)}>{name}</a>
+        {/each}
+        <a href={repo}>GitHub <ArrowUpRight size={17} /></a>
+      </nav>
+    </header>
+    <div class="intro">
+      <h1>Field</h1>
+      <p>The design system for Freeborn Labs.</p>
+      <a class="pill dark" href="#components">Explore components <ArrowDown size={18} /></a>
+    </div>
+    <div class="caption">
+      <span>Freedom is our nature.</span><a href="#foundations">
+        Foundations <ArrowDown size={16} />
+      </a>
+    </div>
+  </div>
+  <main>
+    <section id="foundations">
+      <h2>Foundations</h2>
+      <Foundations />
+    </section>
+    <section id="components">
+      <h2>Components</h2>
+      <Playground />
+    </section>
+    <section id="examples">
+      <h2>Examples</h2>
+      <Examples />
+    </section>
+  </main>
+  <footer>
+    <a class="brand" href="#top"><img src="/field.svg" alt="" width="34" />Freeborn Field</a><a
+      href={repo}
+    >
+      Source on GitHub ↗
+    </a>
+  </footer>
+</div>
