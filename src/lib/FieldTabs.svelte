@@ -12,6 +12,7 @@
 </script>
 
 <div
+  data-field
   role="group"
   aria-label={label}
   style:--index={items.indexOf(value)}

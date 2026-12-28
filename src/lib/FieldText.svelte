@@ -12,7 +12,7 @@
   } = $props();
 </script>
 
-<label>
+<label data-field>
   <span>
     {label}{#if maxlength !== undefined}<small aria-hidden="true">
         {value.length} / {maxlength}

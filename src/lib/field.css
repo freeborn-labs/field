@@ -1,0 +1,56 @@
+/* Keep Field defaults local to the controls. Host applications can override --field-* on an ancestor. */
+:where([data-field]) {
+  --ink: var(--field-ink, #10151b);
+  --focus: var(--field-focus, #0065a6);
+  --action: var(--field-action, #b5e2ff);
+  --selection: var(--field-selection, #bbe0fa);
+  --mist: var(--field-mist, #e9eff4);
+  --secondary: var(--field-secondary, #484e56);
+  color: var(--ink);
+  font: inherit;
+  letter-spacing: inherit;
+}
+:where([data-field], [data-field] *, [data-field] *::before, [data-field] *::after) {
+  box-sizing: border-box;
+}
+:where([data-field] input, [data-field] button) {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+}
+:where(button[data-field], [data-field] button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55em;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+:where(button[data-field], [data-field] button):disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+:where([data-field], [data-field] *):focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 4px;
+}
+:where([data-field] input[type='range']) {
+  accent-color: var(--focus);
+  min-height: 44px;
+  width: 100%;
+  margin: 0;
+}
+:where([data-field] small) {
+  color: var(--secondary);
+  font-size: 14px;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-field],
+  [data-field] *,
+  [data-field] *::after {
+    transition: none !important;
+  }
+}

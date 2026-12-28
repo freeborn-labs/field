@@ -1,6 +1,7 @@
 <script lang="ts">
   import '@fontsource-variable/inter';
   import '@fontsource-variable/inter/wght-italic.css';
+  import '../lib/field.css';
   import './site.css';
   import { ArrowDown, ArrowUpRight, Menu, X } from '@lucide/svelte';
   import Foundations from '../lib/Foundations.svelte';

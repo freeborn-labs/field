@@ -7,6 +7,7 @@
 </script>
 
 <button
+  data-field
   type="button"
   role="switch"
   aria-checked={checked}

@@ -25,6 +25,7 @@
 </script>
 
 <span
+  data-field
   class="mark"
   aria-hidden="true"
   data-shape={name}

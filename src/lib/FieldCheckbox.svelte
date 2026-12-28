@@ -11,7 +11,7 @@
   } = $props();
 </script>
 
-<label>
+<label data-field>
   <input type="checkbox" bind:checked {disabled} />
   <span><Check aria-hidden="true" size={17} strokeWidth={3} /></span>
   {label}

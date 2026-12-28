@@ -13,7 +13,7 @@
   } = $props();
 </script>
 
-<div role="group" aria-label={label}>
+<div data-field role="group" aria-label={label}>
   {#each items as item}
     <button
       type="button"

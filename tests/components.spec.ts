@@ -9,7 +9,7 @@ test('component previews and Svelte snippets follow the controls', async ({ page
   const code = panel.locator('code');
   const choose = async (name: string) => {
     await button(name).click();
-    await expect(code).toContainText('Field' + name + '.svelte');
+    await expect(code).toContainText(`import { Field${name} } from '@freeborn-labs/field'`);
     compile(await code.innerText(), { generate: false });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
       page.viewportSize()!.width,

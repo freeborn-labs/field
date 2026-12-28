@@ -12,16 +12,18 @@
     Copy,
     RotateCcw,
   } from '@lucide/svelte';
-  import FieldButton from './FieldButton.svelte';
-  import FieldSwitch from './FieldSwitch.svelte';
-  import FieldTabs from './FieldTabs.svelte';
-  import FieldCheckbox from './FieldCheckbox.svelte';
-  import FieldText from './FieldText.svelte';
-  import FieldChips from './FieldChips.svelte';
-  import FieldSlider from './FieldSlider.svelte';
-  import FieldProgress from './FieldProgress.svelte';
-  import FieldMark from './FieldMark.svelte';
-  import { shapes } from './shapes';
+  import {
+    FieldButton,
+    FieldCheckbox,
+    FieldChips,
+    FieldMark,
+    FieldProgress,
+    FieldSlider,
+    FieldSwitch,
+    FieldTabs,
+    FieldText,
+    shapes,
+  } from './index';
 
   const choices = [
     ['Button', MousePointer2, 'Trigger an action. Use Quiet for a secondary action.'],
@@ -107,7 +109,7 @@
   }
   const code = $derived.by(() => {
     const [state, markup] = example();
-    return `<script lang="ts">\n  import Field${selected} from '$lib/Field${selected}.svelte';${state ? '\n  ' + state : ''}\n<\/script>\n\n${markup}`;
+    return `<script lang="ts">\n  import '@freeborn-labs/field/field.css';\n  import { Field${selected} } from '@freeborn-labs/field';${state ? '\n  ' + state : ''}\n<\/script>\n\n${markup}`;
   });
   async function copy() {
     const snapshot = code;

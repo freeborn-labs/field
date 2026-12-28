@@ -15,11 +15,28 @@
   } = $props();
 </script>
 
-<button class={['pill', { quiet: variant === 'quiet' }]} {type} {disabled} {onclick}>
+<button data-field class={{ quiet: variant === 'quiet' }} {type} {disabled} {onclick}>
   {@render children()}
 </button>
 
 <style>
+  button {
+    border-radius: 100px;
+    background: var(--action);
+    padding: 0 22px;
+    font-weight: 520;
+    transition:
+      transform 0.16s,
+      filter 0.16s;
+    gap: 16px;
+  }
+  button:hover {
+    filter: brightness(0.93);
+  }
+  button:active {
+    transform: scale(0.97);
+  }
+
   .quiet {
     background: transparent;
     box-shadow: inset 0 0 0 1px currentColor;

@@ -4,7 +4,7 @@
   const wave = 'M4 10 q12 -12 24 0 t24 0 24 0 24 0 24 0 24 0 24 0 24 0 24 0 24 0 24 0 24 0';
 </script>
 
-<div role="progressbar" aria-label={label} aria-valuenow={percent}>
+<div data-field role="progressbar" aria-label={label} aria-valuenow={percent}>
   <span>{label} <b>{percent}%</b></span>
   <svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true">
     <path d={wave} />

@@ -10,7 +10,7 @@
   } = $props();
 </script>
 
-<label>
+<label data-field>
   <span>{label} <b aria-hidden="true">{value}%</b></span>
   <input type="range" min="0" max="100" bind:value {disabled} aria-valuetext={value + '%'} />
 </label>

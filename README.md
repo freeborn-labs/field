@@ -1,8 +1,49 @@
 # Freeborn Field
 
-The design system showcase for Freeborn Labs. Explore continuous corners, flowing selection indicators, expressive status shapes and spacing. Test the Svelte controls in a local issue list and an appearance editor.
+Field is the Svelte 5 design system for Freeborn Labs. This repository contains the component package and the interactive showcase.
 
-![Field landscape](static/meadow.webp)
+## Install
+
+Use a Svelte 5.63+ project with Svelte-aware bundling, such as SvelteKit. Choose one command for the versioned GitHub release.
+
+```sh
+pnpm add https://github.com/freeborn-labs/field/releases/download/v0.1.0/freeborn-labs-field-0.1.0.tgz
+```
+
+```sh
+npm install https://github.com/freeborn-labs/field/releases/download/v0.1.0/freeborn-labs-field-0.1.0.tgz
+```
+
+Import the shared stylesheet once in your layout or entry point. Field inherits the app font. The showcase uses Inter.
+
+```svelte
+<script lang="ts">
+  import '@freeborn-labs/field/field.css';
+  import { FieldButton, FieldSwitch } from '@freeborn-labs/field';
+
+  let alerts = $state(true);
+</script>
+
+<FieldSwitch label="Notifications" bind:checked={alerts} />
+<FieldButton onclick={() => (alerts = true)} disabled={alerts}>Enable alerts</FieldButton>
+```
+
+| Export                     | Main props                                                    |
+| -------------------------- | ------------------------------------------------------------- |
+| FieldButton                | children, onclick, variant (primary or quiet), type, disabled |
+| FieldSwitch, FieldCheckbox | label, bind:checked, disabled                                 |
+| FieldText                  | label, bind:value, maxlength, disabled                        |
+| FieldChips                 | label, items, bind:value (string array), disabled             |
+| FieldSlider                | label, bind:value (0–100), disabled                           |
+| FieldTabs                  | label, items, bind:value (one item)                           |
+| FieldProgress              | label, value (0–100)                                          |
+| FieldMark                  | name, amount, active, complete                                |
+
+Give FieldMark a parent with a width and height and provide a visible label for meaningful status. Import `shapes` for the five available contours and `@freeborn-labs/field/tokens.json` for design tokens. Override `--field-ink`, `--field-secondary`, `--field-focus`, `--field-action`, `--field-selection` or `--field-mist` on a parent to theme the controls.
+
+## Build the package
+
+After installing the development dependencies, run `npm pack` to build the release tarball. Run `node scripts/test-package.mjs` to install it in a temporary app, check types and build all nine components. The package excludes showcase pages, artwork and demo data.
 
 ## Development
 
@@ -33,4 +74,4 @@ Run `pnpm format` before committing. CI checks formatting, Svelte diagnostics, t
 - [Components](src/lib/Playground.svelte) uses the same Svelte primitives as the [examples](src/lib/Examples.svelte).
 - Use the same text-free landscape for the full-height hero and workspace cover. Preserve the glass entering the grass and the open sky around the heading. Keep reduced motion available.
 
-Deploy the generated `build/` directory at the root of a static host. The examples use in-memory data and require no credentials. This repository contains the web showcase. It does not publish a component package or include a desktop runtime.
+Deploy the generated `build/` directory at the root of a static host. The examples use in-memory data and require no credentials.
