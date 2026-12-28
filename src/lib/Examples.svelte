@@ -99,7 +99,7 @@
     content: '';
     position: absolute;
     inset: 68% 0 0;
-    background: url(/field.webp) center bottom / auto 790% no-repeat;
+    background: url(/field.webp) center bottom / 100% 790% no-repeat;
   }
   .inside {
     padding: clamp(16px, 3vw, 44px);
