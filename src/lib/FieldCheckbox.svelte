@@ -48,7 +48,7 @@
     place-items: center;
     width: 24px;
     height: 24px;
-    border: 2px solid #65727e;
+    border: 2px solid var(--field-track, #65727e);
     border-radius: 8px;
     color: transparent;
     transition:
@@ -58,7 +58,7 @@
   input:checked + span {
     background: var(--focus);
     border-color: var(--focus);
-    color: white;
+    color: var(--field-contrast, white);
     border-radius: 50%;
   }
   .circle span {
@@ -68,7 +68,7 @@
     height: 20px;
   }
   .circle input:checked + span {
-    box-shadow: inset 0 0 0 3px white;
+    box-shadow: inset 0 0 0 3px var(--field-surface, white);
     color: transparent;
   }
   input:focus-visible + span {

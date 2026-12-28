@@ -43,12 +43,16 @@ try {
     import '@freeborn-labs/field/field.css';
     import tokens from '@freeborn-labs/field/tokens.json';
     import * as field from '@freeborn-labs/field';
+    let theme = $state('Daylight');
   </script>
   <field.FieldSuperellipse power={5}>FL</field.FieldSuperellipse>
   <field.FieldButton superellipse>Save</field.FieldButton>
   <field.FieldSwitch label="Alerts"/>
   <field.FieldCheckbox label="Share" variant="circle"/>
-  <field.FieldCoverLight src="/cover.webp" preset={field.coverPresets[2]}/>
+  <div data-field-theme={theme}>
+    <field.FieldThemeSwitcher bind:value={theme}/>
+    <field.FieldCoverLight src="/cover.webp" preset={theme}/>
+  </div>
   <field.FieldSearch label="Issues"/>
   <field.FieldSelect label="Priority" items={['High','Low']} value="High"/>
   <field.FieldBadge label="High" tone="red"/>

@@ -65,7 +65,7 @@
   .mark span {
     aspect-ratio: 1;
     border-radius: 50%;
-    background: var(--surface, white);
+    background: var(--surface, var(--field-surface, white));
     transition: width 0.4s ease;
   }
   b {

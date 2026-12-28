@@ -5,6 +5,7 @@
   import FieldSwitch from './FieldSwitch.svelte';
   import {
     FieldCoverLight,
+    FieldThemeSwitcher,
     coverPresets,
     type CoverPreset,
     FieldSelect,
@@ -111,6 +112,8 @@
     })),
   );
   let nextId = 204;
+  let theme = $state<CoverPreset>('Daylight');
+  let sync = $state(false);
   let cover = $state<CoverPreset>('Daylight');
 </script>
 
@@ -118,8 +121,8 @@
   <FieldTabs label="Examples" items={['Workspace', 'Appearance']} bind:value={demo} />
 </div>
 <div class="panel">
-  <div class="preview">
-    <FieldCoverLight src="/meadow.webp" position="center 81%" preset={cover} />
+  <div class="preview" data-field-theme={theme}>
+    <FieldCoverLight src="/meadow.webp" position="center 81%" preset={sync ? theme : cover} />
     <div class="inside">
       {#if demo === 'Workspace'}
         <div class="row">
@@ -213,9 +216,16 @@
         </small>
       {:else}
         <h3>Appearance</h3>
+        <FieldThemeSwitcher label="Workspace theme" bind:value={theme} />
+        <FieldSwitch label="Sync cover light" bind:checked={sync} />
         <div class="row">
           <span>Cover light</span>
-          <FieldSelect label="Cover light" items={coverPresets} bind:value={cover} />
+          <FieldSelect
+            label="Cover light"
+            items={coverPresets}
+            disabled={sync}
+            bind:value={() => (sync ? theme : cover), (v) => (cover = v)}
+          />
         </div>
         <FieldSwitch label="Compact issue rows" bind:checked={compact} />
         <p>Switch to Workspace to try the new row spacing.</p>
@@ -225,30 +235,35 @@
   <small>Interactive example · Changes reset on reload</small>
 </div>
 
-<FieldDialog title={draft ? 'Edit FLD-' + draft.id : 'Edit issue'} bind:open={editing}>
-  {#if draft}
-    <form class="editor" onsubmit={save}>
-      <FieldText label="Title" maxlength={96} bind:value={draft.text} />
-      <div class="row">
-        Priority<FieldSelect label="Priority" items={priorities} bind:value={draft.priority} />
-      </div>
-      <div class="row">
-        Status<FieldSelect label="Status" items={groups} bind:value={draft.group} />
-      </div>
-      <div class="row">
-        Assignee<FieldSelect label="Assignee" items={members} bind:value={draft.assignee} />
-      </div>
-      <FieldButton type="submit" disabled={!draft.text.trim()}>Save issue</FieldButton>
-    </form>
+<div class="overlays" data-field-theme={theme}>
+  <FieldDialog title={draft ? 'Edit FLD-' + draft.id : 'Edit issue'} bind:open={editing}>
+    {#if draft}
+      <form class="editor" onsubmit={save}>
+        <FieldText label="Title" maxlength={96} bind:value={draft.text} />
+        <div class="row">
+          Priority<FieldSelect label="Priority" items={priorities} bind:value={draft.priority} />
+        </div>
+        <div class="row">
+          Status<FieldSelect label="Status" items={groups} bind:value={draft.group} />
+        </div>
+        <div class="row">
+          Assignee<FieldSelect label="Assignee" items={members} bind:value={draft.assignee} />
+        </div>
+        <FieldButton type="submit" disabled={!draft.text.trim()}>Save issue</FieldButton>
+      </form>
+    {/if}
+  </FieldDialog>
+  {#if visible}
+    <div class="notice">
+      <FieldToast {message} action="Undo" onaction={undo} bind:open={visible} />
+    </div>
   {/if}
-</FieldDialog>
-{#if visible}
-  <div class="notice">
-    <FieldToast {message} action="Undo" onaction={undo} bind:open={visible} />
-  </div>
-{/if}
+</div>
 
 <style>
+  .overlays {
+    display: contents;
+  }
   .notice {
     position: fixed;
     bottom: 18px;
@@ -279,10 +294,10 @@
     color: var(--secondary);
   }
   .group {
-    --field-ring: #9ca6ae;
+    --field-ring: var(--field-border);
   }
   .group:has(h4 [aria-pressed='true']) {
-    --field-ring: #329cdb;
+    --field-ring: var(--field-focus);
   }
 
   .selector {
@@ -290,7 +305,6 @@
     margin-bottom: 24px;
   }
   .preview {
-    background: white;
     overflow: hidden;
     border-radius: 20px;
     margin-bottom: 12px;
@@ -340,10 +354,10 @@
     flex-wrap: wrap;
   }
   form input {
-    border: 1px solid #8998a6;
+    border: 1px solid var(--field-border);
     border-radius: 14px;
     padding: 10px 16px;
-    background: white;
+    background: var(--field-surface);
     color: inherit;
   }
   form input {

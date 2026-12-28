@@ -7,11 +7,11 @@ Field is the Svelte 5 design system for Freeborn Labs. This repository contains 
 Use a Svelte 5.63+ project with Svelte-aware bundling, such as SvelteKit. Choose one command for the versioned GitHub release.
 
 ```sh
-pnpm add https://github.com/freeborn-labs/field/releases/download/v0.4.0/freeborn-labs-field-0.4.0.tgz
+pnpm add https://github.com/freeborn-labs/field/releases/download/v0.5.0/freeborn-labs-field-0.5.0.tgz
 ```
 
 ```sh
-npm install https://github.com/freeborn-labs/field/releases/download/v0.4.0/freeborn-labs-field-0.4.0.tgz
+npm install https://github.com/freeborn-labs/field/releases/download/v0.5.0/freeborn-labs-field-0.5.0.tgz
 ```
 
 Import the shared stylesheet once in your layout or entry point. Field inherits the app font. The showcase uses Inter.
@@ -43,9 +43,29 @@ Import the shared stylesheet once in your layout or entry point. Field inherits 
 | FieldBadge                 | label, tone (neutral, red, gold, green or blue)               |
 | FieldAvatar                | name, size, superellipse                                      |
 | FieldDialog                | title, bind:open, children                                    |
+| FieldThemeSwitcher         | bind:value, label                                             |
 | FieldCoverLight            | src, preset, alt, position, height, duration                  |
 | FieldToast                 | message, bind:open, action, onaction                          |
 | FieldMark                  | name, amount, active, complete, hover                         |
+
+### Theme switcher
+
+Set `data-field-theme` on the container you want to theme. The switcher uses the same Daylight, Dusk and Midnight values as Cover Light. It works without an image and leaves the rest of the page alone.
+
+```svelte
+<script lang="ts">
+  import '@freeborn-labs/field/field.css';
+  import { FieldThemeSwitcher, type CoverPreset } from '@freeborn-labs/field';
+  let theme = $state<CoverPreset>('Daylight');
+</script>
+
+<div data-field-theme={theme}>
+  <FieldThemeSwitcher bind:value={theme} />
+  <!-- Place your workspace here. -->
+</div>
+```
+
+To sync a cover, also import `FieldCoverLight` and use `<FieldCoverLight src="/cover.webp" preset={theme} />`. For an optional link, keep a separate manual preset and pass `preset={sync ? theme : manualPreset}`. The app controls persistence. Custom surfaces inside the theme can use `--field-surface`, `--field-ink`, `--field-divider` and `--field-secondary`.
 
 ### Cover light
 
@@ -84,7 +104,7 @@ Give FieldMark a parent with a width and height and provide a visible label for 
 
 ## Build the package
 
-After installing the development dependencies, run `npm pack` to build the release tarball. Run `node scripts/test-package.mjs` to install it in a temporary app, check types and build all seventeen components. The package excludes showcase pages, artwork and demo data.
+After installing the development dependencies, run `npm pack` to build the release tarball. Run `node scripts/test-package.mjs` to install it in a temporary app, check types and build all eighteen components. The package excludes showcase pages, artwork and demo data.
 
 ## Development
 

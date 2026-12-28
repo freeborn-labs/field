@@ -44,7 +44,7 @@
     padding-bottom: 10px;
   }
   button {
-    color: #485867;
+    color: var(--field-secondary, #485867);
     padding: 0 12px;
   }
   [aria-pressed='true'] {

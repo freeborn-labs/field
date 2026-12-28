@@ -37,7 +37,7 @@
     width: 48px;
     height: 28px;
     border-radius: 30px;
-    background: #65727e;
+    background: var(--field-track, #65727e);
     padding: 4px;
   }
   span:after {
@@ -56,6 +56,7 @@
     background: var(--focus);
   }
   [aria-checked='true'] span:after {
+    background: var(--field-contrast, white);
     transform: translateX(20px);
   }
 </style>

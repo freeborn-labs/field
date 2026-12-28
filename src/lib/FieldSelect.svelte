@@ -34,10 +34,10 @@
     color: inherit;
     min-height: 44px;
     width: 100%;
-    border: 1px solid #8998a6;
+    border: 1px solid var(--field-border, #8998a6);
     border-radius: 14px;
     padding: 8px 38px 8px 14px;
-    background: white;
+    background: var(--field-surface, white);
     cursor: pointer;
   }
   select:disabled {

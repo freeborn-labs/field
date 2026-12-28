@@ -34,7 +34,7 @@
     display: inline-grid;
     place-items: center;
     border-radius: 50%;
-    background: var(--field-fill, #dfdbff);
+    background: var(--field-fill, var(--field-avatar, #dfdbff));
     font-weight: 600;
     line-height: 1;
     flex-shrink: 0;

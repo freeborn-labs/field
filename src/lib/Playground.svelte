@@ -9,9 +9,7 @@
     SlidersHorizontal,
     Waves,
     Image,
-    Sun,
-    Sunset,
-    Moon,
+    Palette,
     Flower,
     Squircle,
     Search,
@@ -25,7 +23,7 @@
   } from '@lucide/svelte';
   import {
     FieldCoverLight,
-    coverPresets,
+    FieldThemeSwitcher,
     type CoverPreset,
     FieldSearch,
     FieldAvatar,
@@ -55,6 +53,11 @@
     ['Slider', SlidersHorizontal, 'Adjust a percentage by dragging or using the arrow keys.'],
     ['Tabs', PanelsTopLeft, 'Switch views while the wave follows your selection.'],
     ['Progress', Waves, 'Show how much of a task is complete.'],
+    [
+      'Theme switcher',
+      Palette,
+      'Change the interface palette on its own or match the cover to it.',
+    ],
     ['Cover light', Image, 'Change the light on one photograph without moving the horizon.'],
     ['Mark', Flower, 'Pair a shape with a label so status stays clear without color.'],
     ['Superellipse', Squircle, 'Frame an icon or initials. A higher exponent squares the corners.'],
@@ -72,6 +75,7 @@
   const defaults = () => ({
     preset: 'Daylight' as CoverPreset,
     fade: true,
+    sync: false,
     circle: false,
     query: '',
     member: 'Mika Chen',
@@ -117,6 +121,11 @@
   function example() {
     const json = (v: unknown) => JSON.stringify(v).replaceAll('<', '\\u003c');
     switch (selected) {
+      case 'Theme switcher':
+        return [
+          `let theme = $state<CoverPreset>('${demo.preset}');`,
+          `<div data-field-theme={theme}>\n${demo.sync ? '  <FieldCoverLight src="/meadow.webp" preset={theme} position="center 81%" />\n' : ''}  <FieldThemeSwitcher bind:value={theme} />\n</div>`,
+        ];
       case 'Cover light':
         return [
           '',
@@ -194,7 +203,11 @@
   }
   const code = $derived.by(() => {
     const [state, markup] = example();
-    return `<script lang="ts">\n  import '@freeborn-labs/field/field.css';\n  import { Field${selected === 'Cover light' ? 'CoverLight' : selected} } from '@freeborn-labs/field';${state ? '\n  ' + state : ''}\n<\/script>\n\n${markup}`;
+    const imports =
+      selected === 'Theme switcher'
+        ? 'FieldThemeSwitcher, type CoverPreset' + (demo.sync ? ', FieldCoverLight' : '')
+        : 'Field' + (selected === 'Cover light' ? 'CoverLight' : selected);
+    return `<script lang="ts">\n  import '@freeborn-labs/field/field.css';\n  import { ${imports} } from '@freeborn-labs/field';${state ? '\n  ' + state : ''}\n<\/script>\n\n${markup}`;
   });
   async function copy() {
     const snapshot = code;
@@ -240,8 +253,25 @@
       </button>
     </div>
     <p>{current[2]}</p>
-    <div class={['stage', { cover: selected === 'Cover light' }]}>
-      {#if selected === 'Cover light'}
+    <div class={['stage', { cover: selected === 'Cover light' || selected === 'Theme switcher' }]}>
+      {#if selected === 'Theme switcher'}
+        <div class="theme-demo" data-field-theme={demo.preset}>
+          {#if demo.sync}
+            <FieldCoverLight
+              src="/meadow.webp"
+              position="center 81%"
+              preset={demo.preset}
+              height="clamp(110px,14vw,182px)"
+            />
+          {/if}
+          <div class="theme-body">
+            <FieldThemeSwitcher bind:value={demo.preset} />
+            <div class="row"><strong>Field issues</strong><FieldAvatar name="Mika Chen" /></div>
+            <FieldProgress label="Release progress" value={65} />
+            <FieldCheckbox label="Review cover artwork" bind:checked={demo.include} />
+          </div>
+        </div>
+      {:else if selected === 'Cover light'}
         <FieldCoverLight
           src="/meadow.webp"
           position="center 81%"
@@ -363,17 +393,10 @@
         <small aria-live="polite">{shape}</small>
       {/if}
     </div>
-    {#if selected === 'Cover light'}
-      <div role="group" aria-label="Lighting presets" class="presets">
-        {#each coverPresets as preset}
-          <button aria-pressed={demo.preset === preset} onclick={() => (demo.preset = preset)}>
-            {#if preset === 'Daylight'}<Sun size={18} aria-hidden="true" />
-            {:else if preset === 'Dusk'}<Sunset size={18} aria-hidden="true" />
-            {:else}<Moon size={18} aria-hidden="true" />{/if}
-            {preset}
-          </button>
-        {/each}
-      </div>
+    {#if selected === 'Theme switcher'}
+      <div class="options"><FieldSwitch label="Sync cover light" bind:checked={demo.sync} /></div>
+    {:else if selected === 'Cover light'}
+      <FieldThemeSwitcher label="Lighting presets" bind:value={demo.preset} />
       <div class="options"><FieldSwitch label="Crossfade" bind:checked={demo.fade} /></div>
     {:else if canDisable || canCurve || ['Progress', 'Mark', 'Badge'].includes(selected)}
       <div class="options">
@@ -485,30 +508,22 @@
     overflow: hidden;
     min-height: 0;
   }
-  .presets {
+  .theme-demo {
+    width: 100%;
+  }
+  .theme-body {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 4px;
-    margin-bottom: 8px;
+    gap: 16px;
+    max-width: 560px;
+    margin: auto;
+    padding: clamp(12px, 3vw, 28px);
   }
-  .presets button {
-    border-radius: 22px;
+  .theme-body .row {
+    font-size: 20px;
+    letter-spacing: -0.04em;
   }
-  .presets button:hover {
-    background: white;
-  }
-  .presets [aria-pressed='true'] {
-    background: var(--selection);
-    font-weight: 550;
-  }
-  @media (max-width: 540px) {
-    .presets button {
-      flex-direction: column;
-      gap: 4px;
-      min-height: 62px;
-      font-size: 13px;
-      border-radius: 18px;
-    }
+  .theme-body :global([role='progressbar']) {
+    width: 100%;
   }
   .symbol {
     width: 96px;
@@ -556,9 +571,7 @@
       grid-template-columns: repeat(3, 1fr);
       margin-bottom: 16px;
     }
-    .choices button:last-child {
-      grid-column: 1/-1;
-    }
+
     .choices button {
       font-size: 14px;
       padding: 0 3px;
@@ -579,9 +592,7 @@
     .choices {
       grid-template-columns: repeat(2, 1fr);
     }
-    .choices button:last-child {
-      grid-column: auto;
-    }
+
     .choices :global(svg) {
       display: none;
     }

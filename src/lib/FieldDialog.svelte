@@ -34,7 +34,7 @@
 <style>
   dialog {
     border: none;
-    background: white;
+    background: var(--field-surface, white);
     padding: 24px;
     border-radius: 28px;
     width: min(440px, 92vw);

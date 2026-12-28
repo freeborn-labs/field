@@ -62,3 +62,61 @@
     corner-shape: superellipse(var(--field-power));
   }
 }
+
+/* Each theme boundary owns its colors, including nested previews and dialogs. */
+:where([data-field-theme]) {
+  color-scheme: light;
+  --field-surface: #fff;
+  --field-ink: #112632;
+  --field-secondary: #484e56;
+  --field-mist: #e9eff4;
+  --field-action: #b5e2ff;
+  --field-selection: #bbe0fa;
+  --field-focus: #0065a6;
+  --field-contrast: #fff;
+  --field-border: #8998a6;
+  --field-divider: #cfd4d9;
+  --field-avatar: #dfdbff;
+  --field-track: #65727e;
+  --ink: var(--field-ink);
+  --secondary: var(--field-secondary);
+  --focus: var(--field-focus);
+  --divider: var(--field-divider);
+  color: var(--field-ink);
+  background-color: var(--field-surface);
+}
+:where([data-field-theme='Dusk']) {
+  --field-surface: #fff5ec;
+  --field-ink: #402536;
+  --field-secondary: #714d58;
+  --field-mist: #f5e2db;
+  --field-action: #ffbf9f;
+  --field-selection: #ffcfae;
+  --field-focus: #993955;
+  --field-border: #a07672;
+  --field-divider: #e6ccc5;
+  --field-avatar: #efc9e1;
+  --field-track: #886575;
+}
+:where([data-field-theme='Midnight']) {
+  color-scheme: dark;
+  --field-surface: #101c33;
+  --field-ink: #edf4ff;
+  --field-secondary: #b4c5df;
+  --field-mist: #1c304e;
+  --field-action: #245686;
+  --field-selection: #31557e;
+  --field-focus: #89ccff;
+  --field-contrast: #0c1b31;
+  --field-border: #758dab;
+  --field-divider: #304767;
+  --field-avatar: #47436f;
+  --field-track: #5c7292;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :where([data-field-theme]) {
+    transition:
+      background-color 0.28s,
+      color 0.28s;
+  }
+}

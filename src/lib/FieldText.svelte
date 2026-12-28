@@ -38,7 +38,8 @@
   input {
     width: 100%;
     min-width: 0;
-    border: 1px solid #718391;
+    background: var(--field-surface, white);
+    border: 1px solid var(--field-border, #718391);
     border-radius: 16px;
     padding: 12px 16px;
     color: inherit;

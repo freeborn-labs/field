@@ -20,3 +20,4 @@ export {
   coverPresets,
   type CoverPreset,
 } from './FieldCoverLight.svelte';
+export { default as FieldThemeSwitcher } from './FieldThemeSwitcher.svelte';
