@@ -52,7 +52,7 @@ try {
   <field.FieldText label="Project"/>
   <field.FieldProgress label="Loading" value={40}/>
   <field.FieldTabs label="View" items={['List','Grid']} value="List"/>
-  <field.FieldMark name={field.shapes[0].name}/>
+  <field.FieldMark name={field.shapes[0].name} hover/>
   <p>{tokens.colors.ink}</p>`,
   );
   write(
@@ -60,7 +60,7 @@ try {
     `import type {ComponentProps} from 'svelte';
     import {FieldMark} from '@freeborn-labs/field';
     type Mark = ComponentProps<typeof FieldMark>;
-    const valid:Mark = {name:'Bloom'};
+    const valid:Mark = {name:'Bloom', hover:true};
     // @ts-expect-error shapes are a closed set
     const invalid:Mark = {name:'Unknown'};`,
   );

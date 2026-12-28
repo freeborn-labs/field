@@ -46,3 +46,26 @@ test('component previews and Svelte snippets follow the controls', async ({ page
   await button('Reset preview').click();
   await expect(code).toContainText('name="Bloom"');
 });
+
+test('Mark hover is optional and respects reduced motion', async ({ page }) => {
+  await page.goto('/#components');
+  await page.waitForLoadState('networkidle');
+  const panel = page.locator('#components');
+  await panel.getByRole('button', { name: 'Mark', exact: true }).click();
+  const toggle = panel.getByRole('switch', { name: 'Hover animation' });
+  const mark = panel.locator('.mark');
+  await expect(toggle).toBeChecked();
+  await mark.hover();
+  await expect(mark).toHaveCSS('transform', 'none');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await mark.hover();
+  await expect(mark).not.toHaveCSS('transform', 'none');
+  await toggle.click();
+  await mark.hover();
+  await expect(mark).toHaveCSS('transform', 'none');
+  await expect(panel.locator('code')).toContainText('<FieldMark name="Bloom" />');
+  await toggle.click();
+  await expect(panel.locator('code')).toContainText('<FieldMark name="Bloom" hover />');
+  await mark.hover();
+  await expect(mark).not.toHaveCSS('transform', 'none');
+});

@@ -114,6 +114,7 @@
                     active={complete || active === group}
                     {complete}
                     amount={70}
+                    hover
                   />
                 </span>
                 {group} <span>{rows.length}</span>
@@ -200,10 +201,6 @@
   .symbol {
     width: 30px;
     height: 30px;
-    transition: transform 0.35s ease;
-  }
-  button:hover .symbol {
-    transform: rotate(18deg);
   }
   .priority {
     display: flex;

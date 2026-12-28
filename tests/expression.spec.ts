@@ -52,7 +52,7 @@ test('Expression holds its hover pose after morphing', async ({ page }) => {
   await page.goto('/#foundations');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   const button = page.getByRole('button', { name: /Change shape/ });
-  const figure = button.locator('.figure');
+  const figure = button.locator('.mark');
   await button.hover();
   await button.click();
   await expect(button).toHaveAccessibleName(/Glint/);

@@ -7,11 +7,11 @@ Field is the Svelte 5 design system for Freeborn Labs. This repository contains 
 Use a Svelte 5.63+ project with Svelte-aware bundling, such as SvelteKit. Choose one command for the versioned GitHub release.
 
 ```sh
-pnpm add https://github.com/freeborn-labs/field/releases/download/v0.1.0/freeborn-labs-field-0.1.0.tgz
+pnpm add https://github.com/freeborn-labs/field/releases/download/v0.1.1/freeborn-labs-field-0.1.1.tgz
 ```
 
 ```sh
-npm install https://github.com/freeborn-labs/field/releases/download/v0.1.0/freeborn-labs-field-0.1.0.tgz
+npm install https://github.com/freeborn-labs/field/releases/download/v0.1.1/freeborn-labs-field-0.1.1.tgz
 ```
 
 Import the shared stylesheet once in your layout or entry point. Field inherits the app font. The showcase uses Inter.
@@ -37,7 +37,9 @@ Import the shared stylesheet once in your layout or entry point. Field inherits 
 | FieldSlider                | label, bind:value (0–100), disabled                           |
 | FieldTabs                  | label, items, bind:value (one item)                           |
 | FieldProgress              | label, value (0–100)                                          |
-| FieldMark                  | name, amount, active, complete                                |
+| FieldMark                  | name, amount, active, complete, hover                         |
+
+Pass `<FieldMark name="Bloom" hover />` to enable tilt and press feedback. Bind the setting with `hover={enabled}`. It defaults to false, responds to keyboard focus on a containing button and respects reduced motion.
 
 Give FieldMark a parent with a width and height and provide a visible label for meaningful status. Import `shapes` for the five available contours and `@freeborn-labs/field/tokens.json` for design tokens. Override `--field-ink`, `--field-secondary`, `--field-focus`, `--field-action`, `--field-selection` or `--field-mist` on a parent to theme the controls.
 

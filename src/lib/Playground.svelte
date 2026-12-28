@@ -51,6 +51,7 @@
     period: 'Week',
     progress: 40,
     shape: 0,
+    hover: true,
     count: 0,
   });
   let demo = $state(defaults());
@@ -103,7 +104,7 @@
       case 'Mark':
         return [
           '',
-          `<div style="width: 80px; height: 80px;">\n  <FieldMark name="${shape}" />\n</div>\n<span>${shape}</span>`,
+          `<div style="width: 80px; height: 80px;">\n  <FieldMark name="${shape}"${demo.hover ? ' hover' : ''} />\n</div>\n<span>${shape}</span>`,
         ];
     }
   }
@@ -193,7 +194,7 @@
       {:else if selected === 'Progress'}
         <FieldProgress label="Uploading" value={demo.progress} />
       {:else}
-        <div class="symbol"><FieldMark name={shape} /></div>
+        <div class="symbol"><FieldMark name={shape} hover={demo.hover} /></div>
         <small aria-live="polite">{shape}</small>
       {/if}
     </div>
@@ -205,6 +206,7 @@
         {:else if selected === 'Progress'}
           <FieldSlider label="Completion" bind:value={demo.progress} />
         {:else if selected === 'Mark'}
+          <FieldSwitch label="Hover animation" bind:checked={demo.hover} />
           {#each shapes as entry, i}
             <button aria-pressed={demo.shape === i} onclick={() => (demo.shape = i)}>
               {entry.name}

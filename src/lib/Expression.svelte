@@ -13,7 +13,7 @@
   aria-label={'Change shape, currently ' + shape.name}
   onclick={() => (index = (index + 1) % shapes.length)}
 >
-  <span class="figure"><FieldMark name={shape.name} {amount} /></span>
+  <span class="figure"><FieldMark name={shape.name} {amount} hover /></span>
   <span class="shuffle"><Shuffle size={16} /></span>
 </button>
 
@@ -32,7 +32,6 @@
     --surface: #eef4f8;
     height: 85%;
     aspect-ratio: 1;
-    transition: transform 0.35s ease;
   }
   .shuffle {
     position: absolute;
@@ -45,12 +44,6 @@
     color: #185572;
   }
   @media (prefers-reduced-motion: no-preference) {
-    button:is(:hover, :focus-visible) .figure {
-      transform: rotate(12deg) scale(1.06);
-    }
-    button:active .figure {
-      transform: rotate(-14deg) scale(0.86);
-    }
     @supports (animation-timeline: view()) {
       button {
         view-timeline-name: --bloom;

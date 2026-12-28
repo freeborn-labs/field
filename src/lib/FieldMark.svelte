@@ -5,11 +5,13 @@
     amount = 55,
     active = true,
     complete = false,
+    hover = false,
   }: {
     name: (typeof shapes)[number]['name'];
     amount?: number;
     active?: boolean;
     complete?: boolean;
+    hover?: boolean;
   } = $props();
   const shape = $derived(shapes.find((entry) => entry.name === name)!);
   // Matching vertex counts let the browser interpolate each contour, even mid-transition.
@@ -24,27 +26,41 @@
   });
 </script>
 
-<span
-  data-field
-  class="mark"
-  aria-hidden="true"
-  data-shape={name}
-  style:clip-path={'polygon(' + contour + ')'}
-  style:rotate={(active ? shape.angle : shape.angle - 35) + 'deg'}
-  style:background-color={shape.color}
->
-  {#if complete}<b>✓</b>{:else}<span style:width={(active ? shape.hole : 52) + '%'}></span>{/if}
+<span data-field class={['frame', { hover }]} aria-hidden="true">
+  <span
+    class="mark"
+    data-shape={name}
+    style:clip-path={'polygon(' + contour + ')'}
+    style:rotate={(active ? shape.angle : shape.angle - 35) + 'deg'}
+    style:background-color={shape.color}
+  >
+    {#if complete}<b>✓</b>{:else}<span style:width={(active ? shape.hole : 52) + '%'}></span>{/if}
+  </span>
 </span>
 
 <style>
+  .frame,
   .mark {
     display: grid;
-    place-items: center;
     width: 100%;
     height: 100%;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .hover:hover .mark,
+    :global(button:enabled:is(:hover, :focus-visible)) .hover .mark {
+      transform: rotate(12deg) scale(1.06);
+    }
+    .hover:active .mark,
+    :global(button:enabled:active) .hover .mark {
+      transform: rotate(-14deg) scale(0.86);
+    }
+  }
+  .mark {
+    place-items: center;
     transition:
       clip-path 0.56s cubic-bezier(0.3, 1.35, 0.4, 1),
-      rotate 0.55s ease;
+      rotate 0.55s ease,
+      transform 0.35s ease;
   }
   .mark span {
     aspect-ratio: 1;
