@@ -2,13 +2,13 @@
   import { FieldSidebar, FieldVideo, FieldSwitch, FieldSlider } from './index';
   const films = [
     {
-      name: 'Afterlight',
-      src: '/afterlight.webm',
-      poster: '/afterlight.jpg',
+      name: 'Cloud Drift',
+      src: '/cloud-drift.webm',
+      poster: '/cloud-drift.jpg',
       length: '0:16',
       sound: 'Stereo',
       description:
-        'Clouds drift above a flooded meadow. Seven birds cross the water to a chorus of bells.',
+        'Sunlit clouds drift across a blue sky to the sound of soft bells and synth chords.',
     },
     {
       name: 'Tide',
@@ -65,7 +65,7 @@
             kind="captions"
             srclang="en"
             label="English"
-            src="/afterlight.vtt"
+            src="/cloud-drift.vtt"
           />{/if}
       </FieldVideo>
     {/key}

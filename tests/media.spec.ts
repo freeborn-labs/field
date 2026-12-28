@@ -39,7 +39,7 @@ test('sidebar controls video playback and preserves settings when collapsed', as
   );
 });
 
-test('Cinema plays Afterlight with Field controls and real playback diagnostics', async ({
+test('Cinema plays Cloud Drift with Field controls and real playback diagnostics', async ({
   page,
 }, info) => {
   await page.goto('/?preview=cinema#examples');
@@ -87,7 +87,7 @@ test('Video uses a plain timeline by default and supports a seekable FieldProgre
   const panel = page.locator('#components');
   const media = panel.locator('video');
   const toggle = (name: string) => panel.getByRole('switch', { name, exact: true });
-  await expect(media).toHaveAttribute('src', '/afterlight.webm');
+  await expect(media).toHaveAttribute('src', '/cloud-drift.webm');
   await expect(panel.locator('.seek svg')).toHaveCount(0);
   await toggle('Use FieldProgress').click();
   await expect(panel.locator('.seek svg')).toHaveCount(1);
@@ -111,10 +111,10 @@ test('Video uses a plain timeline by default and supports a seekable FieldProgre
   await panel.locator('.stage').screenshot({ path: info.outputPath('video-settings.png') });
 });
 
-test('Afterlight continues playing when another tab is active', async ({ page, context }) => {
+test('Cloud Drift continues playing when another tab is active', async ({ page, context }) => {
   await page.goto('/?preview=sidebar#components');
   const media = page.locator('#components video');
-  await expect(media).toHaveAttribute('src', '/afterlight.webm');
+  await expect(media).toHaveAttribute('src', '/cloud-drift.webm');
   await page.locator('#components').getByRole('switch', { name: 'Playing' }).click();
   const position = () => media.evaluate((v) => (v as HTMLVideoElement).currentTime);
   await expect.poll(position).toBeGreaterThan(0);

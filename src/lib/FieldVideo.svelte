@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { HTMLVideoAttributes } from 'svelte/elements';
+  import { youtubeSource, youtubeEmbed } from './youtube.js';
   import { slide } from 'svelte/transition';
   import { cubicOut } from 'svelte/easing';
   import { prefersReducedMotion } from 'svelte/motion';
@@ -105,7 +106,15 @@
   let error = $state('');
   let tracks = $state.raw<TextTrack[]>([]);
   let caption = $state(-1);
-  const custom = $derived(controls && !nativeControls);
+  const youtube = $derived(youtubeSource(src));
+  const custom = $derived(!youtube && controls && !nativeControls);
+  $effect(() => {
+    if (youtube) {
+      panel = null;
+      error = '';
+      paused = true;
+    }
+  });
   const length = $derived(Number.isFinite(duration) ? duration : 0);
   const pip = $derived(
     showPip && video && document.pictureInPictureEnabled && !attributes.disablepictureinpicture,
@@ -269,142 +278,163 @@
   onpointermove={wake}
   onfocusin={wake}
 >
-  <div class="frame" {...curve(superellipse, Math.max(0, radius))} style:aspect-ratio={aspect}>
-    <!-- svelte-ignore a11y_media_has_caption (Consumers supply caption tracks as children for clips with audio.) -->
-    <video
-      bind:this={video}
-      playsinline
-      preload="metadata"
-      controls={!!controls && nativeControls}
-      onerror={() => (error = 'Unable to load video')}
-      onloadedmetadata={() => (error = '')}
-      {...attributes}
-      {src}
-      aria-label={label}
-      style:object-fit={fit}
-      bind:muted
-      bind:paused
-      bind:duration
-      bind:volume
-      bind:currentTime
-      bind:playbackRate
-    >
-      {@render children?.()}
-    </video>
-    {#if custom}
-      <div class={['chrome', { hiddenBar: idle && !paused && !panel }]}>
-        <button
-          class="surface"
-          type="button"
-          aria-label={paused ? 'Play video' : 'Pause video'}
-          onclick={() => {
-            paused = !paused;
-            wake();
-          }}
-        >
-          {#if paused && buttons.center !== false}<span>
-              <Play size={26} fill="currentColor" />
-            </span>{/if}
-        </button>
-        <div class="bar">
-          {#if showTimeline}
-            <div class="seek">
-              {#if progress}
-                <FieldProgress
-                  label="Seek"
-                  compact
-                  dot
-                  disabled={!length}
-                  step={0.01}
-                  animated={!!wave.animated && !paused}
-                  flowSpeed={wave.flowSpeed}
-                  trackStyle={wave.trackStyle}
-                  display={clock(currentTime)}
-                  bind:value={() => percent, seekPercent}
-                />
-              {:else}
-                <FieldRange
-                  label="Seek"
-                  min={0}
-                  max={length || 1}
-                  step={0.1}
-                  disabled={!length}
-                  bind:value={currentTime}
-                  display={clock(currentTime)}
-                />{/if}
-            </div>
-          {/if}
-          <div class="tools">
-            <button
-              type="button"
-              aria-label={paused ? 'Play' : 'Pause'}
-              onclick={() => (paused = !paused)}
-            >
-              {#if paused}<Play size={18} fill="currentColor" />{:else}<Pause
-                  size={18}
-                  fill="currentColor"
-                />{/if}
-            </button>
-            {#if showTime}<span class="time">
-                {clock(currentTime)}<span class="total"> / {clock(length)}</span>
+  <div
+    class={['frame', { embedded: !!youtube }]}
+    {...curve(superellipse, Math.max(0, radius))}
+    style:aspect-ratio={aspect}
+  >
+    {#if youtube}
+      <iframe
+        title={label}
+        src={youtubeEmbed(youtube, {
+          loop: !!attributes.loop,
+          controls: !!controls,
+          fullscreen: showFullscreen,
+          autoplay: !!attributes.autoplay,
+        })}
+        allow={'autoplay; encrypted-media; accelerometer; gyroscope; web-share' +
+          (showPip ? '; picture-in-picture' : '') +
+          (showFullscreen ? '; fullscreen' : '')}
+        allowfullscreen={showFullscreen}
+        referrerpolicy="strict-origin-when-cross-origin"
+      ></iframe>
+    {:else}
+      <!-- svelte-ignore a11y_media_has_caption (Consumers supply caption tracks as children for clips with audio.) -->
+      <video
+        bind:this={video}
+        playsinline
+        preload="metadata"
+        controls={!!controls && nativeControls}
+        onerror={() => (error = 'Unable to load video')}
+        onloadedmetadata={() => (error = '')}
+        {...attributes}
+        {src}
+        aria-label={label}
+        style:object-fit={fit}
+        bind:muted
+        bind:paused
+        bind:duration
+        bind:volume
+        bind:currentTime
+        bind:playbackRate
+      >
+        {@render children?.()}
+      </video>
+      {#if custom}
+        <div class={['chrome', { hiddenBar: idle && !paused && !panel }]}>
+          <button
+            class="surface"
+            type="button"
+            aria-label={paused ? 'Play video' : 'Pause video'}
+            onclick={() => {
+              paused = !paused;
+              wake();
+            }}
+          >
+            {#if paused && buttons.center !== false}<span>
+                <Play size={26} fill="currentColor" />
               </span>{/if}
-            <div class="spacer"></div>
-            {#if showVolume}
-              <button
-                type="button"
-                aria-label={muted ? 'Unmute' : 'Mute'}
-                onclick={() => (muted = !muted)}
-              >
-                {#if muted}<VolumeX size={19} />{:else}<Volume2 size={19} />{/if}
-              </button>
-              <div class="volume">
-                <FieldRange
-                  label="Volume"
-                  min={0}
-                  max={1}
-                  step={0.01}
-                  display={Math.round(volume * 100) + '%'}
-                  bind:value={
-                    () => volume,
-                    (v) => {
-                      volume = v;
-                      muted = false;
-                    }
-                  }
-                />
+          </button>
+          <div class="bar">
+            {#if showTimeline}
+              <div class="seek">
+                {#if progress}
+                  <FieldProgress
+                    label="Seek"
+                    compact
+                    dot
+                    disabled={!length}
+                    step={0.01}
+                    animated={!!wave.animated && !paused}
+                    flowSpeed={wave.flowSpeed}
+                    trackStyle={wave.trackStyle}
+                    display={clock(currentTime)}
+                    bind:value={() => percent, seekPercent}
+                  />
+                {:else}
+                  <FieldRange
+                    label="Seek"
+                    min={0}
+                    max={length || 1}
+                    step={0.1}
+                    disabled={!length}
+                    bind:value={currentTime}
+                    display={clock(currentTime)}
+                  />{/if}
               </div>
             {/if}
-            <button
-              type="button"
-              bind:this={trigger}
-              aria-label="Player settings"
-              aria-expanded={!!panel}
-              onclick={() => menu(panel ? null : 'settings')}
-            >
-              <Settings2 size={20} />
-            </button>
-            {#if pip}<button
-                class="pip"
+            <div class="tools">
+              <button
                 type="button"
-                aria-label="Picture-in-picture"
-                onclick={floating}
+                aria-label={paused ? 'Play' : 'Pause'}
+                onclick={() => (paused = !paused)}
               >
-                <PictureInPicture2 size={18} />
-              </button>{/if}
-            {#if showFullscreen}<button
+                {#if paused}<Play size={18} fill="currentColor" />{:else}<Pause
+                    size={18}
+                    fill="currentColor"
+                  />{/if}
+              </button>
+              {#if showTime}<span class="time">
+                  {clock(currentTime)}<span class="total"> / {clock(length)}</span>
+                </span>{/if}
+              <div class="spacer"></div>
+              {#if showVolume}
+                <button
+                  type="button"
+                  aria-label={muted ? 'Unmute' : 'Mute'}
+                  onclick={() => (muted = !muted)}
+                >
+                  {#if muted}<VolumeX size={19} />{:else}<Volume2 size={19} />{/if}
+                </button>
+                <div class="volume">
+                  <FieldRange
+                    label="Volume"
+                    min={0}
+                    max={1}
+                    step={0.01}
+                    display={Math.round(volume * 100) + '%'}
+                    bind:value={
+                      () => volume,
+                      (v) => {
+                        volume = v;
+                        muted = false;
+                      }
+                    }
+                  />
+                </div>
+              {/if}
+              <button
                 type="button"
-                aria-label={full ? 'Exit fullscreen' : 'Fullscreen'}
-                onclick={fullscreen}
+                bind:this={trigger}
+                aria-label="Player settings"
+                aria-expanded={!!panel}
+                onclick={() => menu(panel ? null : 'settings')}
               >
-                {#if full}<Minimize size={18} />{:else}<Maximize size={18} />{/if}
-              </button>{/if}
+                <Settings2 size={20} />
+              </button>
+              {#if pip}<button
+                  class="pip"
+                  type="button"
+                  aria-label="Picture-in-picture"
+                  onclick={floating}
+                >
+                  <PictureInPicture2 size={18} />
+                </button>{/if}
+              {#if showFullscreen}<button
+                  type="button"
+                  aria-label={full ? 'Exit fullscreen' : 'Fullscreen'}
+                  onclick={fullscreen}
+                >
+                  {#if full}<Minimize size={18} />{:else}<Maximize size={18} />{/if}
+                </button>{/if}
+            </div>
           </div>
         </div>
-      </div>
+      {/if}
+      {#if error}<button type="button" class="error" onclick={() => (error = '')}>
+          {error} ×
+        </button>{/if}
     {/if}
-    {#if error}<button type="button" class="error" onclick={() => (error = '')}>
-        {error} ×
-      </button>{/if}
   </div>
   {#if custom && panel}
     <div
@@ -515,6 +545,13 @@
     font-size: 14px;
   }
 
+  .embedded {
+    min-height: 200px;
+  }
+  iframe {
+    border: 0;
+  }
+  iframe,
   video,
   .surface,
   .chrome {

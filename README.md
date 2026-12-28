@@ -7,11 +7,11 @@ Field is the Svelte 5 design system for Freeborn Labs. This repository contains 
 Use a Svelte 5.63+ project with Svelte-aware bundling, such as SvelteKit. Choose one command for the versioned GitHub release.
 
 ```sh
-pnpm add https://github.com/freeborn-labs/field/releases/download/v0.13.0/freeborn-labs-field-0.13.0.tgz
+pnpm add https://github.com/freeborn-labs/field/releases/download/v0.14.0/freeborn-labs-field-0.14.0.tgz
 ```
 
 ```sh
-npm install https://github.com/freeborn-labs/field/releases/download/v0.13.0/freeborn-labs-field-0.13.0.tgz
+npm install https://github.com/freeborn-labs/field/releases/download/v0.14.0/freeborn-labs-field-0.14.0.tgz
 ```
 
 Import the shared stylesheet once in your layout or entry point. Field inherits the app font. The showcase uses Inter.
@@ -265,7 +265,7 @@ or `controls={false}` to supply external controls. Bind `paused`, `muted`, `volu
 - Open Player settings for captions, speed, picture-in-picture where supported and Stats for nerds. Frame counts depend on browser support. Stats update twice a second while open.
 - With a player button focused, K toggles playback, M toggles sound, F toggles fullscreen and the left and right arrows seek. Escape dismisses settings.
 
-The Cinema example includes Afterlight, a 16-second original loop with a stereo score,
+The Cinema example includes Cloud Drift, a 16-second original loop with a stereo score,
 and Tide, a silent animation. Showcase media lives in the site’s static directory.
 
 FieldVideo uses a straight seek slider by default. Pass `progress` to use the
@@ -273,9 +273,9 @@ interactive FieldProgress track. You can also pass a configuration object.
 
 ```svelte
 <FieldVideo
-  label="Afterlight"
-  src="/afterlight.webm"
-  poster="/afterlight.jpg"
+  label="Cloud Drift"
+  src="/cloud-drift.webm"
+  poster="/cloud-drift.jpg"
   loop
   progress={{ trackStyle: 'tapered', animated: true, flowSpeed: 1.25 }}
   buttons={{
@@ -289,7 +289,7 @@ interactive FieldProgress track. You can also pass a configuration object.
   }}
   motionDuration={260}
 >
-  <track kind="captions" label="English" srclang="en" src="/afterlight.vtt" />
+  <track kind="captions" label="English" srclang="en" src="/cloud-drift.vtt" />
 </FieldVideo>
 ```
 
@@ -303,3 +303,19 @@ changes and integrates with system playback controls where available.
 Set `backgroundPlayback={false}` to pause when the document is hidden.
 Browsers and operating systems can suspend background tabs. Use picture-in-picture
 to keep the video visible while working in another window.
+
+### YouTube
+
+Pass a YouTube watch, share, Shorts, live or embed URL as `src`. Field keeps
+the video ID and start time and builds a privacy-enhanced YouTube embed.
+
+```svelte
+<FieldVideo label="YouTube player demo" src="https://youtu.be/M7lc1UVf-VE?t=10" />
+```
+
+YouTube handles playback, captions and settings. The frame supports `aspect`,
+`superellipse`, `radius`, `loop`, `controls`, `showFullscreen` and `autoplay`.
+Custom buttons, the FieldProgress timeline, player stats and media bindings
+apply to direct video files. Use a video that allows embedding and allow
+`https://www.youtube-nocookie.com` in your site's frame policy. No third-party
+player loads in the playground until you submit a valid YouTube link.

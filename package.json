@@ -31,7 +31,7 @@
     "@lucide/svelte": "^1.96.0"
   },
   "packageManager": "pnpm@10.34.10",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "description": "Freeborn Field components, shapes and design tokens for Svelte 5",
   "repository": {
     "type": "git",
@@ -45,6 +45,8 @@
     "dist/types/index.d.ts",
     "dist/src/shapes.js",
     "dist/src/curve.js",
+    "dist/src/youtube.js",
+    "dist/types/youtube.d.ts",
     "dist/types/curve.d.ts",
     "dist/types/shapes.d.ts",
     "dist/src/tokens.json",

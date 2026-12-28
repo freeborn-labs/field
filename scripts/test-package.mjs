@@ -58,7 +58,8 @@ try {
   <field.FieldBadge label="High" tone="red"/>
   <field.FieldAvatar name="Sam Park"/>
   <field.FieldSidebar label="Media"><field.FieldSwitch label="Loop" /></field.FieldSidebar>
-  <field.FieldVideo label="Afterlight" src="/afterlight.webm" progress={{trackStyle:"tapered"}} buttons={{hover:false}} />
+  <field.FieldVideo label="YouTube" src="https://youtu.be/M7lc1UVf-VE" />
+  <field.FieldVideo label="Cloud Drift" src="/cloud-drift.webm" progress={{trackStyle:"tapered"}} buttons={{hover:false}} />
   <field.FieldDialog title="Details">Issue details</field.FieldDialog>
   <field.FieldToast message="Saved"/>
   <field.FieldChips label="Tags" items={['Web']}/>
