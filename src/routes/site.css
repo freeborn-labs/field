@@ -44,37 +44,21 @@ button:disabled {
   outline-offset: 4px;
 }
 .hero {
-  height: clamp(540px, 54vw, 100svh);
   position: relative;
   isolation: isolate;
-  overflow: hidden;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 360px;
   background: #d5eaff;
 }
-picture {
-  --cut: 68%;
+.landscape {
   position: absolute;
-  inset: 0 0 -11%;
-  z-index: -1;
-}
-picture img {
-  position: absolute;
-  inset: 0;
+  inset: auto 0 0;
   width: 100%;
   height: 100%;
-  z-index: -1;
-}
-picture img {
   object-fit: cover;
-  object-position: 95% var(--cut);
-}
-/* A separate, opaque slice of meadow occludes the unbroken glass.
-   Keep the cut in source coordinates so cover crops cannot move the seam. */
-picture::after {
-  content: '';
-  position: absolute;
-  inset: var(--cut) 0 0;
-  background: url(/field.webp) center bottom / auto 790% no-repeat;
-  pointer-events: none;
+  object-position: right 78%;
+  z-index: -1;
 }
 header,
 .caption,
@@ -123,7 +107,7 @@ p {
   font-weight: 450;
 }
 h1 {
-  font-size: clamp(90px, 10.4vw, 220px);
+  font-size: clamp(64px, min(10.4vw, 19dvh), 220px);
   letter-spacing: -0.085em;
   line-height: 1.05;
   margin-left: -0.065em;
@@ -131,7 +115,7 @@ h1 {
 .intro p {
   font-size: clamp(17px, 1.56vw, 30px);
   letter-spacing: -0.036em;
-  margin: 1vw 0 2vw;
+  margin: min(1vw, 2dvh) 0 min(2vw, 4dvh);
   font-weight: 400;
 }
 .pill {
@@ -157,10 +141,18 @@ h1 {
 }
 .caption {
   inset: auto 0 0;
-  padding: 4% 4.5% 1.7%;
+  padding: min(5vw, 9dvh) 4.5% max(10px, min(1.7vw, 3dvh), env(safe-area-inset-bottom));
   color: white;
-  background: linear-gradient(transparent, #0b240ec4);
+  background: linear-gradient(transparent, #081f17b0 76%, #081f17c9);
   font-size: 15px;
+}
+.caption em {
+  display: inline-block;
+  font:
+    570 1.9em/1 'Caveat Variable',
+    cursive;
+  transform: rotate(-5deg);
+  margin-left: 0.05em;
 }
 main,
 footer {
@@ -199,33 +191,20 @@ small {
   color: var(--secondary);
   font-size: 14px;
 }
-@media (min-aspect-ratio: 1/1) and (max-aspect-ratio: 8/5) {
+/* Keep the entire sculpture on narrow screens. Extend only the sky above it. */
+@media (max-aspect-ratio: 3/2) {
   .hero {
-    height: 55vw;
-    min-height: 420px;
+    background: #d5eaff url(/meadow.webp) top center / 100% 310% no-repeat;
   }
-  .intro {
-    left: 5%;
-  }
-}
-@media (max-aspect-ratio: 1/1) {
-  .hero {
-    height: max(680px, min(100svh, 225vw), 142vw);
-  }
-  picture {
-    --cut: 77%;
-    inset: auto 0 -4%;
-    height: max(104%, 216.67vw);
-  }
-  picture img {
-    object-position: center var(--cut);
-  }
-  picture::after {
-    background-size: auto 790%;
+  .landscape {
+    height: min(100%, 83vw);
+    mask-image: linear-gradient(transparent, black 34%);
   }
   .intro {
     top: 30%;
-    left: 7%;
+  }
+  h1 {
+    font-size: clamp(76px, min(14vw, 16dvh), 140px);
   }
   .intro p {
     margin: 12px 0 24px;
@@ -255,14 +234,14 @@ small {
     box-shadow: 0 8px 40px #1232;
   }
   .intro p {
-    max-width: 245px;
+    max-width: 270px;
   }
   .intro {
     left: 6%;
   }
   .caption {
     font-size: 13px;
-    padding-bottom: 16px;
+    gap: 4px;
   }
   main,
   footer {
@@ -272,21 +251,32 @@ small {
     flex-wrap: wrap;
   }
 }
-@media (max-aspect-ratio: 1/1) and (min-aspect-ratio: 3/5) {
-  .intro {
-    top: 24%;
+@media (max-width: 360px) {
+  .caption {
+    font-size: 12px;
   }
 }
-@media (max-width: 600px) and (min-aspect-ratio: 1/1) {
+@media (max-height: 580px) {
+  header {
+    top: 4px;
+  }
+  .intro {
+    top: 43%;
+  }
   h1 {
-    font-size: 64px;
+    font-size: 60px;
   }
   .intro p {
-    max-width: 160px;
+    margin: 4px 0 12px;
+    font-size: 15px;
   }
   .dark {
-    font-size: 13px;
-    padding: 0 10px;
+    min-height: 44px;
+    padding: 0 14px;
+    font-size: 14px;
+  }
+  .caption {
+    padding-bottom: 4px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -297,6 +287,6 @@ small {
   *::before,
   *::after {
     transition: none !important;
-    animation: none !important;
+    /* Flow starts paused here and runs only on explicit playback. */
   }
 }

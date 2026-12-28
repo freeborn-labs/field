@@ -5,17 +5,31 @@ test.beforeEach(async ({ page }) => {
 });
 test('artwork loads and sections fit', async ({ page }, info) => {
   await expect(page.getByRole('heading', { name: 'Field', exact: true })).toBeVisible();
-  await page.locator('picture img').evaluate((image: HTMLImageElement) => image.decode());
-  const edge = await page.locator('picture').evaluate((el) => {
-    const layer = getComputedStyle(el, '::after');
-    return { startsAt: parseFloat(layer.top) / el.clientHeight, opacity: layer.opacity };
-  });
-  expect(edge.opacity).toBe('1');
-  expect(edge.startsAt).toBeCloseTo(info.project.name === 'phone' ? 0.77 : 0.68, 2);
+  const photo = page.locator('.landscape');
+  await photo.evaluate((image: HTMLImageElement) => image.decode());
+  await expect(photo).toHaveAttribute('src', '/meadow.webp');
+  await expect(page.locator('.sky')).toHaveCSS('background-image', /meadow\.webp/);
+  await page.evaluate(() => document.fonts.ready);
+  await expect(page.locator('.caption em')).toHaveCSS('font-family', /Caveat/);
+  await page.screenshot({ path: info.outputPath('hero.png') });
   await page.screenshot({ path: info.outputPath('site.png'), fullPage: true });
-  for (const width of [320, 390, 768, 1024, 1440]) {
-    await page.setViewportSize({ width, height: 900 });
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  for (const [width, height] of [
+    [320, 568],
+    [390, 844],
+    [768, 1024],
+    [1024, 768],
+    [1440, 900],
+    [2048, 1287],
+  ]) {
+    await page.setViewportSize({ width, height });
+    const layout = await page.evaluate(() => ({
+      width: document.documentElement.scrollWidth,
+      bottom: document.querySelector('.landscape')!.getBoundingClientRect().bottom,
+      next: document.querySelector('#foundations')!.getBoundingClientRect().top,
+    }));
+    expect(layout.width).toBe(width);
+    expect(layout.bottom).toBeCloseTo(height, 0);
+    expect(layout.next).toBeCloseTo(height, 0);
   }
 });
 test('live controls', async ({ page }, info) => {
@@ -43,11 +57,25 @@ test('create and filter an issue', async ({ page }) => {
   await expect(page.locator('.compact').first()).toBeVisible();
 });
 
-test('tablet artwork preserves its proportions', async ({ page }) => {
-  await page.setViewportSize({ width: 768, height: 1024 });
-  const art = page.locator('picture img');
-  await expect(art).toHaveCSS('object-fit', 'cover');
-  await expect
-    .poll(() => art.evaluate((el: HTMLImageElement) => el.currentSrc))
-    .toContain('tall.webp');
+test('Flow travels, pauses and responds to the shape slider', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const wave = page.locator('.wave').first();
+  await wave.scrollIntoViewIfNeeded();
+  const position = () => wave.evaluate((el) => getComputedStyle(el).transform);
+  const start = await position();
+  await expect.poll(position).not.toBe(start);
+  await page.getByRole('button', { name: 'Pause Flow' }).click();
+  await expect(wave).toHaveCSS('animation-play-state', 'paused');
+  const before = await wave.getAttribute('d');
+  await page.getByRole('slider').press('End');
+  await expect(wave).not.toHaveAttribute('d', before!);
+  await page.getByRole('button', { name: 'Play Flow' }).click();
+  await expect(wave).toHaveCSS('animation-play-state', 'running');
+});
+
+test('reduced motion pauses Flow until played', async ({ page }) => {
+  const wave = page.locator('.wave').first();
+  await expect(wave).toHaveCSS('animation-play-state', 'paused');
+  await page.getByRole('button', { name: 'Play Flow' }).click();
+  await expect(wave).toHaveCSS('animation-play-state', 'running');
 });

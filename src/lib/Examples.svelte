@@ -90,16 +90,9 @@
     margin-bottom: 12px;
   }
   .sky {
-    height: clamp(110px, 16vw, 225px);
-    position: relative;
-    background: url(/field.webp) center 68% / cover;
+    height: clamp(114px, 24vw, 340px);
+    background: url(/meadow.webp) center 81% / cover;
     transition: filter 0.55s;
-  }
-  .sky::after {
-    content: '';
-    position: absolute;
-    inset: 68% 0 0;
-    background: url(/field.webp) center bottom / 100% 790% no-repeat;
   }
   .inside {
     padding: clamp(16px, 3vw, 44px);

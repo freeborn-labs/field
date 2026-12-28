@@ -1,13 +1,23 @@
 <script lang="ts">
+  import { Pause, Play } from '@lucide/svelte';
+  import { prefersReducedMotion } from 'svelte/motion';
   import tokens from './tokens.json';
+  let paused = $derived(prefersReducedMotion.current);
+  const waveClip = $props.id();
   let amount = $state(55);
   const names = ['Superellipse', 'Flow', 'Expression', 'Space'];
   const prompts = [
     'Soften a corner without changing the size of an icon.',
-    'Bend a line to carry focus between tabs.',
+    'Adjust the bend as each wave travels across the frame.',
     'Give a status mark a scalloped edge.',
     'Let related controls breathe as a group.',
   ];
+  // Two identical wavelengths let the animation wrap without a jump.
+  function wave(index: number, amount: number) {
+    const bend = amount * (0.42 - index * 0.025);
+    return `M 6 ${44 + index * 8} q 37 ${-bend} 74 0 t 74 0 74 0 74 0`;
+  }
+
   function outline(power: number, depth = 0) {
     const curve = (v: number) => Math.sign(v) * Math.abs(v) ** (2 / power);
     return Array.from({ length: 160 }, (_, i) => {
@@ -20,19 +30,23 @@
 
 <div class="grid">
   {#each names as name, i}
-    <div>
+    <div class="sample">
       <svg viewBox="0 0 160 120" aria-hidden="true">
         {#if i === 0}
           <polygon points={outline(2 + amount / 25)} fill="#9ecff9" />
         {:else if i === 1}
-          {#each [0, 1, 2, 3, 4] as n}
-            <path
-              d={'M 6 ' + (45 + n * 7) + ' q 37 ' + (-amount * 0.62 + n * 3) + ' 74 0 t 74 0'}
-              stroke="#1878a4"
-              fill="none"
-              stroke-width="3"
-            />
-          {/each}
+          <clipPath id={waveClip}><rect x="6" width="148" height="120" /></clipPath>
+          <g
+            clip-path={'url(#' + waveClip + ')'}
+            data-paused={paused}
+            stroke="#1878a4"
+            stroke-width="3"
+            fill="none"
+          >
+            {#each [0, 1, 2, 3, 4] as n}
+              <path class="wave" d={wave(n, amount)} style:animation-delay={-n * 65 + 'ms'} />
+            {/each}
+          </g>
         {:else if i === 2}
           <polygon points={outline(2, amount / 12)} fill="#aca0f7" />
         {:else}
@@ -41,6 +55,11 @@
           {/each}
         {/if}
       </svg>
+      {#if i === 1}
+        <button aria-label={paused ? 'Play Flow' : 'Pause Flow'} onclick={() => (paused = !paused)}>
+          {#if paused}<Play size={16} />{:else}<Pause size={16} />{/if}
+        </button>
+      {/if}
       <h3>{name}</h3>
       <p>{prompts[i]}</p>
     </div>
@@ -64,6 +83,34 @@
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 24px;
+  }
+  .sample {
+    position: relative;
+  }
+  .sample button {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 44px;
+    border-radius: 50%;
+    color: #185572;
+  }
+  .sample button:hover {
+    background: #dcebf6;
+  }
+  .wave {
+    animation: travel 3.6s linear infinite;
+  }
+  [data-paused='true'] .wave {
+    animation-play-state: paused;
+  }
+  @keyframes travel {
+    from {
+      transform: translateX(-148px);
+    }
+    to {
+      transform: translateX(0);
+    }
   }
   svg {
     background: #eef4f8;

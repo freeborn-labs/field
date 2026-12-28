@@ -1,5 +1,6 @@
 <script lang="ts">
   import '@fontsource-variable/inter';
+  import '@fontsource-variable/caveat';
   import './site.css';
   import { ArrowDown, ArrowUpRight, Menu, X } from '@lucide/svelte';
   import Foundations from '../lib/Foundations.svelte';
@@ -30,13 +31,14 @@
 />
 <div style={colors}>
   <div class="hero" id="top">
-    <picture>
-      <source media="(max-aspect-ratio: 1/1)" srcset="/tall.webp" /><img
-        src="/field.webp"
-        alt=""
-        fetchpriority="high"
-      />
-    </picture>
+    <img
+      class="landscape"
+      src="/meadow.webp"
+      width="1774"
+      height="887"
+      alt=""
+      fetchpriority="high"
+    />
     <header>
       <a href="#top" class="brand" onclick={() => (open = false)}>
         <img src="/field.svg" alt="" width="39" />Freeborn Field
@@ -64,7 +66,7 @@
       <a class="pill dark" href="#components">Explore components <ArrowDown size={18} /></a>
     </div>
     <div class="caption">
-      <span>Freedom is our nature.</span><a href="#foundations">
+      <span>Freedom is our <em>nature.</em></span><a href="#foundations">
         Foundations <ArrowDown size={16} />
       </a>
     </div>
