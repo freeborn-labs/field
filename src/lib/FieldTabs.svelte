@@ -1,9 +1,13 @@
 <script lang="ts">
+  import { prefersReducedMotion } from 'svelte/motion';
+  import FieldFlow from './FieldFlow.svelte';
+
   let {
     items,
     value = $bindable(),
     label,
-  }: { items: string[]; value: string; label: string } = $props();
+    flowSpeed = 1.25,
+  }: { items: string[]; value: string; label: string; flowSpeed?: number } = $props();
   let forward = $state(true);
   function choose(name: string) {
     forward = items.indexOf(name) > items.indexOf(value);
@@ -24,14 +28,8 @@
     </button>
   {/each}
   <span class="indicator" data-forward={forward} aria-hidden="true">
-    <svg viewBox="0 0 80 12" preserveAspectRatio="none">
-      <path
-        d="M0 6 q20 -8 40 0 t40 0 40 0 40 0"
-        stroke="currentColor"
-        stroke-width="2.4"
-        vector-effect="non-scaling-stroke"
-        fill="none"
-      />
+    <svg viewBox="0 42 160 36" preserveAspectRatio="none" stroke="currentColor" stroke-width="2.4">
+      <FieldFlow single speed={flowSpeed} paused={prefersReducedMotion.current} />
     </svg>
   </span>
 </div>
@@ -73,19 +71,6 @@
     width: 100%;
     height: 12px;
     overflow: hidden;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    path {
-      animation: ripple 2.9s linear infinite;
-    }
-  }
-  @keyframes ripple {
-    from {
-      transform: translateX(-80px);
-    }
-    to {
-      transform: translateX(0);
-    }
   }
   @media (max-width: 540px) {
     button {

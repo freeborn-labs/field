@@ -39,6 +39,17 @@ test('component previews and Svelte snippets follow the controls', async ({ page
   await panel.getByRole('slider').press('End');
   await expect(code).toContainText('$state(100)');
   await choose('Tabs');
+  const speed = panel.getByRole('slider', { name: 'Flow speed' });
+  await expect(speed).toHaveValue('1.25');
+  await expect(panel.locator('.options .dot')).toHaveCSS('width', '14px');
+  await speed.press('Home');
+  await expect(speed).toHaveAttribute('aria-valuetext', 'Off');
+  await expect(code).toContainText('flowSpeed={0}');
+  await speed.press('End');
+  await expect(code).toContainText('flowSpeed={3}');
+  await button('Reset preview').click();
+  await expect(speed).toHaveValue('1.25');
+  await panel.locator('.panel').screenshot({ path: info.outputPath('tabs-speed.png') });
   await choose('Progress');
   await panel.getByRole('slider').press('Home');
   await expect(panel.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '0');

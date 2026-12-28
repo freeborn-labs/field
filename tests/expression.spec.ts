@@ -41,9 +41,11 @@ test('workspace marks reflect selection and completion', async ({ page }) => {
   for (const box of await groups.first().getByRole('checkbox').all()) await box.check();
   await expect(first).toHaveAttribute('data-shape', 'Clover');
   const wave = page.locator('#examples .indicator path');
-  await expect(wave).toHaveCSS('animation-name', 'none');
+  await wave.scrollIntoViewIfNeeded();
+  await expect(wave.locator('..')).toHaveAttribute('data-paused', 'true');
+  await expect(wave).toHaveCSS('transform', 'none');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  const position = () => wave.evaluate((el) => getComputedStyle(el).transform);
+  const position = () => wave.getAttribute('d');
   const initial = await position();
   await expect.poll(position).not.toBe(initial);
 });

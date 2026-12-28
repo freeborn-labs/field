@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
   import {
     MousePointer2,
     ToggleRight,
@@ -122,6 +123,7 @@
     completion: 40,
     fullWidth: true,
     period: 'Week',
+    flowSpeed: 1.25,
     progress: 40,
     animated: false,
     progressSpeed: 1,
@@ -132,6 +134,33 @@
     count: 0,
   });
   let demo = $state(defaults());
+
+  onMount(() => {
+    const preview = new URLSearchParams(location.search).get('preview');
+    if (preview === 'superellipse' || preview === 'switch') {
+      const name = preview === 'switch' ? 'Switch' : 'Superellipse';
+      current = choices.find(([label]) => label === name)!;
+      demo.curved = true;
+      demo.separate = true;
+    } else if (preview === 'folder') {
+      current = choices.find(([name]) => name === 'Toast')!;
+      demo.layout = 'Folder';
+      demo.placement = 'Top right';
+      demo.slide = 'Slow';
+      notify(3);
+    } else if (preview === 'tabs') {
+      current = choices.find(([name]) => name === 'Tabs')!;
+    } else if (preview === 'completion') {
+      current = choices.find(([name]) => name === 'Slider')!;
+    } else if (preview === 'progress' || preview === 'tapered') {
+      if (preview === 'tapered') {
+        demo.trackStyle = 'Tapered wave';
+        demo.progressDot = true;
+      }
+      current = choices.find(([name]) => name === 'Progress')!;
+      demo.animated = true;
+    }
+  });
   const trackStyle = $derived(tracks[demo.trackStyle]);
   const position = $derived(toastPositions[placements.indexOf(demo.placement)]);
   const duration = $derived(durationTimes[demo.duration]);
@@ -267,7 +296,7 @@
       case 'Tabs':
         return [
           `let value = $state(${json(demo.period)});`,
-          `<FieldTabs label="Period" items={${json(periods)}} bind:value />`,
+          `<FieldTabs label="Period" items={${json(periods)}} flowSpeed={${demo.flowSpeed}} bind:value />`,
         ];
       case 'Progress':
         return [
@@ -310,6 +339,18 @@
     }
   }
 </script>
+
+{#snippet speedSlider(key: 'flowSpeed' | 'progressSpeed')}
+  <FieldSlider
+    label="Flow speed"
+    fullWidth
+    min={0}
+    max={3}
+    step={0.05}
+    bind:value={demo[key]}
+    display={demo[key] === 0 ? 'Off' : demo[key] + '×'}
+  />
+{/snippet}
 
 <div class="play">
   <div class="choices" role="group" aria-label="Components">
@@ -488,7 +529,12 @@
           disabled={demo.disabled}
         />
       {:else if selected === 'Tabs'}
-        <FieldTabs label="Period" items={periods} bind:value={demo.period} />
+        <FieldTabs
+          label="Period"
+          items={periods}
+          flowSpeed={demo.flowSpeed}
+          bind:value={demo.period}
+        />
         <small>Viewing this {demo.period.toLowerCase()}</small>
       {:else if selected === 'Progress'}
         <FieldProgress
@@ -601,26 +647,20 @@
           {#if canDisable}<FieldSwitch label="Disabled" bind:checked={demo.disabled} />{/if}
         </div>
       </div>
-    {:else if canDisable || ['Progress', 'Mark', 'Badge'].includes(selected)}
+    {:else if canDisable || ['Progress', 'Mark', 'Badge', 'Tabs'].includes(selected)}
       <div class="options">
         {#if canDisable}
           <FieldSwitch label="Disabled" bind:checked={demo.disabled} />
         {:else if selected === 'Badge'}
           <FieldSelect label="Priority" items={priorities} bind:value={demo.priority} />
+        {:else if selected === 'Tabs'}
+          {@render speedSlider('flowSpeed')}
         {:else if selected === 'Progress'}
           <div class="progress-controls">
             <div class="progress-sliders">
               <FieldSlider label="Completion" fullWidth bind:value={demo.progress} />
               {#if demo.animated}
-                <FieldSlider
-                  label="Flow speed"
-                  fullWidth
-                  min={0}
-                  max={3}
-                  step={0.05}
-                  bind:value={demo.progressSpeed}
-                  display={demo.progressSpeed + '×'}
-                />
+                {@render speedSlider('progressSpeed')}
               {/if}
             </div>
             <div class="progress-settings">
