@@ -159,7 +159,7 @@ export function connectYouTube(
       player = new api.Player(frame, {
         events: {
           onReady() {
-            if (disposed || !player) return;
+            if (disposed || !player || poll !== undefined) return;
             clearTimeout(timeout);
             ready(player);
             poll = window.setInterval(update, 250);

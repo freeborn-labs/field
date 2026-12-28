@@ -7,11 +7,11 @@ Field is the Svelte 5 design system for Freeborn Labs. This repository contains 
 Use a Svelte 5.63+ project with Svelte-aware bundling, such as SvelteKit. Choose one command for the versioned GitHub release.
 
 ```sh
-pnpm add https://github.com/freeborn-labs/field/releases/download/v0.17.1/freeborn-labs-field-0.17.1.tgz
+pnpm add https://github.com/freeborn-labs/field/releases/download/v0.17.2/freeborn-labs-field-0.17.2.tgz
 ```
 
 ```sh
-npm install https://github.com/freeborn-labs/field/releases/download/v0.17.1/freeborn-labs-field-0.17.1.tgz
+npm install https://github.com/freeborn-labs/field/releases/download/v0.17.2/freeborn-labs-field-0.17.2.tgz
 ```
 
 Import the shared stylesheet once in your layout or entry point. Field inherits the app font. The showcase uses Inter.
@@ -367,7 +367,7 @@ YouTube's controls are the default. For a Field toolbar below the embed, opt int
 />
 ```
 
-Field mode loads the YouTube IFrame API from `https://www.youtube.com/iframe_api`. Allow YouTube scripts in your content security policy. Field supports seeking, playback, volume, available speeds, fullscreen, themes, and basic playback stats. YouTube retains its playback surface, branding and ads. Switch to native controls for YouTube's full settings and caption menus. If the API fails to initialize, Field offers a retry or an explicit switch to native controls. Playback errors keep the existing toolbar.
+Field mode loads the YouTube IFrame API from `https://www.youtube.com/iframe_api`. Allow YouTube scripts in your content security policy. Field supports seeking, playback, volume, available speeds, fullscreen, themes, and basic playback stats. YouTube retains its playback surface, branding and ads. Switch to native controls for YouTube's full settings and caption menus. If the API fails to initialize, Field offers a retry or an explicit switch to native controls. During a playback error, Field keeps the toolbar and last known position while YouTube retries. If playback has not resumed after three seconds, Field offers a manual resume button.
 
 The timeline shows loaded media by default. Set `showBuffer={false}` to hide the preload layer or change `--field-video-buffer` to style it. Direct videos use the browser's buffered time ranges, including gaps. YouTube supplies a single estimated fraction. This display does not change the media element's `preload` policy.
 

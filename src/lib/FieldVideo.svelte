@@ -183,20 +183,33 @@
   let stalled = $state(false);
   let lastAdvance = 0;
   let seekDeadline = 0;
+  let interruptedAt: number | undefined;
+  function resetRecovery() {
+    interruptedAt = undefined;
+    stalled = false;
+    lastAdvance = performance.now();
+    error = '';
+  }
   function resumeYouTube() {
     if (!remote || !youtube) return;
-    lastAdvance = performance.now();
-    stalled = false;
-    error = '';
+    resetRecovery();
     remote.loadVideoById(youtube.id, currentTime);
   }
   function readPlayer(player: YouTubePlayer) {
     const state = player.getPlayerState();
-    duration = player.getDuration();
-    buffered = player.getVideoLoadedFraction();
-    if (state === 1 && player.getCurrentTime() !== observed.time) error = '';
     const now = performance.now();
     const time = player.getCurrentTime();
+    // A recovering iframe can briefly report an empty timeline. Keep the
+    // last good position for manual recovery and let YouTube retry in place.
+    if (interruptedAt !== undefined) {
+      if (state === 1 && time > 0 && time !== observed.time) resetRecovery();
+      else {
+        if (now - interruptedAt >= 3000) error = 'YouTube playback interrupted';
+        return;
+      }
+    }
+    duration = player.getDuration();
+    buffered = player.getVideoLoadedFraction();
     // YouTube reports its previous timestamp for a few polls after a seek.
     // Ignore stale samples until it lands, without locking out a later drag.
     if (now >= seekDeadline || Math.abs(time - observed.time) < 1) {
@@ -226,7 +239,7 @@
       readPlayer,
       () => {
         if (remote) {
-          error = 'YouTube playback interrupted';
+          interruptedAt ??= performance.now();
           return;
         }
         failed = true;
@@ -238,12 +251,10 @@
     void attempt;
     failed = false;
     buffered = 0;
-    stalled = false;
-    lastAdvance = performance.now();
+    resetRecovery();
     seekDeadline = 0;
     remote = undefined;
     panel = null;
-    error = '';
     if (youtube) {
       paused = true;
       tracks = [];
@@ -254,14 +265,13 @@
   $effect(() => {
     if (!remote) return;
     if (paused !== observed.paused) {
-      lastAdvance = performance.now();
-      stalled = false;
+      resetRecovery();
       observed.paused = paused;
       if (paused) remote.pauseVideo();
       else remote.playVideo();
     }
     if (currentTime !== observed.time) {
-      lastAdvance = performance.now();
+      resetRecovery();
       seekDeadline = lastAdvance + 1800;
       observed.time = currentTime;
       remote.seekTo(currentTime, true);

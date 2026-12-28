@@ -88,15 +88,30 @@ test('Field toolbar controls the YouTube API below the iframe', async ({ page })
       contentType: 'application/javascript',
       body: `
     window.YT={Player: class {
-      constructor(frame,{events}){this.frame=frame;this.events=events;queueMicrotask(events.onReady)}
+      constructor(frame,{events}){this.frame=frame;frame.dataset.commands='';this.events=events;queueMicrotask(events.onReady)}
       state=2; time=0; volume=100; muted=false; speed=1;
       getPlayerState(){return this.state}
-      playVideo(){this.state=1;this.events.onStateChange()}
+      playVideo(){
+        this.frame.dataset.commands += 'play ';
+        this.state=1;
+        if(this.time) return this.events.onStateChange();
+        this.time=23;
+        this.events.onStateChange();
+        this.events.onError();
+        this.state=-1;
+        this.time=0;
+        this.events.onStateChange();
+        setTimeout(()=>{
+          this.state=1;
+          this.time=24;
+          this.events.onStateChange();
+        }, 1200);
+      }
       loadVideoById(id,time){this.time=time+1;this.playVideo();this.events.onError()}
-      pauseVideo(){this.state=2;this.events.onStateChange()}
+      pauseVideo(){this.frame.dataset.commands+='pause ';this.state=2;this.events.onStateChange()}
       getDuration(){return 120}
       getCurrentTime(){return this.time}
-      seekTo(t){this.time=t}
+      seekTo(t){this.frame.dataset.commands+='seek ';this.time=t}
       getVideoLoadedFraction(){return .75}
       getVolume(){return this.volume}
       setVolume(v){this.volume=v}
@@ -125,14 +140,18 @@ test('Field toolbar controls the YouTube API below the iframe', async ({ page })
   await expect(stage.locator('.bar')).toHaveCSS('border-radius', '0px');
   await button('Play').click();
   await expect(button('Pause')).toBeVisible();
+  await expect(stage.getByLabel('Seek')).toHaveValue('23');
+  await expect(stage.getByRole('status')).toHaveCount(0);
+  await expect(stage.getByLabel('Seek')).toHaveValue('24');
+  await expect(stage.locator('iframe')).toHaveAttribute('data-commands', 'play ');
   // The fake clock on the provider stays still while its state says playing.
-  const retry = button('Resume at 0:00');
+  const retry = button('Resume at 0:24');
   await expect(retry).toBeVisible({ timeout: 11000 });
   await retry.click();
   await expect(stage.locator('iframe')).toHaveAttribute('src', /controls=0/);
   await expect(stage.getByRole('status')).toContainText('YouTube playback interrupted');
 
-  await expect(stage.getByLabel('Seek')).toHaveValue('1');
+  await expect(stage.getByLabel('Seek')).toHaveValue('25');
   await button('Pause').click();
   await button('Mute').click();
   await panel.getByRole('switch', { name: 'Use FieldProgress' }).click();
