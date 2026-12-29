@@ -8,6 +8,8 @@ The showcase builds as a fully prerendered static site. For a Cloudflare Pages G
 
 The Pages project must be connected to `freeborn-labs/field` with `main` as its production branch. Keep Functions and bindings unset; this site only needs static assets. Preview builds can run on pull requests. Verify the existing dashboard settings before enabling a Wrangler configuration file, since that file becomes the source of truth for the Pages project.
 
+The `Deploy Field Pages` GitHub Actions workflow builds and deploys pushes to `main` that change `src/routes/**`. Add `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` as repository Actions secrets. The token needs Pages edit access for the Cloudflare account that owns the `freeborn-field` project.
+
 ## Install
 
 Use a Svelte 5.63+ project with Svelte-aware bundling, such as SvelteKit. Choose one command for the versioned GitHub release.
