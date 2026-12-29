@@ -2,6 +2,12 @@
 
 Field is the Svelte 5 design system for Freeborn Labs. This repository contains the component package and the interactive showcase.
 
+## Cloudflare Pages
+
+The showcase builds as a fully prerendered static site. For a Cloudflare Pages Git integration, use the repository root as the root directory, `pnpm install --frozen-lockfile && pnpm build` as the build command, and `build` as the output directory. The repository pins Node.js through `.node-version` and pnpm through `packageManager` in `package.json`.
+
+The Pages project must be connected to `freeborn-labs/field` with `main` as its production branch. Keep Functions and bindings unset; this site only needs static assets. Preview builds can run on pull requests. Verify the existing dashboard settings before enabling a Wrangler configuration file, since that file becomes the source of truth for the Pages project.
+
 ## Install
 
 Use a Svelte 5.63+ project with Svelte-aware bundling, such as SvelteKit. Choose one command for the versioned GitHub release.
