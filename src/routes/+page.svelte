@@ -3,25 +3,21 @@
   import '@fontsource-variable/inter/wght-italic.css';
   import '../lib/field.css';
   import './site.css';
-  import { ArrowDown, ArrowUpRight, Menu, X, Sun, Monitor, Moon } from '@lucide/svelte';
+  import { ArrowDown, ArrowUpRight, Menu, X } from '@lucide/svelte';
   import { onMount } from 'svelte';
+  import FieldThemeSwitcher from '../lib/FieldThemeSwitcher.svelte';
+  import type { FieldTheme } from '../lib/FieldCoverLight.svelte';
   import FieldMidnightFilter from '../lib/FieldMidnightFilter.svelte';
   import Foundations from '../lib/Foundations.svelte';
   import Playground from '../lib/Playground.svelte';
   import Examples from '../lib/Examples.svelte';
   import tokens from '../lib/tokens.json';
-  const modes = [
-    ['Daylight', 'Day', Sun],
-    ['System', 'Follow system', Monitor],
-    ['Midnight', 'Night', Moon],
-  ] as const;
-  type SiteTheme = (typeof modes)[number][0];
-  let theme = $state<SiteTheme>('System');
+  let theme = $state<FieldTheme>('System');
   onMount(() => {
     const saved = document.documentElement.dataset.siteTheme;
     if (saved === 'Daylight' || saved === 'Midnight') theme = saved;
   });
-  function chooseTheme(value: SiteTheme) {
+  function chooseTheme(value: FieldTheme) {
     theme = value;
     const root = document.documentElement;
     if (value === 'System') delete root.dataset.siteTheme;
@@ -90,18 +86,8 @@
         {/each}
         <a href={repo}>GitHub <ArrowUpRight size={17} /></a>
       </nav>
-      <div class="site-theme" role="group" aria-label="Site appearance">
-        {#each modes as [value, label, Icon]}
-          <button
-            type="button"
-            title={label}
-            aria-label={label}
-            aria-pressed={theme === value}
-            onclick={() => chooseTheme(value)}
-          >
-            <Icon size={18} aria-hidden="true" />
-          </button>
-        {/each}
+      <div class="site-theme">
+        <FieldThemeSwitcher compact label="Site appearance" bind:value={() => theme, chooseTheme} />
       </div>
     </header>
     <div class="intro">

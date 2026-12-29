@@ -7,11 +7,11 @@ Field is the Svelte 5 design system for Freeborn Labs. This repository contains 
 Use a Svelte 5.63+ project with Svelte-aware bundling, such as SvelteKit. Choose one command for the versioned GitHub release.
 
 ```sh
-pnpm add https://github.com/freeborn-labs/field/releases/download/v0.18.1/freeborn-labs-field-0.18.1.tgz
+pnpm add https://github.com/freeborn-labs/field/releases/download/v0.19.0/freeborn-labs-field-0.19.0.tgz
 ```
 
 ```sh
-npm install https://github.com/freeborn-labs/field/releases/download/v0.18.1/freeborn-labs-field-0.18.1.tgz
+npm install https://github.com/freeborn-labs/field/releases/download/v0.19.0/freeborn-labs-field-0.19.0.tgz
 ```
 
 Import the shared stylesheet once in your layout or entry point. Field inherits the app font. The showcase uses Inter.
@@ -46,7 +46,7 @@ Import the shared stylesheet once in your layout or entry point. Field inherits 
 | FieldSidebar               | label, children, footer, width, bind:collapsed, superellipse                            |
 | FieldVideo                 | label, src, aspect, fit, bind:paused, bind:muted, superellipse, native video attributes |
 | FieldDialog                | title, bind:open, children                                                              |
-| FieldThemeSwitcher         | bind:value, label                                                                       |
+| FieldThemeSwitcher         | bind:value, label, compact                                                              |
 | FieldCoverLight            | src, preset, alt, position, height, duration                                            |
 | FieldToast                 | message, bind:open, action, onaction                                                    |
 | FieldToastStack            | bind:items, layout, position, duration, animation, animationDuration                    |
@@ -181,6 +181,8 @@ Set `data-field-theme` on the container you want to theme. Use `data-field-theme
   <!-- Place your workspace here. -->
 </div>
 ```
+
+Use `<FieldThemeSwitcher compact bind:value={theme} />` for the header's icon-only Day, Follow system and Night buttons. These bind to `Daylight`, `System` and `Midnight`. Use the full switcher for Dusk. Set `--field-theme-size` to change the compact button size (default 40px).
 
 To sync a cover, also import `FieldCoverLight` and use `<FieldCoverLight src="/cover.webp" preset={theme} />`. For an optional link, keep a separate manual preset and pass `preset={sync ? theme : manualPreset}`. The app controls persistence. Custom surfaces inside the theme can use `--field-surface`, `--field-ink`, `--field-divider` and `--field-secondary`.
 

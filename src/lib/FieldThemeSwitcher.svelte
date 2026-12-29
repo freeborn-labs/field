@@ -1,26 +1,33 @@
 <script lang="ts">
   import { Sun, Sunset, Moon, Monitor } from '@lucide/svelte';
   import { fieldThemes, type FieldTheme } from './FieldCoverLight.svelte';
-  let { value = $bindable('System'), label = 'Theme' }: { value?: FieldTheme; label?: string } =
-    $props();
+  let {
+    value = $bindable('System'),
+    label = 'Theme',
+    compact = false,
+  }: { value?: FieldTheme; label?: string; compact?: boolean } = $props();
+  const icons = { System: Monitor, Daylight: Sun, Dusk: Sunset, Midnight: Moon };
+  const labels = { System: 'Follow system', Daylight: 'Day', Dusk: 'Dusk', Midnight: 'Night' };
+  const shortModes: readonly FieldTheme[] = ['Daylight', 'System', 'Midnight'];
+  const modes = $derived(compact ? shortModes : fieldThemes);
+  const choices = $derived(modes.map((preset) => ({ preset, Icon: icons[preset] })));
+  const selected = $derived(modes.indexOf(value));
 </script>
 
-<div data-field role="group" aria-label={label}>
-  <span aria-hidden="true" style:transform={'translateX(' + fieldThemes.indexOf(value) * 100 + '%)'}
-  ></span>
-  {#each fieldThemes as preset}
-    <button type="button" aria-pressed={value === preset} onclick={() => (value = preset)}>
-      {#if preset === 'System'}<Monitor
-          size={18}
-          aria-hidden="true"
-        />{:else if preset === 'Daylight'}<Sun
-          size={18}
-          aria-hidden="true"
-        />{:else if preset === 'Dusk'}<Sunset size={18} aria-hidden="true" />{:else}<Moon
-          size={18}
-          aria-hidden="true"
-        />{/if}
-      {preset}
+<div data-field role="group" aria-label={label} class={{ compact }}>
+  {#if selected >= 0}
+    <span aria-hidden="true" style:transform={'translateX(' + selected * 100 + '%)'}></span>
+  {/if}
+  {#each choices as { preset, Icon } (preset)}
+    <button
+      type="button"
+      title={compact ? labels[preset] : undefined}
+      aria-label={compact ? labels[preset] : undefined}
+      aria-pressed={value === preset}
+      onclick={() => (value = preset)}
+    >
+      <Icon size={18} aria-hidden="true" />
+      {#if !compact}{preset}{/if}
     </button>
   {/each}
 </div>
@@ -73,6 +80,31 @@
       font-size: 11px;
       letter-spacing: -0.04em;
     }
+  }
+  .compact {
+    container-type: normal;
+    width: fit-content;
+    grid-template-columns: repeat(3, var(--field-theme-size, 40px));
+    padding: 3px;
+    background: color-mix(in srgb, var(--field-surface, white) 50%, transparent);
+  }
+  .compact span {
+    inset: 3px auto 3px 3px;
+    width: calc((100% - 6px) / 3);
+    background: var(--ink);
+  }
+  .compact button {
+    min-height: var(--field-theme-size, 40px);
+    color: var(--ink);
+  }
+  .compact button:hover:not([aria-pressed='true']) {
+    background: var(--selection);
+  }
+  .compact button[aria-pressed='true'] {
+    color: var(--field-surface, white);
+  }
+  .compact button:focus-visible {
+    outline-offset: 1px;
   }
   @media (prefers-reduced-motion: no-preference) {
     span {

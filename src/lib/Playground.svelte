@@ -120,6 +120,7 @@
   ] as const;
   const defaults = () => ({
     preset: 'System' as FieldTheme,
+    compactTheme: false,
     collapsed: false,
     loop: true,
     paused: true,
@@ -214,7 +215,10 @@
       localPreview = target.href;
     }
     const preview = new URLSearchParams(location.search).get('preview');
-    if (preview === 'superellipse' || preview === 'switch') {
+    if (preview === 'theme') {
+      current = choices.find(([name]) => name === 'Theme switcher')!;
+      demo.compactTheme = true;
+    } else if (preview === 'superellipse' || preview === 'switch') {
       const name = preview === 'switch' ? 'Switch' : 'Superellipse';
       current = choices.find(([label]) => label === name)!;
       demo.curved = true;
@@ -353,7 +357,7 @@
       case 'Theme switcher':
         return [
           `let theme = $state<FieldTheme>('${demo.preset}');`,
-          `<div data-field-theme={theme}>\n${demo.sync ? '  <FieldCoverLight src="/meadow.webp" preset={theme} position="center 81%" />\n' : ''}  <FieldThemeSwitcher bind:value={theme} />\n</div>`,
+          `<div data-field-theme={theme}>\n${demo.sync ? '  <FieldCoverLight src="/meadow.webp" preset={theme} position="center 81%" />\n' : ''}  <FieldThemeSwitcher${demo.compactTheme ? ' compact' : ''} bind:value={theme} />\n</div>`,
         ];
       case 'Cover light':
         return [
@@ -685,7 +689,7 @@
             />
           {/if}
           <div class="theme-body">
-            <FieldThemeSwitcher bind:value={demo.preset} />
+            <FieldThemeSwitcher compact={demo.compactTheme} bind:value={demo.preset} />
             <div class="row"><strong>Field issues</strong><FieldAvatar name="Mika Chen" /></div>
             <FieldProgress label="Release progress" value={65} />
             <FieldCheckbox label="Review cover artwork" bind:checked={demo.include} />
@@ -970,7 +974,19 @@
         {/if}
       {/if}
     {:else if selected === 'Theme switcher'}
-      <div class="options"><FieldSwitch label="Sync cover light" bind:checked={demo.sync} /></div>
+      <div class="options">
+        <FieldSwitch
+          label="Compact switcher"
+          bind:checked={
+            () => demo.compactTheme,
+            (checked) => {
+              demo.compactTheme = checked;
+              if (checked && demo.preset === 'Dusk') demo.preset = 'System';
+            }
+          }
+        />
+        <FieldSwitch label="Sync cover light" bind:checked={demo.sync} />
+      </div>
     {:else if selected === 'Cover light'}
       <FieldThemeSwitcher label="Lighting presets" bind:value={demo.preset} />
       <div class="options"><FieldSwitch label="Crossfade" bind:checked={demo.fade} /></div>

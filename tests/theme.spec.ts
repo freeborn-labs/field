@@ -151,3 +151,24 @@ test('header appearance overrides the OS, survives reload and can return to syst
   await page.emulateMedia({ colorScheme: 'light' });
   await expect(art).toHaveCSS('filter', 'none');
 });
+
+test('compact switcher demo uses the header controls independently', async ({ page }) => {
+  await page.goto('/?preview=theme#components');
+  const panel = page.locator('#components');
+  const preview = panel.locator('.theme-demo');
+  await expect(panel.getByRole('switch', { name: 'Compact switcher' })).toBeChecked();
+  await preview.getByRole('button', { name: 'Night', exact: true }).click();
+  await expect(preview).toHaveCSS('background-color', 'rgb(16, 28, 51)');
+  await expect(
+    page
+      .getByRole('group', { name: 'Site appearance' })
+      .getByRole('button', { name: 'Follow system' }),
+  ).toHaveAttribute('aria-pressed', 'true');
+  await expect(panel.locator('code')).toContainText('FieldThemeSwitcher compact');
+  compile(await panel.locator('code').innerText(), { generate: false });
+  await panel.getByRole('switch', { name: 'Compact switcher' }).click();
+  await expect(preview.getByRole('button', { name: 'Midnight' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+});

@@ -129,35 +129,7 @@ header,
   font-weight: 550;
   letter-spacing: -0.045em;
 }
-.site-theme {
-  display: flex;
-  padding: 3px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--field-surface) 50%, transparent);
-}
-.site-theme button {
-  width: 40px;
-  min-height: 38px;
-  border-radius: 999px;
-  transition:
-    background-color 180ms,
-    color 180ms;
-}
-.site-theme button:hover {
-  background: var(--field-selection);
-}
-.site-theme button[aria-pressed='true'] {
-  background: var(--field-ink);
-  color: var(--field-surface);
-}
-.site-theme button:focus-visible {
-  outline-offset: 1px;
-}
-@media (prefers-reduced-motion: reduce) {
-  .site-theme button {
-    transition: none;
-  }
-}
+
 nav {
   margin-left: auto;
   display: flex;
@@ -343,9 +315,8 @@ small {
   header .brand img {
     width: 30px;
   }
-  .site-theme button {
-    width: 34px;
-    min-height: 34px;
+  .site-theme {
+    --field-theme-size: 34px;
   }
 }
 @media (max-width: 360px) {
