@@ -273,18 +273,45 @@
         </div>
       </div>
 
-      <div class="appearance-group">
-        <FreebornColorPicker
-          mode="harsh"
-          label="Harsh scheme"
-          value={appearance.harshAccent}
-          bind:intensity={() => appearance.harshIntensity, setIntensity}
-          onPreview={(seed) => (previewHarsh = seed)}
-          onChange={commitHarsh}
-        />
+      <div class="appearance-group appearance-picker-group">
+        <div class="appearance-heading">
+          <span class="appearance-label">Harsh Scheme</span>
+          <span class="appearance-desc">
+            Tints the entire UI: canvas, cards, borders, and cover.
+          </span>
+        </div>
+        <div class="appearance-picker-row">
+          <FreebornColorPicker
+            mode="harsh"
+            label="Harsh scheme"
+            value={appearance.harshAccent}
+            bind:intensity={() => appearance.harshIntensity, setIntensity}
+            onPreview={(seed) => (previewHarsh = seed)}
+            onChange={commitHarsh}
+          />
+          {#if activeConfig.harshAccent}
+            <div class="derived-swatches" aria-label="Derived surface colors">
+              <span class="derived-chip">
+                <i style:background={resolvedTheme.hex['bg-canvas']}></i>Canvas
+              </span>
+              <span class="derived-chip">
+                <i style:background={resolvedTheme.hex['bg-surface-1']}></i>Card
+              </span>
+              <span class="derived-chip">
+                <i style:background={resolvedTheme.hex['border-strong']}></i>Border
+              </span>
+            </div>
+          {/if}
+        </div>
       </div>
 
-      <div class="appearance-group">
+      <div class="appearance-group appearance-picker-group">
+        <div class="appearance-heading">
+          <span class="appearance-label">Normal Accent</span>
+          <span class="appearance-desc">
+            Colors only interactive controls: buttons, switches, and focus rings.
+          </span>
+        </div>
         <FreebornColorPicker
           mode="normal"
           label="Normal accent"

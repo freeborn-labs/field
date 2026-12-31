@@ -242,11 +242,57 @@ h1 {
   gap: 10px;
   min-width: 0;
 }
+.appearance-picker-group {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.appearance-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
 .appearance-label {
   font-size: 13px;
-  font-weight: 550;
+  font-weight: 600;
+  color: var(--text-primary, var(--field-ink));
+  white-space: nowrap;
+}
+.appearance-desc {
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--text-secondary, var(--field-secondary));
+}
+.appearance-picker-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.derived-swatches {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: var(--bg-canvas, transparent);
+  border: 1px solid var(--border-subtle, var(--field-divider));
+}
+.derived-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 500;
   color: var(--text-secondary, var(--field-secondary));
   white-space: nowrap;
+}
+.derived-chip i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong, var(--field-border));
 }
 .appearance-base {
   display: flex;

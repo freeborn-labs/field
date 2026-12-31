@@ -978,10 +978,15 @@
           mode={demo.pickerMode}
           bind:value={demo.pickerValue}
           bind:intensity={demo.pickerIntensity}
-          label={demo.pickerMode === 'harsh' ? 'Surface tint' : 'Accent color'}
+          label={demo.pickerMode === 'harsh' ? 'Harsh scheme' : 'Normal accent'}
           disabled={demo.disabled}
         />
         <small aria-live="polite">
+          {demo.pickerMode === 'harsh'
+            ? 'Tints the entire UI: canvas, cards, borders, and cover.'
+            : 'Colors only interactive controls: buttons, switches, and focus rings.'}
+        </small>
+        <small>
           {demo.pickerValue
             ? `${demo.pickerValue.id} · ${demo.pickerValue.hex}`
             : demo.pickerMode === 'harsh'
