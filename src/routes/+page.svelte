@@ -103,14 +103,12 @@
     const root = document.documentElement;
     applyThemeToElement(root, resolvedTheme);
 
-    if (activeConfig.baseTheme === 'system') {
-      delete root.dataset.siteTheme;
-    } else if (activeConfig.baseTheme === 'daylight') {
+    if (resolvedTheme.baseTheme === 'daylight') {
       root.dataset.siteTheme = 'Day';
-    } else if (activeConfig.baseTheme === 'night') {
-      root.dataset.siteTheme = 'Night';
-    } else {
+    } else if (resolvedTheme.baseTheme === 'nothing') {
       root.dataset.siteTheme = 'Nothing';
+    } else {
+      root.dataset.siteTheme = 'Night';
     }
   });
 
