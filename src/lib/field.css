@@ -108,6 +108,25 @@
   border-radius: 9999px !important;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  :is(
+    [data-field-curve],
+    button[data-field],
+    [data-field] button,
+    [data-field] input:not([type='range']),
+    [data-field] select,
+    [data-field] .toast,
+    [data-field] .badge,
+    [data-field] .chip
+  ) {
+    transition:
+      border-radius 280ms cubic-bezier(0.22, 0.8, 0.28, 1),
+      background-color 220ms ease,
+      border-color 220ms ease,
+      color 220ms ease;
+  }
+}
+
 /* Each theme boundary owns its colors, including nested previews and dialogs. */
 :where([data-field-theme]),
 :where([data-theme]) {
@@ -192,16 +211,16 @@
   --field-ink: #ffffff;
   --field-secondary: #8e9196;
   --field-mist: rgba(18, 18, 20, 0.78);
-  --field-action: #0b3b2c;
-  --field-selection: #0d4a36;
-  --field-focus: #10b981;
+  --field-action: #1c1c1f;
+  --field-selection: #27272a;
+  --field-focus: #e4e4e7;
   --field-contrast: #000000;
   --field-border: #1a1a1e;
   --field-divider: #1a1a1e;
   --field-avatar: #121214;
   --field-track: #3f3f46;
   --surface-highlight: rgba(255, 255, 255, 0.1);
-  --surface-glow: rgba(16, 185, 129, 0.18);
+  --surface-glow: rgba(255, 255, 255, 0.06);
   --surface-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.28);
 }
 @media (prefers-reduced-motion: no-preference) {
