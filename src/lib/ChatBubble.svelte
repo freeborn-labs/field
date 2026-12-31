@@ -48,10 +48,11 @@
   const showSender = $derived(
     direction === 'incoming' && Boolean(sender) && (position === 'solo' || position === 'first'),
   );
-  const showFooterAlways = $derived(
-    position === 'solo' || position === 'last' || status === 'failed',
+  const isGroupedMember = $derived(position === 'first' || position === 'middle');
+  const showBottomMeta = $derived(
+    !isGroupedMember && (Boolean(timestamp) || Boolean(badge) || status === 'failed'),
   );
-  const grouped = $derived(position === 'first' || position === 'middle');
+  const showSideMeta = $derived(isGroupedMember && Boolean(timestamp));
 
   async function handleCopy() {
     const text = body;
@@ -77,7 +78,7 @@
       'chat-row',
       direction,
       `pos-${position}`,
-      { grouped, failed: status === 'failed', sending: status === 'sending' },
+      { grouped: isGroupedMember, failed: status === 'failed', sending: status === 'sending' },
     ]}
   >
     {#if showSender}
@@ -85,20 +86,27 @@
     {/if}
 
     <div class="chat-line">
-      {#if copyable && direction === 'outgoing' && body}
-        <button
-          type="button"
-          class="chat-copy"
-          aria-label={copied ? 'Copied' : 'Copy message'}
-          title={copied ? 'Copied' : 'Copy'}
-          onclick={handleCopy}
-        >
-          {#if copied}
-            <Check size={13} aria-hidden="true" />
-          {:else}
-            <Copy size={13} aria-hidden="true" />
+      {#if direction === 'outgoing' && (showSideMeta || (copyable && body))}
+        <div class="chat-side">
+          {#if showSideMeta}
+            <span class="bubble-side-meta">{timestamp}</span>
           {/if}
-        </button>
+          {#if copyable && body}
+            <button
+              type="button"
+              class="chat-copy"
+              aria-label={copied ? 'Copied' : 'Copy message'}
+              title={copied ? 'Copied' : 'Copy'}
+              onclick={handleCopy}
+            >
+              {#if copied}
+                <Check size={13} aria-hidden="true" />
+              {:else}
+                <Copy size={13} aria-hidden="true" />
+              {/if}
+            </button>
+          {/if}
+        </div>
       {/if}
 
       <div class={['chat-bubble', direction, `pos-${position}`]}>
@@ -107,25 +115,32 @@
         </div>
       </div>
 
-      {#if copyable && direction === 'incoming' && body}
-        <button
-          type="button"
-          class="chat-copy"
-          aria-label={copied ? 'Copied' : 'Copy message'}
-          title={copied ? 'Copied' : 'Copy'}
-          onclick={handleCopy}
-        >
-          {#if copied}
-            <Check size={13} aria-hidden="true" />
-          {:else}
-            <Copy size={13} aria-hidden="true" />
+      {#if direction === 'incoming' && (showSideMeta || (copyable && body))}
+        <div class="chat-side">
+          {#if copyable && body}
+            <button
+              type="button"
+              class="chat-copy"
+              aria-label={copied ? 'Copied' : 'Copy message'}
+              title={copied ? 'Copied' : 'Copy'}
+              onclick={handleCopy}
+            >
+              {#if copied}
+                <Check size={13} aria-hidden="true" />
+              {:else}
+                <Copy size={13} aria-hidden="true" />
+              {/if}
+            </button>
           {/if}
-        </button>
+          {#if showSideMeta}
+            <span class="bubble-side-meta">{timestamp}</span>
+          {/if}
+        </div>
       {/if}
     </div>
 
-    {#if timestamp || badge || status === 'failed'}
-      <div class={['chat-meta', { always: showFooterAlways }]}>
+    {#if showBottomMeta || (isGroupedMember && status === 'failed')}
+      <div class="chat-meta">
         {#if status === 'failed'}
           <span class="chat-failed">
             Failed
@@ -138,10 +153,10 @@
             {/if}
           </span>
         {/if}
-        {#if timestamp}
+        {#if !isGroupedMember && timestamp}
           <span class="chat-time">{timestamp}</span>
         {/if}
-        {#if badge}
+        {#if !isGroupedMember && badge}
           <span class="chat-badge">· {badge}</span>
         {/if}
       </div>
@@ -196,12 +211,39 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    max-width: min(72%, 560px);
+    max-width: min(82%, 640px);
     min-width: 0;
+  }
+
+  .chat-side {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .bubble-side-meta {
+    font-family: var(--font-sans, inherit);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-secondary, var(--field-secondary));
+    white-space: nowrap;
+    flex-shrink: 0;
+    pointer-events: none;
+    user-select: none;
+    opacity: 0;
+    transition: opacity 150ms ease 0ms;
+  }
+
+  .chat-row:hover .bubble-side-meta,
+  .chat-row:focus-within .bubble-side-meta {
+    opacity: 0.75;
+    transition: opacity 150ms ease 80ms;
   }
 
   .chat-bubble {
     min-width: 0;
+    max-width: 560px;
     padding: 9px 14px;
     border-radius: var(--bubble-r);
     font-family: var(--font-sans, inherit);
@@ -279,10 +321,11 @@
     background: transparent;
     color: var(--text-secondary, var(--field-secondary));
     opacity: 0;
+    pointer-events: none;
     cursor: pointer;
     flex: none;
     transition:
-      opacity 140ms ease,
+      opacity 150ms ease 0ms,
       background-color 140ms ease,
       color 140ms ease;
   }
@@ -290,6 +333,11 @@
   .chat-row:hover .chat-copy,
   .chat-row:focus-within .chat-copy {
     opacity: 1;
+    pointer-events: auto;
+    transition:
+      opacity 150ms ease 80ms,
+      background-color 140ms ease,
+      color 140ms ease;
   }
 
   .chat-copy:hover {
@@ -306,17 +354,6 @@
     font-size: 11px;
     color: var(--text-secondary, var(--field-secondary));
     font-variant-numeric: tabular-nums;
-    opacity: 0;
-    max-height: 0;
-    overflow: hidden;
-    transition: opacity 140ms ease;
-  }
-
-  .chat-meta.always,
-  .chat-row:hover .chat-meta,
-  .chat-row:focus-within .chat-meta {
-    opacity: 1;
-    max-height: 24px;
   }
 
   .chat-failed {
@@ -341,5 +378,13 @@
     font-weight: 600;
     text-decoration: underline;
     cursor: pointer;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bubble-side-meta,
+    .chat-copy {
+      transition-duration: 0ms !important;
+      transition-delay: 0ms !important;
+    }
   }
 </style>
