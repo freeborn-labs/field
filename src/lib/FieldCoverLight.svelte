@@ -1,5 +1,5 @@
 <script module lang="ts">
-  export const coverPresets = ['Daylight', 'Dusk', 'Night', 'Nothing'] as const;
+  export const coverPresets = ['Day', 'Dusk', 'Night', 'Nothing'] as const;
   export const fieldThemes = ['System', ...coverPresets] as const;
   export type FieldTheme = (typeof fieldThemes)[number];
   export type CoverPreset = (typeof coverPresets)[number];
@@ -60,11 +60,11 @@
   .system .light {
     opacity: 0;
   }
-  .system [data-light='Daylight'] {
+  .system [data-light='Day'] {
     opacity: 1;
   }
   @media (prefers-color-scheme: dark) {
-    .system [data-light='Daylight'] {
+    .system [data-light='Day'] {
       opacity: 0;
     }
     .system [data-light='Night'] {

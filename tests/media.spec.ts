@@ -169,11 +169,11 @@ test('player themes sync with the surrounding preset and allow independent overr
   const select = sheet.getByRole('combobox', { name: 'Player theme' });
   await select.selectOption('System');
   await expect(bar).toHaveCSS('background-color', 'rgb(16, 28, 51)');
-  await select.selectOption('Daylight');
+  await select.selectOption('Day');
   await expect(sheet).toHaveCSS('background-color', 'rgb(255, 255, 255)');
   await sheet.getByRole('combobox', { name: 'Hover color' }).selectOption('Lavender');
   await expect(panel.locator('code')).toContainText('hoverColor="Lavender"');
-  await expect(panel.locator('code')).toContainText('theme="Daylight"');
+  await expect(panel.locator('code')).toContainText('theme="Day"');
   await stage.screenshot({ path: info.outputPath('player-theme.png') });
   await select.selectOption('Sync');
   await expect(sheet).toHaveCSS('background-color', 'rgb(255, 245, 236)');

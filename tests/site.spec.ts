@@ -8,10 +8,7 @@ test('artwork loads and sections fit', async ({ page }, info) => {
   const photo = page.locator('.landscape');
   await photo.evaluate((image: HTMLImageElement) => image.decode());
   await expect(photo).toHaveAttribute('src', '/meadow.webp');
-  await expect(page.locator('[data-light="Daylight"]')).toHaveCSS(
-    'background-image',
-    /meadow\.webp/,
-  );
+  await expect(page.locator('[data-light="Day"]')).toHaveCSS('background-image', /meadow\.webp/);
   await page.evaluate(() => document.fonts.ready);
   await expect(page.locator('.caption em')).toHaveCSS('font-style', 'italic');
   await page.screenshot({ path: info.outputPath('hero.png') });
@@ -139,6 +136,6 @@ test('Night fades from Dusk and stays selected in the workspace', async ({ page 
   await expect(night).toHaveCSS('filter', /midnight-tone/);
   await page.locator('.sky').screenshot({ path: info.outputPath('midnight.png') });
   await page.getByRole('button', { name: 'Appearance' }).click();
-  await select.selectOption('Daylight');
+  await select.selectOption('Day');
   await expect(night).toHaveCSS('opacity', '0');
 });

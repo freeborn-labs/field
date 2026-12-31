@@ -11,14 +11,14 @@ test('cover presets keep one crop and independent filter IDs', async ({ page }, 
   const filter = await panel.locator('filter').getAttribute('id');
   expect(filter).toBeTruthy();
   await expect(workspace.locator('filter')).not.toHaveAttribute('id', filter!);
-  for (const preset of ['Daylight', 'Dusk', 'Night', 'Nothing']) {
+  for (const preset of ['Day', 'Dusk', 'Night', 'Nothing']) {
     await choose(preset);
     const layer = panel.locator('[data-light="' + preset + '"]');
     await expect(layer).toHaveCSS('opacity', '1');
     await expect(layer).toHaveCSS('background-position', '50% 81%');
     await expect(layer).toHaveCSS('background-image', /meadow\.webp/);
     await expect(panel.locator('code')).toContainText('preset="' + preset + '"');
-    await expect(workspace.locator('[data-light="Daylight"]')).toHaveCSS('opacity', '1');
+    await expect(workspace.locator('[data-light="Day"]')).toHaveCSS('opacity', '1');
   }
   const night = panel.locator('[data-light="Night"]');
   expect(await night.evaluate((el) => getComputedStyle(el).filter)).toContain(filter);

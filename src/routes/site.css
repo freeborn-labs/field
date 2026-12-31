@@ -9,7 +9,7 @@ body {
   font:
     16px/1.5 'Inter Variable',
     sans-serif;
-  background: light-dark(#fbfcfd, #101c33);
+  background: light-dark(#fbfcfd, #131314);
   letter-spacing: -0.022em;
 }
 .site {
@@ -17,9 +17,11 @@ body {
   --mist: var(--field-mist);
   --selection: var(--field-selection);
   --action: var(--field-action);
-  background: light-dark(#fbfcfd, var(--field-surface));
+  background: light-dark(#fbfcfd, var(--field-canvas, #131314));
 }
 /* Use explicit schemes so compiled light-dark() colors switch with the site. */
+:root[data-site-theme='Day'],
+:root[data-site-theme='Day'] [data-field-theme='System'],
 :root[data-site-theme='Daylight'],
 :root[data-site-theme='Daylight'] [data-field-theme='System'] {
   color-scheme: light;
@@ -29,11 +31,25 @@ body {
 :root[data-site-theme='Midnight'],
 :root[data-site-theme='Midnight'] [data-field-theme='System'] {
   color-scheme: dark;
+  --field-surface: #1e1f20;
+  --field-canvas: #131314;
+  --field-ink: #e3e2e6;
+  --field-secondary: #9ca3af;
+  --field-mist: #2a2b2d;
+  --field-action: #1c3a57;
+  --field-selection: #244b73;
+  --field-focus: #38bdf8;
+  --field-contrast: #131314;
+  --field-border: #333538;
+  --field-divider: #333538;
+  --field-avatar: #2a2b2d;
+  --field-track: #52555a;
 }
 :root[data-site-theme] .site .sky.system [data-light] {
   opacity: 0;
 }
-:root[data-site-theme='Daylight'] .site .sky.system [data-light='Daylight'],
+:root[data-site-theme='Day'] .site .sky.system [data-light='Day'],
+:root[data-site-theme='Daylight'] .site .sky.system [data-light='Day'],
 :root[data-site-theme='Night'] .site .sky.system [data-light='Night'],
 :root[data-site-theme='Midnight'] .site .sky.system [data-light='Night'] {
   opacity: 1;
@@ -42,6 +58,22 @@ body {
   :root:not([data-site-theme]) {
     --hero-filter: url('#hero-midnight-tone');
     --brand-filter: brightness(0) invert(1);
+  }
+  :root:not([data-site-theme]),
+  :root:not([data-site-theme]) [data-field-theme='System'] {
+    --field-surface: #1e1f20;
+    --field-canvas: #131314;
+    --field-ink: #e3e2e6;
+    --field-secondary: #9ca3af;
+    --field-mist: #2a2b2d;
+    --field-action: #1c3a57;
+    --field-selection: #244b73;
+    --field-focus: #38bdf8;
+    --field-contrast: #131314;
+    --field-border: #333538;
+    --field-divider: #333538;
+    --field-avatar: #2a2b2d;
+    --field-track: #52555a;
   }
 }
 :root[data-site-theme='Night'],
@@ -192,8 +224,8 @@ h1 {
 }
 .dark {
   text-shadow: none;
-  background: light-dark(#122935, #b5e2ff);
-  color: light-dark(white, #101c33);
+  background: light-dark(#122935, #e3e2e6);
+  color: light-dark(white, #131314);
   min-height: 50px;
 }
 .caption {

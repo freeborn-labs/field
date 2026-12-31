@@ -49,8 +49,8 @@ test('workspace keeps a manual cover while synced and themes the editor', async 
   await expect(select).toHaveValue('Night');
   await expect(app.locator('[data-light="Night"]')).toHaveCSS('opacity', '1');
   await app.locator('.preview').screenshot({ path: info.outputPath('appearance.png') });
-  await choose('Daylight');
-  await expect(select).toHaveValue('Daylight');
+  await choose('Day');
+  await expect(select).toHaveValue('Day');
   await sync.click();
   await expect(select).toBeEnabled();
   await expect(select).toHaveValue('Dusk');
@@ -73,10 +73,10 @@ test('system appearance follows live OS changes and respects pinned themes', asy
   await page.waitForLoadState('networkidle');
   const app = page.locator('#examples');
   const preview = app.locator('.preview');
-  const night = 'rgb(16, 28, 51)';
+  const night = 'rgb(30, 31, 32)';
   const day = 'rgb(255, 255, 255)';
   const choose = (name: string) => app.getByRole('button', { name, exact: true }).click();
-  await expect(page.locator('.site')).toHaveCSS('color', 'rgb(237, 244, 255)');
+  await expect(page.locator('.site')).toHaveCSS('color', 'rgb(227, 226, 230)');
   await expect(preview).toHaveCSS('background-color', night);
   await expect(preview.locator('[data-light="Night"]')).toHaveCSS('opacity', '1');
   await choose('Appearance');
@@ -87,7 +87,7 @@ test('system appearance follows live OS changes and respects pinned themes', asy
   await app.getByRole('switch', { name: 'Sync cover light' }).click();
   await page.emulateMedia({ colorScheme: 'light' });
   await expect(preview).toHaveCSS('background-color', day);
-  await expect(preview.locator('[data-light="Daylight"]')).toHaveCSS('opacity', '1');
+  await expect(preview.locator('[data-light="Day"]')).toHaveCSS('opacity', '1');
   await choose('Dusk');
   await page.emulateMedia({ colorScheme: 'dark' });
   await expect(preview).toHaveCSS('background-color', 'rgb(255, 245, 236)');
@@ -115,7 +115,7 @@ test('Night uses the cover filter across the hero and matches the Expression sur
   const tile = page.getByRole('button', { name: /Change shape, currently/ });
   for (const scheme of ['dark', 'light'] as const) {
     await page.emulateMedia({ colorScheme: scheme });
-    const surface = scheme === 'dark' ? 'rgb(28, 48, 78)' : 'rgb(238, 244, 248)';
+    const surface = scheme === 'dark' ? 'rgb(42, 43, 45)' : 'rgb(238, 244, 248)';
     await expect(tile).toHaveCSS('background-color', surface);
     await expect(tile.locator('[data-shape] > span')).toHaveCSS('background-color', surface);
     await expect(page.locator('.sample > svg').first()).toHaveCSS('background-color', surface);
@@ -137,7 +137,7 @@ test('header appearance overrides the OS, survives reload and can return to syst
   await action('Night').click();
   await expect(art).toHaveCSS('filter', /hero-midnight-tone/);
   await expect(night).toHaveCSS('opacity', '1');
-  await expect(page.locator('.site')).toHaveCSS('color', 'rgb(237, 244, 255)');
+  await expect(page.locator('.site')).toHaveCSS('color', 'rgb(227, 226, 230)');
   await page.reload();
   await expect(action('Night')).toHaveAttribute('aria-checked', 'true');
   await expect(art).toHaveCSS('filter', /hero-midnight-tone/);

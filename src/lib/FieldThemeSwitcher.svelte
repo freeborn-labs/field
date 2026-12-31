@@ -7,15 +7,15 @@
     label = 'Theme',
     compact = false,
   }: { value?: FieldTheme; label?: string; compact?: boolean } = $props();
-  const icons = { System: Monitor, Daylight: Sun, Dusk: Sunset, Night: Moon, Nothing: Square };
+  const icons = { System: Monitor, Day: Sun, Dusk: Sunset, Night: Moon, Nothing: Square };
   const labels = {
     System: 'Follow system',
-    Daylight: 'Day',
+    Day: 'Day',
     Dusk: 'Dusk',
     Night: 'Night',
     Nothing: 'Nothing',
   };
-  const shortModes: readonly FieldTheme[] = ['Daylight', 'System', 'Night'];
+  const shortModes: readonly FieldTheme[] = ['Day', 'System', 'Night'];
   const compactItems = shortModes.map((preset) => ({
     value: preset,
     label: labels[preset],
