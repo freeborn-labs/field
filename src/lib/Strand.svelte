@@ -31,6 +31,7 @@
   const W = 360;
   const H = 160;
   const MID = H / 2;
+  const SEGMENTS = 44;
 
   const count = $derived(Math.max(3, Math.min(8, Math.round(threads))));
   const baseTension = $derived(Math.max(0, Math.min(1, tension)));
@@ -38,8 +39,7 @@
   let rootEl = $state<HTMLDivElement>();
   let visible = $state(true);
   let reduced = $state(false);
-  let phase = $state(0);
-  let pulseOffset = $state(0);
+  let phase = $state(0.55);
   let tightenBoost = $state(0);
 
   let pointerX = $state<number | null>(null);
@@ -85,8 +85,7 @@
       last = now;
       const spd = Math.max(0.1, speed);
 
-      phase += dt * spd * 1.15;
-      pulseOffset = (pulseOffset + dt * spd * 85) % (W + 180);
+      phase += dt * spd * (0.95 + effectiveTension * 0.55);
 
       if (tightenBoost > 0.001) {
         tightenBoost = Math.max(0, tightenBoost - dt * 1.6);
@@ -101,11 +100,11 @@
       for (let i = 0; i < count; i++) {
         let target = 0;
         if (interactive && pointerX !== null && pointerY !== null) {
-          const norm = count === 1 ? 0 : i / (count - 1) - 0.5;
-          const restY = MID + norm * (56 * (1 - effectiveTension * 0.52));
-          const distY = Math.abs(pointerY - restY);
-          const falloff = Math.max(0, 1 - distY / 58);
-          target = (pointerY - restY) * falloff * 0.65;
+          const u = Math.max(0, Math.min(1, pointerX / W));
+          const pt = sampleStrand(i, u, 0);
+          const distY = Math.abs(pointerY - pt.y);
+          const falloff = Math.max(0, 1 - distY / 64);
+          target = (pointerY - pt.y) * falloff * 0.72;
         }
         const force = (target - disp[i]) * stiffness - vel[i] * damping;
         vel[i] += force * dt;
@@ -124,40 +123,90 @@
     return () => cancelAnimationFrame(raf);
   });
 
-  function buildPath(i: number): string {
-    const norm = count === 1 ? 0 : i / (count - 1) - 0.5;
-    const spread = 66 * (1 - effectiveTension * 0.54);
-    const waveAmp = 30 * (1 - effectiveTension * 0.58);
-    const breathe = Math.sin(phase + i * 0.72) * (9 * (1 - effectiveTension * 0.45));
-    const d = disp[i] ?? 0;
-
-    // Two harmonic pinch points (braid crossings)
-    const y0 = MID + norm * spread;
-    const y1 =
-      MID + Math.sin(i * 1.1 + phase * 0.85) * waveAmp * 0.9 - norm * spread * 0.35 + d * 0.45;
-    const y2 = MID + Math.cos(i * 1.3 + phase * 0.65) * waveAmp * 0.6 + norm * spread * 0.15 + d;
-    const y3 =
-      MID - Math.sin(i * 0.95 + phase * 0.78) * waveAmp * 0.85 - norm * spread * 0.4 + d * 0.55;
-    const y4 = MID + norm * spread + breathe * 0.3;
-
-    return [
-      `M -8 ${y0.toFixed(2)}`,
-      `C 52 ${(y1 + breathe).toFixed(2)}, 104 ${(y2 - breathe * 0.5).toFixed(2)}, 180 ${y2.toFixed(2)}`,
-      `C 256 ${(y2 + breathe * 0.5).toFixed(2)}, 308 ${(y3 - breathe).toFixed(2)}, ${W + 8} ${y4.toFixed(2)}`,
-    ].join(' ');
+  interface OrbitSegment {
+    key: string;
+    x1: number;
+    y1: number;
+    x2: number;
+    y2: number;
+    z: number;
+    width: number;
+    opacity: number;
+    bright: boolean;
   }
 
-  function strandMeta(i: number) {
-    const t = count === 1 ? 1 : i / (count - 1);
-    return {
-      width: 1.25 + Math.sin(t * Math.PI) * 1.25,
-      opacity: 0.35 + Math.sin(t * Math.PI) * 0.65,
-      path: buildPath(i),
-    };
+  function sampleStrand(i: number, u: number, d: number) {
+    // Spread strands evenly around the orbital axis
+    const baseAngle = (i / count) * Math.PI * 2;
+    // Higher tension = tighter helix twist around the center axis, smaller radius
+    const twist = 2.6 + effectiveTension * 2.8;
+    const baseRadius = 38 * (1 - effectiveTension * 0.42);
+    // Gentle spindle swell in the middle so orbits wrap nicely around the core knot
+    const clampedU = Math.max(0, Math.min(1, u));
+    const envelope = 0.62 + 0.38 * Math.sin(clampedU * Math.PI);
+    const ripple = 0.88 + 0.12 * Math.sin(u * Math.PI * 2.5 + i * 1.4 - phase * 0.8);
+    const r = baseRadius * envelope * ripple;
+
+    const theta = baseAngle + twist * (u - 0.5) * Math.PI + phase;
+    const z = Math.cos(theta); // -1 behind core, +1 in front of core
+    const persp = 1 / (1 - z * 0.26);
+
+    // Local pointer pluck bell curve centered near pointerX (or middle when idle)
+    const pluckCenter = pointerX !== null ? pointerX / W : 0.5;
+    const pluckDist = Math.abs(u - pluckCenter);
+    const pluckWeight = Math.max(0, 1 - pluckDist * 2.1);
+    const y = MID + Math.sin(theta) * r * persp + d * pluckWeight * pluckWeight;
+    const x = -8 + u * (W + 16);
+
+    return { x, y, z, persp };
   }
 
-  const strands = $derived(Array.from({ length: count }, (_, i) => strandMeta(i)));
-  const pulseIndex = $derived(Math.floor(count / 2));
+  const geometry = $derived.by(() => {
+    const back: OrbitSegment[] = [];
+    const front: OrbitSegment[] = [];
+    const pulseIndex = Math.floor(count / 2);
+
+    for (let i = 0; i < count; i++) {
+      const d = disp[i] ?? 0;
+      const isHero = i === pulseIndex;
+      let prev = sampleStrand(i, 0, d);
+
+      for (let s = 1; s <= SEGMENTS; s++) {
+        const u = s / SEGMENTS;
+        const curr = sampleStrand(i, u, d);
+        const zAvg = (prev.z + curr.z) * 0.5;
+        const depth = (zAvg + 1) * 0.5; // 0 (far back) -> 1 (closest front)
+
+        // Perspective-scaled stroke width and atmospheric depth fade
+        const width = (0.75 + depth * 2.35) * (isHero ? 1.15 : 1);
+        const opacity = 0.14 + depth * depth * (isHero ? 0.86 : 0.72);
+        const bright = zAvg > 0.45 && (isHero || zAvg > 0.72);
+
+        const seg: OrbitSegment = {
+          key: `${i}-${s}`,
+          x1: prev.x,
+          y1: prev.y,
+          x2: curr.x,
+          y2: curr.y,
+          z: zAvg,
+          width,
+          opacity,
+          bright,
+        };
+
+        if (zAvg < 0) back.push(seg);
+        else front.push(seg);
+
+        prev = curr;
+      }
+    }
+
+    // Painter's algorithm: farthest segments drawn first
+    back.sort((a, b) => a.z - b.z);
+    front.sort((a, b) => a.z - b.z);
+
+    return { back, front, centerY: MID + (disp[pulseIndex] ?? 0) * 0.4 };
+  });
 
   function updatePointer(event: PointerEvent) {
     if (!interactive || !rootEl) return;
@@ -186,7 +235,7 @@
     class="stage"
     role="button"
     tabindex={interactive ? 0 : -1}
-    aria-label="Woven tension filaments — click or press Enter to tighten"
+    aria-label="Orbiting 3D tension filaments — click or press Enter to tighten"
     onpointermove={updatePointer}
     onpointerleave={clearPointer}
     onclick={tighten}
@@ -198,52 +247,77 @@
     }}
   >
     <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      {#each strands as s, i (i)}
-        <path
-          d={s.path}
-          fill="none"
-          stroke="var(--accent-solid, var(--field-focus, currentColor))"
-          stroke-width={s.width.toFixed(2)}
-          stroke-opacity={s.opacity.toFixed(2)}
-          stroke-linecap="round"
-        />
-      {/each}
+      <!-- Back half of orbiting strands (behind the core dots) -->
+      <g class="back-pass" stroke-linecap="round">
+        {#each geometry.back as seg (seg.key)}
+          <line
+            x1={seg.x1.toFixed(1)}
+            y1={seg.y1.toFixed(1)}
+            x2={seg.x2.toFixed(1)}
+            y2={seg.y2.toFixed(1)}
+            stroke="var(--accent-solid, var(--field-focus, currentColor))"
+            stroke-width={seg.width.toFixed(2)}
+            stroke-opacity={seg.opacity.toFixed(2)}
+          />
+        {/each}
+      </g>
 
-      {#if strands[pulseIndex]}
-        <path
-          d={strands[pulseIndex].path}
-          fill="none"
-          stroke="var(--text-primary, var(--field-ink, currentColor))"
-          stroke-width="2.6"
-          stroke-opacity={running ? '0.9' : '0.35'}
-          stroke-linecap="round"
-          stroke-dasharray="56 420"
-          stroke-dashoffset={(-pulseOffset).toFixed(1)}
-        />
-      {/if}
-
-      <!-- Subtle anchor/knot markers at braid crossings -->
-      <circle
-        cx="180"
-        cy={MID + (disp[pulseIndex] ?? 0) * 0.6}
-        r="3"
-        fill="var(--accent-solid, var(--field-focus, currentColor))"
-        opacity="0.72"
+      <!-- Subtle central orbital axis line + core knot markers (z = 0 plane) -->
+      <line
+        x1="0"
+        y1={MID}
+        x2={W}
+        y2={MID}
+        stroke="var(--border-subtle, var(--field-divider, currentColor))"
+        stroke-width="0.75"
+        stroke-opacity="0.35"
+        stroke-dasharray="3 6"
       />
       <circle
         cx="96"
         cy={MID}
-        r="2.25"
-        fill="var(--border-strong, var(--field-border))"
-        opacity="0.65"
+        r="2.6"
+        fill="var(--border-strong, var(--field-border, currentColor))"
+        opacity="0.6"
+      />
+      <circle
+        cx="180"
+        cy={geometry.centerY}
+        r="4.2"
+        fill="var(--accent-solid, var(--field-focus, currentColor))"
+        opacity="0.92"
+      />
+      <circle
+        cx="180"
+        cy={geometry.centerY}
+        r="8.5"
+        fill="var(--accent-solid, var(--field-focus, currentColor))"
+        opacity="0.16"
       />
       <circle
         cx="264"
         cy={MID}
-        r="2.25"
-        fill="var(--border-strong, var(--field-border))"
-        opacity="0.65"
+        r="2.6"
+        fill="var(--border-strong, var(--field-border, currentColor))"
+        opacity="0.6"
       />
+
+      <!-- Front half of orbiting strands (sweeping in front of the core dots) -->
+      <g class="front-pass" stroke-linecap="round">
+        {#each geometry.front as seg (seg.key)}
+          <line
+            x1={seg.x1.toFixed(1)}
+            y1={seg.y1.toFixed(1)}
+            x2={seg.x2.toFixed(1)}
+            y2={seg.y2.toFixed(1)}
+            stroke={seg.bright
+              ? 'var(--text-primary, var(--field-ink, currentColor))'
+              : 'var(--accent-solid, var(--field-focus, currentColor))'}
+            stroke-width={seg.width.toFixed(2)}
+            stroke-opacity={seg.opacity.toFixed(2)}
+          />
+        {/each}
+      </g>
     </svg>
   </div>
 
