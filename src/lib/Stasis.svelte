@@ -44,7 +44,9 @@
   let glintIndex = $state(0);
   let lightAngle = $state(-Math.PI / 3);
   let burstActive = $state(false);
+  let formingSettled = $state(false);
   let burstTimer: ReturnType<typeof setTimeout> | undefined;
+  let formTimer: ReturnType<typeof setTimeout> | undefined;
 
   const effectiveState = $derived<StasisState>(burstActive ? 'shattered' : crystalState);
   const running = $derived(!paused && !reduced && visible);
@@ -117,7 +119,7 @@
         (entries) => {
           visible = entries.some((entry) => entry.isIntersecting);
         },
-        { threshold: 0.05 },
+        { rootMargin: '160px', threshold: 0 },
       );
       observer.observe(rootEl);
     }
@@ -126,14 +128,27 @@
       mq?.removeEventListener('change', onMq);
       observer?.disconnect();
       if (burstTimer) clearTimeout(burstTimer);
+      if (formTimer) clearTimeout(formTimer);
     };
+  });
+
+  $effect(() => {
+    if (crystalState === 'forming') {
+      formingSettled = false;
+      if (formTimer) clearTimeout(formTimer);
+      formTimer = setTimeout(() => {
+        formingSettled = true;
+      }, 60);
+    } else {
+      formingSettled = false;
+    }
   });
 
   $effect(() => {
     if (!running || effectiveState !== 'locked') return;
     const id = setInterval(() => {
       glintIndex = (glintIndex + 1) % count;
-    }, 1100);
+    }, 520);
     return () => clearInterval(id);
   });
 
@@ -157,35 +172,40 @@
 
   function shardStyle(s: Shard): string {
     const facing = Math.cos(s.angle - lightAngle);
-    const litMix = Math.max(12, Math.min(88, Math.round(s.mixPct + facing * 18)));
     const isGlint = running && effectiveState === 'locked' && s.id === glintIndex;
+    const litMix = Math.max(
+      12,
+      Math.min(94, Math.round(s.mixPct + facing * 18 + (isGlint ? 28 : 0))),
+    );
     const fill = `color-mix(in oklch, var(--accent-solid, var(--field-focus)) ${litMix}%, var(--bg-surface-1, var(--field-surface)))`;
     const stroke = isGlint
-      ? 'color-mix(in oklch, var(--accent-solid, var(--field-focus)) 45%, white)'
+      ? 'color-mix(in oklch, var(--accent-solid, var(--field-focus)) 20%, white)'
       : 'color-mix(in oklch, var(--accent-solid, var(--field-focus)) 65%, white)';
 
     let tx = 0;
     let ty = 0;
     let rot = 0;
+    let scale = 1;
     let opacity = isGlint ? 1 : 0.88;
 
     if (effectiveState === 'shattered') {
-      tx = s.nx * (22 + sharp * 18);
-      ty = s.ny * (16 + sharp * 14);
+      tx = s.nx * (24 + sharp * 18);
+      ty = s.ny * (18 + sharp * 14);
       rot = s.rot;
       opacity = 0.45;
-    } else if (effectiveState === 'forming') {
-      tx = -s.nx * 10;
-      ty = -s.ny * 8;
-      opacity = 0.72;
+    } else if (effectiveState === 'forming' && !formingSettled) {
+      tx = -s.nx * 16;
+      ty = -s.ny * 12;
+      scale = 0.35;
+      opacity = 0.25;
     }
 
     return [
       `fill: ${fill}`,
       `stroke: ${stroke}`,
-      `stroke-width: ${isGlint ? '1.6' : '1'}`,
+      `stroke-width: ${isGlint ? '2.2' : '1'}`,
       `opacity: ${opacity}`,
-      `transform: translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) rotate(${rot.toFixed(1)}deg)`,
+      `transform: translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) rotate(${rot.toFixed(1)}deg) scale(${scale})`,
       `transform-origin: ${CX}px ${CY}px`,
       `transition-delay: ${effectiveState === 'forming' ? s.delayMs : 0}ms`,
     ].join('; ');

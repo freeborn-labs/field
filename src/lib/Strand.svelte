@@ -64,7 +64,7 @@
         (entries) => {
           visible = entries.some((entry) => entry.isIntersecting);
         },
-        { threshold: 0.05 },
+        { rootMargin: '160px', threshold: 0 },
       );
       observer.observe(rootEl);
     }
@@ -126,9 +126,9 @@
 
   function buildPath(i: number): string {
     const norm = count === 1 ? 0 : i / (count - 1) - 0.5;
-    const spread = 62 * (1 - effectiveTension * 0.58);
-    const waveAmp = 22 * (1 - effectiveTension * 0.68);
-    const breathe = Math.sin(phase + i * 0.72) * (6 * (1 - effectiveTension * 0.55));
+    const spread = 66 * (1 - effectiveTension * 0.54);
+    const waveAmp = 30 * (1 - effectiveTension * 0.58);
+    const breathe = Math.sin(phase + i * 0.72) * (9 * (1 - effectiveTension * 0.45));
     const d = disp[i] ?? 0;
 
     // Two harmonic pinch points (braid crossings)
@@ -214,10 +214,10 @@
           d={strands[pulseIndex].path}
           fill="none"
           stroke="var(--text-primary, var(--field-ink, currentColor))"
-          stroke-width="2"
-          stroke-opacity={running ? '0.78' : '0.35'}
+          stroke-width="2.6"
+          stroke-opacity={running ? '0.9' : '0.35'}
           stroke-linecap="round"
-          stroke-dasharray="48 420"
+          stroke-dasharray="56 420"
           stroke-dashoffset={(-pulseOffset).toFixed(1)}
         />
       {/if}
