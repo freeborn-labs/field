@@ -60,6 +60,8 @@
   let previewHarsh = $state<ColorSeed | null | undefined>(undefined);
   let previewNormal = $state<ColorSeed | null | undefined>(undefined);
   let systemDark = $state(false);
+  let superellipse = $state(true);
+  let circlify = $state(false);
   let hydrated = false;
   let open = $state(false);
   let trigger: HTMLButtonElement;
@@ -120,6 +122,12 @@
     } else {
       root.dataset.siteTheme = 'Nothing';
     }
+  });
+
+  $effect(() => {
+    const root = document.documentElement;
+    root.dataset.superellipse = superellipse ? 'on' : 'off';
+    root.dataset.circlify = circlify ? 'on' : 'off';
   });
 
   function persistAppearance(next: AppearanceConfig) {
@@ -334,6 +342,8 @@
           label="Mono controls"
           bind:checked={() => appearance.monoControlsOnHarsh, setMonoControls}
         />
+        <FieldSwitch label="Superellipse" bind:checked={superellipse} />
+        <FieldSwitch label="Circlify" bind:checked={circlify} />
         {#if hasCustomAppearance}
           <button
             type="button"
