@@ -115,6 +115,27 @@ button:disabled {
   object-position: right 78%;
   pointer-events: none;
 }
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-theme-dragging='true']) .hero-bg {
+    transition: filter 450ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  :root:not([data-theme-dragging='true']) body,
+  :root:not([data-theme-dragging='true']) .site,
+  :root:not([data-theme-dragging='true']) .hero,
+  :root:not([data-theme-dragging='true']) .site section,
+  :root:not([data-theme-dragging='true']) .site header,
+  :root:not([data-theme-dragging='true']) .site footer,
+  :root:not([data-theme-dragging='true']) .appearance-panel,
+  :root:not([data-theme-dragging='true']) .kinetic-card {
+    transition:
+      background-color 320ms ease,
+      color 320ms ease,
+      border-color 320ms ease;
+  }
+  :root:not([data-theme-dragging='true']) .brand img {
+    transition: filter 320ms ease;
+  }
+}
 @media (prefers-color-scheme: dark) {
   :root:not([data-site-theme='Day']):not([data-theme='daylight']) .hero-bg {
     filter: brightness(0.42) contrast(1.18) saturate(0.72);
