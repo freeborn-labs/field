@@ -2,14 +2,14 @@
   let { id }: { id: string } = $props();
 </script>
 
-<!-- Map luminance to Night (#131314 / #1e1f20) charcoal shadows and soft silver highlights. -->
+<!-- Map luminance to deep Night (#131314) charcoal shadows and restrained silver highlights. -->
 <svg width="0" height="0" aria-hidden="true" style="position:absolute">
   <filter {id} color-interpolation-filters="sRGB">
-    <feColorMatrix type="saturate" values="0.1" />
+    <feColorMatrix type="saturate" values="0.08" />
     <feComponentTransfer>
-      <feFuncR type="table" tableValues=".075 .085 .105 .13 .17 .23 .31 .42 .62" />
-      <feFuncG type="table" tableValues=".075 .086 .106 .132 .175 .235 .318 .43 .64" />
-      <feFuncB type="table" tableValues=".08 .092 .114 .142 .188 .25 .34 .46 .68" />
+      <feFuncR type="table" tableValues=".03 .045 .065 .09 .12 .16 .21 .28 .42" />
+      <feFuncG type="table" tableValues=".03 .046 .066 .092 .123 .164 .216 .29 .43" />
+      <feFuncB type="table" tableValues=".033 .05 .07 .098 .13 .174 .23 .31 .46" />
     </feComponentTransfer>
   </filter>
 </svg>
