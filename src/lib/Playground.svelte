@@ -544,7 +544,7 @@
       case 'Chat bubble':
         return [
           '',
-          `<ChatBubble direction="incoming" position="solo" sender="Home Pi 5" body="Connected over Weave." timestamp="10:31 AM" copyable />\n<ChatBubble direction="system" body="End-to-end encrypted · X25519-MLKEM768" />\n<ChatBubble direction="outgoing" position="first" body="Nice — checking latency now." copyable />\n<ChatBubble direction="outgoing" position="last" body="Looking crisp." timestamp="10:32 AM" badge="Direct" copyable />\n<ChatBubble direction="outgoing" position="solo" body="Offline retry example" status="failed" onRetry={() => {}} />`,
+          `<ChatBubble direction="incoming" position="solo" sender="Home Pi 5" body="Connected over Weave." timestamp="10:31 AM" copyable />\n<ChatBubble direction="system" body="End-to-end encrypted · X25519-MLKEM768" />\n<ChatBubble direction="outgoing" position="first" body="Hover across grouped bubbles." timestamp="10:32 AM" copyable />\n<ChatBubble direction="outgoing" position="middle" body="Side timestamps fade in with zero shift." timestamp="10:32 AM" copyable />\n<ChatBubble direction="outgoing" position="last" body="And auto-delete works per message." timestamp="10:32 AM" badge="Direct · 10s" copyable />\n<ChatBubble direction="outgoing" position="solo" body="Offline retry example" status="failed" onRetry={() => {}} />`,
         ];
       case 'Segmented toggle':
         return [
@@ -966,15 +966,23 @@
           <ChatBubble
             direction="outgoing"
             position="first"
-            body="Nice — checking latency now."
+            body="Hover across grouped bubbles."
+            timestamp="10:32 AM"
+            copyable
+          />
+          <ChatBubble
+            direction="outgoing"
+            position="middle"
+            body="Side timestamps fade in with zero shift."
+            timestamp="10:32 AM"
             copyable
           />
           <ChatBubble
             direction="outgoing"
             position="last"
-            body="Looking crisp."
+            body="And auto-delete works per message."
             timestamp="10:32 AM"
-            badge="Direct"
+            badge="Direct · 10s"
             copyable
           />
           <ChatBubble
