@@ -41,6 +41,9 @@
     FieldVideo,
     FieldCoverLight,
     FieldThemeSwitcher,
+    FreebornColorPicker,
+    type ColorSeed,
+    type HarshIntensity,
     type FieldTheme,
     type VideoTheme,
     FieldSearch,
@@ -93,6 +96,11 @@
       'Theme switcher',
       Palette,
       'Follow your system appearance or choose a preset. Optionally match the cover.',
+    ],
+    [
+      'Color picker',
+      SlidersHorizontal,
+      'Pick an OKLCH accent or harsh surface tint with live gamut clamping and contrast math.',
     ],
     ['Cover light', Image, 'Change the light on one photograph without moving the horizon.'],
     ['Mark', Flower, 'Pair a shape with a label so status stays clear without color.'],
@@ -229,6 +237,9 @@
     infoText: 'Changes sync across connected devices automatically.',
     viewMode: 'list' as 'list' | 'grid' | 'board',
     segmentSize: 40,
+    pickerMode: 'normal' as 'normal' | 'harsh',
+    pickerValue: null as ColorSeed | null,
+    pickerIntensity: 'harsh' as HarshIntensity,
   });
   let demo = $state(defaults());
 
@@ -272,6 +283,8 @@
       current = choices.find(([name]) => name === 'Info')!;
     } else if (preview === 'segmented' || preview === 'segmented-toggle') {
       current = choices.find(([name]) => name === 'Segmented toggle')!;
+    } else if (preview === 'color-picker' || preview === 'color') {
+      current = choices.find(([name]) => name === 'Color picker')!;
     } else if (preview === 'completion') {
       current = choices.find(([name]) => name === 'Slider')!;
     } else if (preview === 'progress' || preview === 'tapered') {
@@ -533,6 +546,11 @@
           `let value = $state<'list' | 'grid' | 'board'>(${json(demo.viewMode)});\n  const items: SegmentedToggleItem<'list' | 'grid' | 'board'>[] = [\n    { value: 'list', label: 'List' },\n    { value: 'grid', label: 'Grid' },\n    { value: 'board', label: 'Board' },\n  ];`,
           `<FieldSegmentedToggle label="View layout" {items} size={${demo.segmentSize}} bind:value${disabled} />`,
         ];
+      case 'Color picker':
+        return [
+          `let value = $state<ColorSeed | null>(null);${demo.pickerMode === 'harsh' ? `\n  let intensity = $state<HarshIntensity>('${demo.pickerIntensity}');` : ''}`,
+          `<FreebornColorPicker mode="${demo.pickerMode}" bind:value${demo.pickerMode === 'harsh' ? ' bind:intensity' : ''} label="Accent color"${disabled} />`,
+        ];
     }
   }
   const code = $derived.by(() => {
@@ -550,7 +568,10 @@
                 ? 'FieldNavItem'
                 : selected === 'Segmented toggle'
                   ? 'FieldSegmentedToggle, type SegmentedToggleItem'
-                  : 'Field' + (selected === 'Cover light' ? 'CoverLight' : selected);
+                  : selected === 'Color picker'
+                    ? 'FreebornColorPicker, type ColorSeed' +
+                      (demo.pickerMode === 'harsh' ? ', type HarshIntensity' : '')
+                    : 'Field' + (selected === 'Cover light' ? 'CoverLight' : selected);
     return `<script lang="ts">\n  import '@freeborn-labs/field/field.css';\n  import { ${imports} } from '@freeborn-labs/field';${state ? '\n  ' + state : ''}\n<\/script>\n\n${markup}`;
   });
   async function copy() {
@@ -952,6 +973,21 @@
         <small aria-live="polite">
           {segmentItems.find((item) => item.value === demo.viewMode)?.label} view
         </small>
+      {:else if selected === 'Color picker'}
+        <FreebornColorPicker
+          mode={demo.pickerMode}
+          bind:value={demo.pickerValue}
+          bind:intensity={demo.pickerIntensity}
+          label={demo.pickerMode === 'harsh' ? 'Surface tint' : 'Accent color'}
+          disabled={demo.disabled}
+        />
+        <small aria-live="polite">
+          {demo.pickerValue
+            ? `${demo.pickerValue.id} · ${demo.pickerValue.hex}`
+            : demo.pickerMode === 'harsh'
+              ? 'Off (neutral surfaces)'
+              : 'Auto (default accent)'}
+        </small>
       {:else}
         <div class="symbol"><FieldMark name={shape} hover={demo.hover} /></div>
         <small aria-live="polite">{shape}</small>
@@ -1213,9 +1249,29 @@
           {#if canDisable}<FieldSwitch label="Disabled" bind:checked={demo.disabled} />{/if}
         </div>
       </div>
-    {:else if canDisable || ['Progress', 'Mark', 'Badge', 'Tabs'].includes(selected)}
+    {:else if canDisable || ['Progress', 'Mark', 'Badge', 'Tabs', 'Color picker'].includes(selected)}
       <div class="options">
-        {#if selected === 'Segmented toggle'}
+        {#if selected === 'Color picker'}
+          <label class="track-choice">
+            Mode
+            <FieldSelect
+              label="Mode"
+              items={['normal', 'harsh'] as const}
+              bind:value={demo.pickerMode}
+            />
+          </label>
+          {#if demo.pickerMode === 'harsh'}
+            <label class="track-choice">
+              Intensity
+              <FieldSelect
+                label="Intensity"
+                items={['subtle', 'harsh'] as const}
+                bind:value={demo.pickerIntensity}
+              />
+            </label>
+          {/if}
+          <FieldSwitch label="Disabled" bind:checked={demo.disabled} />
+        {:else if selected === 'Segmented toggle'}
           <FieldSlider
             label="Size"
             min={32}

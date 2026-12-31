@@ -51,3 +51,32 @@ export {
   default as FieldSegmentedToggle,
   type SegmentedToggleItem,
 } from './FieldSegmentedToggle.svelte';
+export {
+  default as Coverlight,
+  type CoverlightMediaObject,
+  type CoverlightProps,
+} from './Coverlight.svelte';
+export { default as FreebornColorPicker } from './FreebornColorPicker.svelte';
+export {
+  COLOR_PRESETS,
+  applyThemeToElement,
+  colorSeedFromHex,
+  contrastRatio,
+  ensureContrast,
+  hexToOklch,
+  hueDelta,
+  maxGamutChroma,
+  migrateAppearanceConfig,
+  normalizeHex,
+  oklchToHex,
+  oklchToRgb,
+  relativeLuminance,
+  resolveTheme,
+  rgbToOklch,
+  type AppearanceConfig,
+  type BaseTheme,
+  type ColorSeed,
+  type HarshIntensity,
+  type ResolvedBaseTheme,
+  type ResolvedTheme,
+} from './colorEngine.js';

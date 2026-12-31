@@ -50,9 +50,20 @@
 @media (prefers-reduced-motion: reduce) {
   [data-field],
   [data-field] *,
-  [data-field] *::after {
+  [data-field] *::after,
+  [data-field-theme],
+  [data-theme] {
     transition: none !important;
+    animation-duration: 0.01ms !important;
   }
+}
+
+/* Disable transitions while actively dragging the color engine controls. */
+[data-theme-dragging='true'],
+[data-theme-dragging='true'] *,
+[data-theme-dragging='true'] *::before,
+[data-theme-dragging='true'] *::after {
+  transition: none !important;
 }
 
 /* Keep borders and focus rings on the native element. */
@@ -76,12 +87,13 @@
 }
 
 /* Each theme boundary owns its colors, including nested previews and dialogs. */
-:where([data-field-theme]) {
+:where([data-field-theme]),
+:where([data-theme]) {
   color-scheme: light;
   --field-surface: light-dark(#fff, #101c33);
   --field-ink: light-dark(#112632, #edf4ff);
   --field-secondary: light-dark(#484e56, #b4c5df);
-  --field-mist: light-dark(#e9eff4, #1c304e);
+  --field-mist: light-dark(rgba(233, 239, 244, 0.74), rgba(28, 48, 78, 0.68));
   --field-action: light-dark(#b5e2ff, #245686);
   --field-selection: light-dark(#bbe0fa, #31557e);
   --field-focus: light-dark(#0065a6, #89ccff);
@@ -90,6 +102,14 @@
   --field-divider: light-dark(#cfd4d9, #304767);
   --field-avatar: light-dark(#dfdbff, #47436f);
   --field-track: light-dark(#65727e, #5c7292);
+  --surface-highlight: light-dark(rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.08));
+  --surface-glow: light-dark(rgba(0, 101, 166, 0.08), rgba(137, 204, 255, 0.14));
+  --surface-shadow: light-dark(
+    0 1px 2px rgba(20, 28, 41, 0.06),
+    0 4px 12px rgba(20, 28, 41, 0.04),
+    0 1px 2px rgba(0, 0, 0, 0.4),
+    0 8px 24px rgba(0, 0, 0, 0.28)
+  );
   --ink: var(--field-ink);
   --secondary: var(--field-secondary);
   --focus: var(--field-focus);
@@ -101,14 +121,15 @@
   color-scheme: light dark;
 }
 :where([data-field-theme='Day']),
-:where([data-field-theme='Daylight']) {
+:where([data-field-theme='Daylight']),
+:where([data-theme='daylight']) {
   color-scheme: light;
 }
 :where([data-field-theme='Dusk']) {
   --field-surface: #fff5ec;
   --field-ink: #402536;
   --field-secondary: #714d58;
-  --field-mist: #f5e2db;
+  --field-mist: rgba(245, 226, 219, 0.74);
   --field-action: #ffbf9f;
   --field-selection: #ffcfae;
   --field-focus: #993955;
@@ -116,15 +137,18 @@
   --field-divider: #e6ccc5;
   --field-avatar: #efc9e1;
   --field-track: #886575;
+  --surface-highlight: rgba(255, 255, 255, 0.72);
+  --surface-glow: rgba(153, 57, 85, 0.1);
 }
 :where([data-field-theme='Night']),
-:where([data-field-theme='Midnight']) {
+:where([data-field-theme='Midnight']),
+:where([data-theme='night']) {
   color-scheme: dark;
   --field-surface: #1e1f20;
   --field-canvas: #131314;
   --field-ink: #e3e2e6;
   --field-secondary: #9ca3af;
-  --field-mist: #2a2b2d;
+  --field-mist: rgba(42, 43, 45, 0.68);
   --field-action: #1c3a57;
   --field-selection: #244b73;
   --field-focus: #38bdf8;
@@ -133,14 +157,18 @@
   --field-divider: #333538;
   --field-avatar: #2a2b2d;
   --field-track: #52555a;
+  --surface-highlight: rgba(255, 255, 255, 0.08);
+  --surface-glow: rgba(56, 189, 248, 0.14);
+  --surface-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.28);
 }
-:where([data-field-theme='Nothing']) {
+:where([data-field-theme='Nothing']),
+:where([data-theme='nothing']) {
   color-scheme: dark;
   --field-surface: #09090b;
   --field-canvas: #000000;
   --field-ink: #ffffff;
   --field-secondary: #8e9196;
-  --field-mist: #121214;
+  --field-mist: rgba(18, 18, 20, 0.78);
   --field-action: #0b3b2c;
   --field-selection: #0d4a36;
   --field-focus: #10b981;
@@ -149,9 +177,13 @@
   --field-divider: #1a1a1e;
   --field-avatar: #121214;
   --field-track: #3f3f46;
+  --surface-highlight: rgba(255, 255, 255, 0.1);
+  --surface-glow: rgba(16, 185, 129, 0.18);
+  --surface-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.28);
 }
 @media (prefers-reduced-motion: no-preference) {
-  :where([data-field-theme]) {
+  :where([data-field-theme]),
+  :where([data-theme]) {
     transition:
       background-color 0.28s,
       color 0.28s;

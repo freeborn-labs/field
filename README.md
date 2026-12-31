@@ -58,6 +58,7 @@ Import the shared stylesheet once in your layout or entry point. Field inherits 
 | FieldVideo                 | label, src, aspect, fit, bind:paused, bind:muted, superellipse, native video attributes |
 | FieldDialog                | title, bind:open, children                                                              |
 | FieldThemeSwitcher         | bind:value, label, compact                                                              |
+| FreebornColorPicker        | mode, bind:value, bind:intensity, onPreview, onChange, label, disabled                  |
 | FieldCoverLight            | src, preset, alt, position, height, duration                                            |
 | FieldToast                 | message, bind:open, action, onaction, superellipse                                      |
 | FieldToastStack            | bind:items, layout, position, duration, animation, animationDuration, superellipse      |

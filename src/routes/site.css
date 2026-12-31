@@ -9,92 +9,141 @@ body {
   font:
     16px/1.5 'Inter Variable',
     sans-serif;
-  background: light-dark(#fbfcfd, #131314);
+  background: var(--bg-canvas, light-dark(#fbfcfd, #131314));
   letter-spacing: -0.022em;
 }
 .site {
+  --hero-gutter: clamp(24px, 4vw, 40px);
   --paper: var(--field-surface);
   --mist: var(--field-mist);
   --selection: var(--field-selection);
   --action: var(--field-action);
-  background: light-dark(#fbfcfd, var(--field-canvas, #131314));
+  background: var(--bg-canvas, light-dark(#fbfcfd, var(--field-canvas, #131314)));
 }
 /* Use explicit schemes so compiled light-dark() colors switch with the site. */
 :root[data-site-theme='Day'],
 :root[data-site-theme='Day'] [data-field-theme='System'],
 :root[data-site-theme='Daylight'],
-:root[data-site-theme='Daylight'] [data-field-theme='System'] {
+:root[data-site-theme='Daylight'] [data-field-theme='System'],
+:root[data-theme='daylight'],
+:root[data-theme='daylight'] [data-field-theme='System'] {
   color-scheme: light;
 }
 :root[data-site-theme='Night'],
 :root[data-site-theme='Night'] [data-field-theme='System'],
 :root[data-site-theme='Midnight'],
-:root[data-site-theme='Midnight'] [data-field-theme='System'] {
+:root[data-site-theme='Midnight'] [data-field-theme='System'],
+:root[data-theme='night'],
+:root[data-theme='night'] [data-field-theme='System'] {
   color-scheme: dark;
   --field-surface: #1e1f20;
   --field-canvas: #131314;
   --field-ink: #e3e2e6;
   --field-secondary: #9ca3af;
-  --field-mist: #2a2b2d;
+  --field-mist: rgba(42, 43, 45, 0.72);
   --field-action: #1c3a57;
   --field-selection: #244b73;
   --field-focus: #38bdf8;
   --field-contrast: #131314;
-  --field-border: #333538;
+  --field-border: rgba(255, 255, 255, 0.22);
   --field-divider: #333538;
   --field-avatar: #2a2b2d;
   --field-track: #52555a;
+}
+:root[data-site-theme='Nothing'],
+:root[data-site-theme='Nothing'] [data-field-theme='System'],
+:root[data-theme='nothing'],
+:root[data-theme='nothing'] [data-field-theme='System'] {
+  color-scheme: dark;
+  --field-surface: #09090b;
+  --field-canvas: #000000;
+  --field-ink: #ffffff;
+  --field-secondary: #8e9196;
+  --field-mist: rgba(18, 18, 20, 0.8);
+  --field-action: #0b3b2c;
+  --field-selection: #0d4a36;
+  --field-focus: #10b981;
+  --field-contrast: #000000;
+  --field-border: rgba(255, 255, 255, 0.24);
+  --field-divider: #1a1a1e;
+  --field-avatar: #121214;
+  --field-track: #3f3f46;
 }
 :root[data-site-theme] .site .sky.system [data-light] {
   opacity: 0;
 }
 :root[data-site-theme='Day'] .site .sky.system [data-light='Day'],
 :root[data-site-theme='Daylight'] .site .sky.system [data-light='Day'],
+:root[data-theme='daylight'] .site .sky.system [data-light='Day'],
 :root[data-site-theme='Night'] .site .sky.system [data-light='Night'],
-:root[data-site-theme='Midnight'] .site .sky.system [data-light='Night'] {
+:root[data-site-theme='Midnight'] .site .sky.system [data-light='Night'],
+:root[data-theme='night'] .site .sky.system [data-light='Night'],
+:root[data-site-theme='Nothing'] .site .sky.system [data-light='Nothing'],
+:root[data-theme='nothing'] .site .sky.system [data-light='Nothing'] {
   opacity: 1;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-site-theme]) {
+  :root:not([data-site-theme]):not([data-theme='daylight']) {
     --hero-day-opacity: 0;
     --hero-night-opacity: 1;
+    --hero-top-opacity: 1;
+    --hero-scrim-bg: linear-gradient(to bottom, transparent, oklch(0 0 0 / 0.55));
+    --hero-caption-ink: #f5f5f7;
     --brand-filter: brightness(0) invert(1);
   }
-  :root:not([data-site-theme]),
-  :root:not([data-site-theme]) [data-field-theme='System'] {
+  :root:not([data-site-theme]):not([data-theme]),
+  :root:not([data-site-theme]):not([data-theme]) [data-field-theme='System'] {
     --field-surface: #1e1f20;
     --field-canvas: #131314;
     --field-ink: #e3e2e6;
     --field-secondary: #9ca3af;
-    --field-mist: #2a2b2d;
+    --field-mist: rgba(42, 43, 45, 0.72);
     --field-action: #1c3a57;
     --field-selection: #244b73;
     --field-focus: #38bdf8;
     --field-contrast: #131314;
-    --field-border: #333538;
+    --field-border: rgba(255, 255, 255, 0.22);
     --field-divider: #333538;
     --field-avatar: #2a2b2d;
     --field-track: #52555a;
   }
 }
 :root[data-site-theme='Day'],
-:root[data-site-theme='Daylight'] {
+:root[data-site-theme='Daylight'],
+:root[data-theme='daylight'] {
   --hero-day-opacity: 1;
   --hero-night-opacity: 0;
+  --hero-top-opacity: 0.34;
+  --hero-scrim-bg: linear-gradient(to bottom, transparent, oklch(1 0 0 / 0.62));
+  --hero-caption-ink: var(--text-primary, var(--field-ink, #10151b));
+  --brand-filter: none;
 }
 :root[data-site-theme='Night'],
-:root[data-site-theme='Midnight'] {
+:root[data-site-theme='Midnight'],
+:root[data-theme='night'] {
   --hero-day-opacity: 0;
   --hero-night-opacity: 1;
+  --hero-top-opacity: 1;
+  --hero-night-filter: url('#hero-midnight-tone');
+  --hero-scrim-bg: linear-gradient(to bottom, transparent, oklch(0 0 0 / 0.55));
+  --hero-caption-ink: #f5f5f7;
+  --brand-filter: brightness(0) invert(1);
+}
+:root[data-site-theme='Nothing'],
+:root[data-theme='nothing'] {
+  --hero-day-opacity: 0;
+  --hero-night-opacity: 1;
+  --hero-top-opacity: 1;
+  --hero-night-filter: url('#hero-midnight-tone') contrast(1.18) brightness(0.76) saturate(0.84);
+  --hero-scrim-bg: linear-gradient(to bottom, transparent, oklch(0 0 0 / 0.68));
+  --hero-caption-ink: #ffffff;
   --brand-filter: brightness(0) invert(1);
 }
 .brand img {
   filter: var(--brand-filter, none);
 }
-.hero header,
-.hero .intro,
 .hero .caption {
-  text-shadow: 0 1px 5px light-dark(transparent, #07193199);
+  text-shadow: 0 1px 4px light-dark(transparent, oklch(0 0 0 / 0.45));
 }
 a,
 button {
@@ -133,7 +182,7 @@ button:disabled {
   height: 100vh;
   height: 100dvh;
   min-height: 360px;
-  background: var(--field-surface);
+  background: var(--bg-canvas, var(--field-canvas, var(--field-surface)));
 }
 .hero-art {
   position: absolute;
@@ -141,7 +190,31 @@ button:disabled {
   z-index: -1;
   isolation: isolate;
   pointer-events: none;
-  background: transparent;
+  background: var(--bg-canvas, var(--field-canvas, var(--field-surface)));
+}
+/* Seamless top-down sky fade into Night (#131314), Nothing (#000), or Harsh-tinted canvas. */
+.hero-art::before,
+.hero-art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.hero-art::before {
+  background: linear-gradient(
+    to bottom,
+    var(--bg-canvas, var(--field-canvas, var(--field-surface))) 0%,
+    transparent 52%
+  );
+  opacity: var(--hero-top-opacity, light-dark(0.34, 1));
+}
+/* Feathered harsh-accent harmonization over the cover without muddying grass or glass. */
+.hero-art::after {
+  background: var(--accent-harsh, transparent);
+  mix-blend-mode: soft-light;
+  opacity: 0.16;
+  mask-image: linear-gradient(to bottom, black 0%, rgba(0, 0, 0, 0.65) 58%, transparent 100%);
 }
 .landscape {
   position: absolute;
@@ -155,7 +228,7 @@ button:disabled {
   opacity: var(--hero-day-opacity, 1);
 }
 .landscape[data-hero-light='Night'] {
-  filter: url('#hero-midnight-tone');
+  filter: var(--hero-night-filter, url('#hero-midnight-tone'));
   opacity: var(--hero-night-opacity, 0);
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -172,20 +245,35 @@ footer,
   align-items: center;
   gap: 14px;
 }
-header,
-.caption {
-  position: absolute;
-  inset: 3% 4.5% auto;
+header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 20;
+  height: 60px;
+  padding-inline: var(--hero-gutter);
+  border-bottom: 1px solid transparent;
+  transition:
+    background-color 0.24s ease,
+    border-color 0.24s ease,
+    backdrop-filter 0.24s ease;
+}
+header.scrolled {
+  background: var(--field-mist);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom-color: var(--border-subtle, var(--field-divider));
 }
 .brand {
-  font-size: clamp(18px, 1.5vw, 26px);
+  font-size: clamp(18px, 1.5vw, 24px);
   font-weight: 550;
   letter-spacing: -0.045em;
+  line-height: 1;
 }
 
 nav {
   margin-left: auto;
   display: flex;
+  align-items: center;
   gap: 3vw;
   font-weight: 500;
 }
@@ -200,9 +288,12 @@ footer a:hover,
 }
 .intro {
   position: absolute;
-  left: 7%;
+  left: 0;
+  right: 0;
   top: 43%;
   transform: translateY(-50%);
+  padding-inline: var(--hero-gutter);
+  color: var(--text-primary, var(--field-ink));
 }
 h1,
 h2,
@@ -216,12 +307,14 @@ h1 {
   letter-spacing: -0.085em;
   line-height: 1.05;
   margin-left: -0.065em;
+  color: var(--text-primary, var(--field-ink));
 }
 .intro p {
   font-size: clamp(17px, 1.56vw, 30px);
   letter-spacing: -0.036em;
   margin: min(1vw, 2dvh) 0 min(2vw, 4dvh);
   font-weight: 400;
+  color: var(--text-primary, var(--field-ink));
 }
 .pill {
   border-radius: 100px;
@@ -230,29 +323,42 @@ h1 {
   font-weight: 520;
   transition:
     transform 0.16s,
-    filter 0.16s;
+    filter 0.16s,
+    border-color 0.16s;
   gap: 16px;
 }
 .pill:hover {
-  filter: brightness(0.93);
+  filter: brightness(0.95);
 }
 .pill:active {
   transform: scale(0.97);
 }
+/* Accent-aware hero CTA with crisp glass fallback in monochrome themes. */
 .dark {
   text-shadow: none;
-  background: light-dark(#122935, #e3e2e6);
-  color: light-dark(white, #131314);
   min-height: 50px;
+  padding: 0 24px;
+  background: var(--accent-solid, var(--field-mist));
+  color: var(--on-accent, var(--text-primary, var(--field-ink)));
+  border: 1px solid var(--accent-solid, var(--border-strong, var(--field-border)));
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 1px 2px oklch(0 0 0 / 0.14);
+}
+.dark:hover {
+  filter: brightness(1.06);
+  border-color: var(--accent-solid, var(--text-primary, var(--field-ink)));
 }
 .caption {
+  position: absolute;
   inset: auto 0 0;
-  padding: min(5vw, 9dvh) 4.5% max(10px, min(1.7vw, 3dvh), env(safe-area-inset-bottom));
-  color: white;
-  background: linear-gradient(
-    transparent,
-    light-dark(#081f17b0, transparent) 76%,
-    light-dark(#081f17c9, transparent)
+  min-height: 96px;
+  align-items: flex-end;
+  padding: 36px var(--hero-gutter) max(14px, min(1.7vw, 3dvh), env(safe-area-inset-bottom));
+  color: var(--hero-caption-ink, light-dark(var(--text-primary, #10151b), #f5f5f7));
+  background: var(
+    --hero-scrim-bg,
+    linear-gradient(to bottom, transparent, light-dark(oklch(1 0 0 / 0.62), oklch(0 0 0 / 0.55)))
   );
   font-size: 15px;
 }
@@ -293,10 +399,10 @@ small {
   color: var(--secondary);
   font-size: 14px;
 }
-/* Keep the entire sculpture on narrow screens. Extend only the sky above it. */
+/* Keep the entire sculpture on narrow screens while blending the upper sky into the active canvas. */
 @media (max-aspect-ratio: 3/2) {
   .hero-art {
-    background: #d5eaff url(/meadow.webp) top center / 100% 310% no-repeat;
+    background: var(--bg-canvas, var(--field-canvas, var(--field-surface)));
   }
   .landscape {
     height: min(100%, 83vw);
@@ -317,16 +423,12 @@ small {
     margin-left: auto;
   }
   header {
-    gap: 4px;
+    gap: 8px;
   }
   .menu {
     order: 1;
     display: flex;
     width: 44px;
-  }
-  header {
-    z-index: 2;
-    top: 12px;
   }
   nav {
     display: none;
@@ -334,9 +436,10 @@ small {
   nav.open {
     display: grid;
     position: absolute;
-    top: 55px;
-    right: 0;
+    top: 60px;
+    right: var(--hero-gutter);
     background: var(--field-surface);
+    border: 1px solid var(--border-subtle, var(--field-divider));
     border-radius: 20px;
     padding: 15px 32px;
     gap: 4px;
@@ -345,12 +448,9 @@ small {
   .intro p {
     max-width: 270px;
   }
-  .intro {
-    left: 6%;
-  }
   .caption {
     font-size: 13px;
-    gap: 4px;
+    gap: 8px;
   }
   main,
   footer {
@@ -381,11 +481,8 @@ small {
   }
 }
 @media (max-height: 580px) {
-  header {
-    top: 4px;
-  }
   .intro {
-    top: 43%;
+    top: 46%;
   }
   h1 {
     font-size: 60px;
@@ -396,11 +493,13 @@ small {
   }
   .dark {
     min-height: 44px;
-    padding: 0 14px;
+    padding: 0 16px;
     font-size: 14px;
   }
   .caption {
-    padding-bottom: 4px;
+    min-height: 76px;
+    padding-top: 24px;
+    padding-bottom: 10px;
   }
 }
 /* Keep scrolling native. The hero and section headings follow viewport progress. */

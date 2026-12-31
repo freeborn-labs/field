@@ -13,10 +13,13 @@
   import Examples from '../lib/Examples.svelte';
   import tokens from '../lib/tokens.json';
   let theme = $state<FieldTheme>('System');
+  let scrolled = $state(false);
   onMount(() => {
     const saved = document.documentElement.dataset.siteTheme;
     if (saved === 'Day' || saved === 'Daylight') theme = 'Day';
     else if (saved === 'Night' || saved === 'Midnight') theme = 'Night';
+    else if (saved === 'Nothing') theme = 'Nothing';
+    scrolled = window.scrollY > 12;
   });
   function chooseTheme(value: FieldTheme) {
     theme = value;
@@ -47,6 +50,7 @@
   />
 </svelte:head>
 <svelte:window
+  onscroll={() => (scrolled = window.scrollY > 12)}
   onkeydown={(e) => {
     if (e.key === 'Escape' && open) {
       open = false;
@@ -76,7 +80,7 @@
         alt=""
       />
     </div>
-    <header>
+    <header class={{ scrolled }}>
       <a href="#top" class="brand" onclick={() => (open = false)}>
         <img src="/field.svg" alt="" width="39" />Freeborn Field
       </a>
