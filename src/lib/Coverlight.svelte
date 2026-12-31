@@ -83,11 +83,12 @@
       <div class="coverlight-ambient-glow" aria-hidden="true"></div>
     {/if}
 
+    <div class="coverlight-grade-overlay" aria-hidden="true"></div>
     <div class="coverlight-directional-scrim" aria-hidden="true"></div>
-    {#if bleedTop}
+    {#if bleedTop && variant === 'hero'}
       <div class="coverlight-bleed-top" aria-hidden="true"></div>
     {/if}
-    {#if bleedBottom}
+    {#if bleedBottom && variant === 'hero'}
       <div class="coverlight-bleed-bottom" aria-hidden="true"></div>
     {/if}
     {#if harshTint !== 'none'}
@@ -121,12 +122,14 @@
     --cover-bottom-stop: 36%;
     --cover-glow-alpha: 0.9;
     --cover-scrim-alpha: 0.48;
-    --cover-harsh-opacity: 0.14;
+    --cover-harsh-opacity: 0.18;
     --cover-canvas: var(--bg-canvas, var(--field-canvas, var(--field-surface, #131314)));
     --cover-day-opacity: 1;
     --cover-dark-opacity: 0;
     --cover-single-filter: none;
-    --cover-dark-filter: contrast(1.12) brightness(0.72) saturate(0.88);
+    --cover-dark-filter: brightness(0.42) contrast(1.18) saturate(0.72);
+    --cover-grade-bg: transparent;
+    --cover-grade-blend: multiply;
     --cover-top-color: var(--cover-canvas);
     --cover-scrim-color: light-dark(
       color-mix(in oklch, var(--cover-canvas) 82%, transparent),
@@ -149,9 +152,11 @@
   }
   .variant-banner {
     min-height: clamp(220px, 34vw, 400px);
+    border: 1px solid var(--border-subtle, transparent);
   }
   .variant-ambient {
     min-height: clamp(160px, 24vw, 320px);
+    border: 1px solid var(--border-subtle, transparent);
   }
 
   .atmo-clean {
@@ -177,7 +182,7 @@
     --cover-harsh-opacity: 0;
   }
   .coverlight[data-harsh-tint='auto'] {
-    --cover-harsh-opacity: 0.14;
+    --cover-harsh-opacity: 0.18;
   }
   .coverlight[data-harsh-tint='strong'] {
     --cover-harsh-opacity: 0.24;
@@ -193,7 +198,9 @@
       .coverlight {
       --cover-day-opacity: 0;
       --cover-dark-opacity: 1;
-      --cover-single-filter: contrast(1.12) brightness(0.72) saturate(0.88);
+      --cover-single-filter: brightness(0.42) contrast(1.18) saturate(0.72);
+      --cover-grade-bg: oklch(0.16 0.015 250 / 0.35);
+      --cover-grade-blend: multiply;
     }
   }
   :global([data-theme='daylight']) .coverlight,
@@ -204,6 +211,8 @@
     --cover-day-opacity: 1;
     --cover-dark-opacity: 0;
     --cover-single-filter: none;
+    --cover-grade-bg: transparent;
+    --cover-grade-blend: multiply;
   }
   :global([data-theme='night']) .coverlight,
   :global([data-site-theme='Night']) .coverlight,
@@ -212,8 +221,10 @@
   :global([data-field-theme='Midnight']) .coverlight {
     --cover-day-opacity: 0;
     --cover-dark-opacity: 1;
-    --cover-dark-filter: contrast(1.12) brightness(0.72) saturate(0.88);
-    --cover-single-filter: contrast(1.12) brightness(0.72) saturate(0.88);
+    --cover-dark-filter: brightness(0.42) contrast(1.18) saturate(0.72);
+    --cover-single-filter: brightness(0.42) contrast(1.18) saturate(0.72);
+    --cover-grade-bg: oklch(0.16 0.015 250 / 0.35);
+    --cover-grade-blend: multiply;
   }
   :global([data-theme='nothing']) .coverlight,
   :global([data-site-theme='Nothing']) .coverlight,
@@ -221,8 +232,15 @@
     --cover-day-opacity: 0;
     --cover-dark-opacity: 1;
     --cover-top-color: #000000;
-    --cover-dark-filter: contrast(1.22) brightness(0.54) saturate(0.75);
-    --cover-single-filter: contrast(1.22) brightness(0.54) saturate(0.75);
+    --cover-dark-filter: brightness(0.28) contrast(1.32) saturate(0.45);
+    --cover-single-filter: brightness(0.28) contrast(1.32) saturate(0.45);
+    --cover-grade-bg: linear-gradient(
+      to bottom,
+      oklch(0 0 0 / 0.45) 0%,
+      oklch(0 0 0 / 0.25) 50%,
+      oklch(0 0 0 / 0.65) 100%
+    );
+    --cover-grade-blend: normal;
   }
 
   .coverlight-backdrop {
@@ -274,6 +292,13 @@
         var(--surface-glow, transparent) 0%,
         transparent 72%
       );
+  }
+
+  .coverlight-grade-overlay {
+    position: absolute;
+    inset: 0;
+    background: var(--cover-grade-bg);
+    mix-blend-mode: var(--cover-grade-blend);
   }
 
   /* Directional scrim protects foreground text based on contentAlign. */

@@ -1130,7 +1130,6 @@
             () => demo.compactTheme,
             (checked) => {
               demo.compactTheme = checked;
-              if (checked && demo.preset === 'Dusk') demo.preset = 'System';
             }
           }
         />

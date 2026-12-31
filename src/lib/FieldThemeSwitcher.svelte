@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Sun, Sunset, Moon, Monitor, Square } from '@lucide/svelte';
+  import { Sun, Moon, Monitor, Square } from '@lucide/svelte';
   import { fieldThemes, type FieldTheme } from './FieldCoverLight.svelte';
   import FieldSegmentedToggle from './FieldSegmentedToggle.svelte';
   let {
@@ -7,15 +7,14 @@
     label = 'Theme',
     compact = false,
   }: { value?: FieldTheme; label?: string; compact?: boolean } = $props();
-  const icons = { System: Monitor, Day: Sun, Dusk: Sunset, Night: Moon, Nothing: Square };
+  const icons = { System: Monitor, Day: Sun, Night: Moon, Nothing: Square };
   const labels = {
     System: 'Follow system',
     Day: 'Day',
-    Dusk: 'Dusk',
     Night: 'Night',
     Nothing: 'Nothing',
   };
-  const shortModes: readonly FieldTheme[] = ['Day', 'System', 'Night'];
+  const shortModes: readonly FieldTheme[] = ['System', 'Day', 'Night', 'Nothing'];
   const compactItems = shortModes.map((preset) => ({
     value: preset,
     label: labels[preset],
@@ -48,30 +47,32 @@
     position: relative;
     isolation: isolate;
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     padding: 4px;
-    background: var(--mist);
+    background: var(--bg-surface-1, var(--mist));
+    border: 1px solid var(--border-subtle, transparent);
     border-radius: 26px;
   }
   span {
     position: absolute;
     inset: 4px auto 4px 4px;
-    width: calc((100% - 8px) / 5);
+    width: calc((100% - 8px) / 4);
     border-radius: 22px;
-    background: var(--selection);
+    background: var(--bg-surface-2, var(--selection));
+    border: 1px solid var(--border-strong, transparent);
     z-index: -1;
   }
   button {
     border-radius: 22px;
-    color: var(--secondary);
+    color: var(--text-secondary, var(--secondary));
     font-size: 15px;
   }
   button[aria-pressed='true'] {
-    color: var(--ink);
+    color: var(--text-primary, var(--ink));
     font-weight: 600;
   }
   button:hover {
-    color: var(--ink);
+    color: var(--text-primary, var(--ink));
   }
   button:focus-visible {
     outline-offset: -3px;
@@ -94,7 +95,8 @@
     span {
       transition:
         transform 0.34s cubic-bezier(0.22, 0.8, 0.28, 1),
-        background-color 0.28s;
+        background-color 0.28s,
+        border-color 0.28s;
     }
     div,
     button {

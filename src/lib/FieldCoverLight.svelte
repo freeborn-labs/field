@@ -1,5 +1,5 @@
 <script module lang="ts">
-  export const coverPresets = ['Day', 'Dusk', 'Night', 'Nothing'] as const;
+  export const coverPresets = ['Day', 'Night', 'Nothing'] as const;
   export const fieldThemes = ['System', ...coverPresets] as const;
   export type FieldTheme = (typeof fieldThemes)[number];
   export type CoverPreset = (typeof coverPresets)[number];
@@ -12,7 +12,6 @@
 </script>
 
 <script lang="ts">
-  import FieldMidnightFilter from './FieldMidnightFilter.svelte';
   let {
     src,
     preset = 'System',
@@ -29,8 +28,6 @@
     duration?: number;
   } = $props();
 
-  const id = $props.id();
-  const filterId = 'midnight-tone-' + id;
   const image = $derived('url(' + JSON.stringify(src) + ')');
   const active = $derived(normalizePreset(preset));
 </script>
@@ -45,67 +42,61 @@
   aria-hidden={!alt}
   style:--fade={Math.max(0, duration) + 'ms'}
 >
-  <FieldMidnightFilter id={filterId} />
   {#each coverPresets as light}
     <div
       class="light"
       data-light={light}
       style:background-image={image}
       style:background-position={position}
-      style:filter={light === 'Night'
-        ? 'url(#' + filterId + ')'
-        : light === 'Nothing'
-          ? 'url(#' + filterId + ') contrast(1.18) brightness(0.76) saturate(0.84)'
-          : undefined}
       style:opacity={active === 'System' ? undefined : active === light ? 1 : 0}
     ></div>
   {/each}
+  <div class="grade-overlay" aria-hidden="true"></div>
+  <div class="harsh-overlay" aria-hidden="true"></div>
 </div>
 
 <style>
   .sky {
+    --sky-grade-bg: transparent;
+    --sky-grade-blend: multiply;
     position: relative;
     display: grid;
     width: 100%;
     isolation: isolate;
     overflow: hidden;
+    border: 1px solid var(--border-subtle, transparent);
     background: var(--bg-canvas, var(--field-canvas, var(--field-surface, transparent)));
   }
-  .sky::before,
-  .sky::after {
-    content: '';
+  .grade-overlay,
+  .harsh-overlay {
     grid-area: 1 / 1;
     position: relative;
     z-index: 1;
     pointer-events: none;
   }
-  /* Top-down atmospheric fade blending upper sky seamlessly into the active canvas. */
-  .sky::before {
-    background: linear-gradient(
-      to bottom,
-      var(--cover-top-color, var(--bg-canvas, var(--field-canvas, var(--field-surface)))) 0%,
-      transparent 52%
-    );
-    opacity: var(--cover-top-opacity, light-dark(0.32, 1));
+  .grade-overlay {
+    background: var(--sky-grade-bg);
+    mix-blend-mode: var(--sky-grade-blend);
   }
   /* Feathered harsh-accent harmonization without muddying glass or grass highlights. */
-  .sky::after {
+  .harsh-overlay {
     background: var(--accent-harsh, transparent);
     mix-blend-mode: soft-light;
-    opacity: 0.16;
-    mask-image: linear-gradient(to bottom, black 0%, rgba(0, 0, 0, 0.65) 58%, transparent 100%);
-  }
-  .sky[data-cover-preset='Day'] {
-    --cover-top-color: var(--bg-canvas, var(--field-surface, #fbfcfd));
-    --cover-top-opacity: 0.28;
+    opacity: 0.18;
+    mask-image: linear-gradient(to bottom, black 0%, rgba(0, 0, 0, 0.7) 58%, transparent 100%);
   }
   .sky[data-cover-preset='Night'] {
-    --cover-top-color: var(--bg-canvas, var(--field-canvas, #131314));
-    --cover-top-opacity: 1;
+    --sky-grade-bg: oklch(0.16 0.015 250 / 0.35);
+    --sky-grade-blend: multiply;
   }
   .sky[data-cover-preset='Nothing'] {
-    --cover-top-color: #000000;
-    --cover-top-opacity: 1;
+    --sky-grade-bg: linear-gradient(
+      to bottom,
+      oklch(0 0 0 / 0.45) 0%,
+      oklch(0 0 0 / 0.25) 50%,
+      oklch(0 0 0 / 0.65) 100%
+    );
+    --sky-grade-blend: normal;
   }
   .system .light {
     opacity: 0;
@@ -114,6 +105,10 @@
     opacity: 1;
   }
   @media (prefers-color-scheme: dark) {
+    .system {
+      --sky-grade-bg: oklch(0.16 0.015 250 / 0.35);
+      --sky-grade-blend: multiply;
+    }
     .system [data-light='Day'] {
       opacity: 0;
     }
@@ -126,8 +121,14 @@
     background-size: cover;
     background-repeat: no-repeat;
   }
-  .light[data-light='Dusk'] {
-    filter: sepia(0.45) hue-rotate(305deg) saturate(1.45) contrast(1.06);
+  .light[data-light='Day'] {
+    filter: none;
+  }
+  .light[data-light='Night'] {
+    filter: brightness(0.42) contrast(1.18) saturate(0.72);
+  }
+  .light[data-light='Nothing'] {
+    filter: brightness(0.28) contrast(1.32) saturate(0.45);
   }
   @media (prefers-reduced-motion: no-preference) {
     .light {
