@@ -31,7 +31,7 @@
     "@lucide/svelte": "1.96.0"
   },
   "packageManager": "pnpm@10.34.10",
-  "version": "0.24.1",
+  "version": "0.25.0",
   "description": "Freeborn Field components, shapes and design tokens for Svelte 5",
   "repository": {
     "type": "git",
@@ -43,6 +43,10 @@
     "dist/types/Field*.d.svelte.ts",
     "dist/src/FreebornColorPicker.svelte",
     "dist/types/FreebornColorPicker.d.svelte.ts",
+    "dist/src/Strand.svelte",
+    "dist/types/Strand.d.svelte.ts",
+    "dist/src/Stasis.svelte",
+    "dist/types/Stasis.d.svelte.ts",
     "dist/src/colorEngine.js",
     "dist/types/colorEngine.d.ts",
     "dist/src/index.js",

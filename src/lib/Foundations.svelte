@@ -8,7 +8,13 @@
   import FieldSlider from './FieldSlider.svelte';
   import FieldSwitch from './FieldSwitch.svelte';
   import FreebornColorPicker from './FreebornColorPicker.svelte';
+  import Strand from './Strand.svelte';
+  import Stasis, { type StasisState } from './Stasis.svelte';
   import type { BaseTheme, ColorSeed, HarshIntensity } from './colorEngine.js';
+
+  let strandTension = $state(55);
+  let stasisSharpness = $state(65);
+  let stasisState = $state<StasisState>('locked');
 
   interface Props {
     baseTheme?: BaseTheme;
@@ -223,6 +229,39 @@
 <div class="adjust">
   <FieldSlider label="Adjust the shapes" bind:value={amount} />
 </div>
+<div class="kinetic-grid">
+  <article class="kinetic-card">
+    <div class="kinetic-head">
+      <h3>Strand</h3>
+      <p>Pluck and tighten interlaced filaments across the frame.</p>
+    </div>
+    <Strand tension={strandTension / 100} />
+    <FieldSlider label="Tension" bind:value={strandTension} min={0} max={100} fullWidth />
+  </article>
+
+  <article class="kinetic-card">
+    <div class="kinetic-head">
+      <h3>Stasis</h3>
+      <p>Crystallize sharp facets into stillness, then fracture on contact.</p>
+    </div>
+    <Stasis sharpness={stasisSharpness / 100} state={stasisState} />
+    <div class="stasis-controls">
+      <FieldSlider label="Sharpness" bind:value={stasisSharpness} min={0} max={100} fullWidth />
+      <div class="stasis-states" role="group" aria-label="Crystal state">
+        {#each ['locked', 'forming', 'shattered'] as s}
+          <button
+            type="button"
+            class={['stasis-btn', { active: stasisState === s }]}
+            onclick={() => (stasisState = s as StasisState)}
+          >
+            {s[0].toUpperCase() + s.slice(1)}
+          </button>
+        {/each}
+      </div>
+    </div>
+  </article>
+</div>
+
 <details>
   <summary>Color tokens</summary>
   <div class="swatches">
@@ -318,6 +357,61 @@
     height: 10px;
     border-radius: 999px;
     border: 1px solid var(--border-strong, var(--field-border));
+  }
+  .kinetic-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+    margin: 28px 0;
+  }
+  .kinetic-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 18px;
+    border-radius: 20px;
+    background: var(--bg-surface-1, var(--field-surface));
+    border: 1px solid var(--border-subtle, var(--field-divider));
+  }
+  .kinetic-head h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-primary, var(--field-ink));
+  }
+  .kinetic-head p {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: var(--text-secondary, var(--field-secondary));
+  }
+  .stasis-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .stasis-states {
+    display: inline-flex;
+    align-self: flex-start;
+    gap: 4px;
+    padding: 3px;
+    border-radius: 999px;
+    background: var(--bg-canvas, transparent);
+    border: 1px solid var(--border-subtle, var(--field-divider));
+  }
+  .stasis-btn {
+    min-height: 28px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text-secondary, var(--field-secondary));
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .stasis-btn.active {
+    background: var(--bg-surface-2, var(--field-selection));
+    color: var(--text-primary, var(--field-ink));
   }
   .intensity-pill {
     display: inline-grid;
