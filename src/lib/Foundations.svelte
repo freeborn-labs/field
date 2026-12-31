@@ -120,8 +120,26 @@
         label="Mono controls"
         bind:checked={() => monoControlsOnHarsh, (v) => onMonoControlsChange?.(v)}
       />
-      <FieldSwitch label="Superellipse" bind:checked={superellipse} />
-      <FieldSwitch label="Circlify" bind:checked={circlify} />
+      <FieldSwitch
+        label="Superellipse"
+        bind:checked={
+          () => superellipse,
+          (v) => {
+            superellipse = v;
+            if (v) circlify = false;
+          }
+        }
+      />
+      <FieldSwitch
+        label="Circlify"
+        bind:checked={
+          () => circlify,
+          (v) => {
+            circlify = v;
+            if (v) superellipse = false;
+          }
+        }
+      />
       {#if hasCustomAppearance}
         <button
           type="button"
