@@ -355,9 +355,9 @@
   }
 
   function setFromPadEvent(event: PointerEvent, previewOnly: boolean) {
-    const canvas = canvasEl;
-    if (!canvas) return;
-    const rect = canvas.getBoundingClientRect();
+    const target = event.currentTarget as HTMLElement | null;
+    const rect = (target ?? canvasEl)?.getBoundingClientRect();
+    if (!rect || rect.width === 0 || rect.height === 0) return;
     const nx = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
     const ny = Math.min(1, Math.max(0, (event.clientY - rect.top) / rect.height));
     const nextL = Math.min(0.99, Math.max(0.01, 1 - ny));

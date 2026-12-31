@@ -15,6 +15,7 @@
     type HarshIntensity,
   } from '../lib/colorEngine';
   import Foundations from '../lib/Foundations.svelte';
+  import FieldThemeSwitcher, { type FieldTheme } from '../lib/FieldThemeSwitcher.svelte';
   import Playground from '../lib/Playground.svelte';
   import Examples from '../lib/Examples.svelte';
   import tokens from '../lib/tokens.json';
@@ -45,6 +46,23 @@
   });
 
   const resolvedTheme = $derived(resolveTheme(activeConfig, systemDark));
+
+  let headerTheme = $derived<FieldTheme>(
+    appearance.baseTheme === 'system'
+      ? 'System'
+      : appearance.baseTheme === 'daylight'
+        ? 'Day'
+        : appearance.baseTheme === 'night'
+          ? 'Night'
+          : 'Nothing',
+  );
+
+  function setHeaderTheme(next: FieldTheme) {
+    if (next === 'System') setBaseTheme('system');
+    else if (next === 'Day') setBaseTheme('daylight');
+    else if (next === 'Night') setBaseTheme('night');
+    else setBaseTheme('nothing');
+  }
 
   const hasCustomAppearance = $derived(
     appearance.baseTheme !== 'system' ||
@@ -200,6 +218,13 @@
           <a href={'#' + name.toLowerCase()} onclick={() => (open = false)}>{name}</a>
         {/each}
         <a href={repo}>GitHub <ArrowUpRight size={17} /></a>
+        <div class="nav-theme-wrap">
+          <FieldThemeSwitcher
+            compact
+            label="Theme"
+            bind:value={() => headerTheme, setHeaderTheme}
+          />
+        </div>
       </nav>
     </header>
 

@@ -86,13 +86,23 @@
   }
 }
 
-/* Live site-wide shape toggles */
+/* Live site-wide shape toggles across all components */
 :root[data-superellipse='off'] [data-field-curve] {
   corner-shape: round !important;
   mask-image: none !important;
   border-radius: var(--field-corner, calc(var(--field-radius, 16px) * 0.5));
 }
-:root[data-circlify='on'] [data-field-curve] {
+:root[data-circlify='on']
+  :is(
+    [data-field-curve],
+    button[data-field],
+    [data-field] button,
+    [data-field] input:not([type='range']),
+    [data-field] select,
+    [data-field] .toast,
+    [data-field] .badge,
+    [data-field] .chip
+  ) {
   corner-shape: round !important;
   mask-image: none !important;
   border-radius: 9999px !important;
@@ -102,20 +112,21 @@
 :where([data-field-theme]),
 :where([data-theme]) {
   color-scheme: light;
-  --field-surface: light-dark(#fff, #101c33);
-  --field-ink: light-dark(#112632, #edf4ff);
-  --field-secondary: light-dark(#484e56, #b4c5df);
-  --field-mist: light-dark(rgba(233, 239, 244, 0.74), rgba(28, 48, 78, 0.68));
-  --field-action: light-dark(#b5e2ff, #245686);
-  --field-selection: light-dark(#bbe0fa, #31557e);
-  --field-focus: light-dark(#0065a6, #89ccff);
-  --field-contrast: light-dark(#fff, #0c1b31);
-  --field-border: light-dark(#8998a6, #758dab);
-  --field-divider: light-dark(#cfd4d9, #304767);
-  --field-avatar: light-dark(#dfdbff, #47436f);
-  --field-track: light-dark(#65727e, #5c7292);
+  --field-surface: light-dark(#fff, #1e1f20);
+  --field-canvas: light-dark(#fbfcfd, #131314);
+  --field-ink: light-dark(#112632, #e3e2e6);
+  --field-secondary: light-dark(#484e56, #9ca3af);
+  --field-mist: light-dark(rgba(233, 239, 244, 0.74), rgba(42, 43, 45, 0.72));
+  --field-action: light-dark(#b5e2ff, #1c3a57);
+  --field-selection: light-dark(#bbe0fa, #244b73);
+  --field-focus: light-dark(#0065a6, #38bdf8);
+  --field-contrast: light-dark(#fff, #131314);
+  --field-border: light-dark(#8998a6, #333538);
+  --field-divider: light-dark(#cfd4d9, #333538);
+  --field-avatar: light-dark(#dfdbff, #2a2b2d);
+  --field-track: light-dark(#65727e, #52555a);
   --surface-highlight: light-dark(rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.08));
-  --surface-glow: light-dark(rgba(0, 101, 166, 0.08), rgba(137, 204, 255, 0.14));
+  --surface-glow: light-dark(rgba(0, 101, 166, 0.08), rgba(56, 189, 248, 0.14));
   --surface-shadow: light-dark(
     0 1px 2px rgba(20, 28, 41, 0.06),
     0 4px 12px rgba(20, 28, 41, 0.04),

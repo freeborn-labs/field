@@ -939,9 +939,9 @@
     background: var(--video-surface);
     box-shadow: 0 3px 18px #07173329;
     border-radius: 18px;
-    bottom: 12px;
-    right: 12px;
-    left: 12px;
+    bottom: 6px;
+    right: 10px;
+    left: 10px;
     padding: 0 10px;
   }
   .bar {
@@ -1013,15 +1013,15 @@
   }
   .sheet {
     position: absolute;
-    right: 14px;
-    bottom: calc(var(--button-size) + 54px);
-    width: min(236px, 100% - 28px);
-    max-height: calc(100% - var(--button-size) - 64px);
+    right: 12px;
+    bottom: calc(var(--button-size) + 42px);
+    width: min(236px, 100% - 24px);
+    max-height: calc(100% - var(--button-size) - 54px);
     display: flex;
     flex-direction: column;
     background: var(--video-surface);
     box-shadow: 0 6px 24px #07173333;
-    --field-mist: var(--video-menu, #1c304e);
+    --field-mist: var(--video-menu, #2a2b2d);
     border-radius: 16px;
     font-size: 13px;
     overflow: hidden;
@@ -1047,7 +1047,7 @@
   .heading {
     padding-left: 12px;
     padding-right: 4px;
-    border-bottom: 1px solid var(--field-divider, #304767);
+    border-bottom: 1px solid var(--field-divider, #333538);
   }
   .heading button {
     min-height: 36px;
@@ -1087,7 +1087,7 @@
     font: inherit;
     border: none;
     border-radius: 12px;
-    background: var(--field-selection, #31557e);
+    background: var(--field-selection, #2a2b2d);
     color: var(--video-ink);
     padding: 6px;
     max-width: 62%;
