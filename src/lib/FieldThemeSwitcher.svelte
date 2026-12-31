@@ -53,8 +53,8 @@
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     padding: 4px;
-    background: var(--bg-surface-1, var(--mist));
-    border: 1px solid var(--border-subtle, transparent);
+    background: var(--mist);
+    border: 1px solid color-mix(in srgb, var(--field-divider, transparent) 55%, transparent);
     border-radius: 26px;
   }
   span {
@@ -62,21 +62,21 @@
     inset: 4px auto 4px 4px;
     width: calc((100% - 8px) / 4);
     border-radius: 22px;
-    background: var(--bg-surface-2, var(--selection));
-    border: 1px solid var(--border-strong, transparent);
+    background: var(--selection);
+    border: 1px solid color-mix(in srgb, var(--field-border, transparent) 45%, transparent);
     z-index: -1;
   }
   button {
     border-radius: 22px;
-    color: var(--text-secondary, var(--secondary));
+    color: var(--secondary);
     font-size: 15px;
   }
   button[aria-pressed='true'] {
-    color: var(--text-primary, var(--ink));
+    color: var(--ink);
     font-weight: 600;
   }
   button:hover {
-    color: var(--text-primary, var(--ink));
+    color: var(--ink);
   }
   button:focus-visible {
     outline-offset: -3px;
