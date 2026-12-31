@@ -42,16 +42,15 @@
     <Info size={14} aria-hidden="true" />
   </button>
 
-  {#if open}
-    <span
-      id={tipId}
-      role="tooltip"
-      class={['field-info-tip', position]}
-      {...curve(superellipse, 14)}
-    >
-      {#if children}{@render children()}{:else}{text}{/if}
-    </span>
-  {/if}
+  <span
+    id={tipId}
+    role="tooltip"
+    aria-hidden={!open}
+    class={['field-info-tip', position, { open }]}
+    {...curve(superellipse, 14)}
+  >
+    {#if children}{@render children()}{:else}{text}{/if}
+  </span>
 </span>
 
 <style>
@@ -95,40 +94,58 @@
     max-width: 260px;
     padding: 8px 12px;
     border-radius: 14px;
-    border: 1px solid
-      color-mix(in srgb, var(--divider, var(--field-divider, #cfd4d9)) 85%, transparent);
-    background: var(--mist);
-    color: var(--ink);
+    border: 1px solid var(--border-strong, var(--divider, var(--field-border, #cfd4d9)));
+    background: var(--bg-surface-2, var(--field-surface, #fff));
+    color: var(--text-primary, var(--ink, var(--field-ink)));
     font-size: 12px;
     font-weight: 450;
     line-height: 1.45;
-    box-shadow: 0 10px 28px rgb(0 0 0 / 28%);
+    box-shadow: 0 12px 32px rgb(0 0 0 / 42%);
     pointer-events: none;
     white-space: normal;
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .field-info-tip.open {
+    opacity: 1;
+    visibility: visible;
   }
 
   .field-info-tip.top {
     bottom: calc(100% + 8px);
     left: 50%;
-    transform: translateX(-50%);
+    transform: translateX(-50%) translateY(4px);
+  }
+  .field-info-tip.top.open {
+    transform: translateX(-50%) translateY(0);
   }
 
   .field-info-tip.bottom {
     top: calc(100% + 8px);
     left: 50%;
-    transform: translateX(-50%);
+    transform: translateX(-50%) translateY(-4px);
+  }
+  .field-info-tip.bottom.open {
+    transform: translateX(-50%) translateY(0);
   }
 
   .field-info-tip.right {
     left: calc(100% + 8px);
     top: 50%;
-    transform: translateY(-50%);
+    transform: translateY(-50%) translateX(-4px);
+  }
+  .field-info-tip.right.open {
+    transform: translateY(-50%) translateX(0);
   }
 
   .field-info-tip.left {
     right: calc(100% + 8px);
     top: 50%;
-    transform: translateY(-50%);
+    transform: translateY(-50%) translateX(4px);
+  }
+  .field-info-tip.left.open {
+    transform: translateY(-50%) translateX(0);
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -139,25 +156,10 @@
     }
 
     .field-info-tip {
-      animation: field-info-in 140ms cubic-bezier(0.2, 0.8, 0.25, 1);
-    }
-
-    .field-info-tip.right,
-    .field-info-tip.left {
-      animation-name: field-info-in-x;
-    }
-  }
-
-  @keyframes field-info-in {
-    from {
-      opacity: 0;
-      transform: translateX(-50%) translateY(3px);
-    }
-  }
-
-  @keyframes field-info-in-x {
-    from {
-      opacity: 0;
+      transition:
+        opacity 180ms cubic-bezier(0.22, 0.8, 0.28, 1),
+        transform 180ms cubic-bezier(0.22, 0.8, 0.28, 1),
+        visibility 180ms cubic-bezier(0.22, 0.8, 0.28, 1);
     }
   }
 </style>
