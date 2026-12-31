@@ -15,7 +15,6 @@
     Tags,
     SlidersHorizontal,
     Waves,
-    Image,
     Palette,
     Flower,
     Squircle,
@@ -39,7 +38,6 @@
   import {
     FieldSidebar,
     FieldVideo,
-    FieldCoverLight,
     FieldThemeSwitcher,
     FreebornColorPicker,
     type ColorSeed,
@@ -102,7 +100,6 @@
       SlidersHorizontal,
       'Pick an OKLCH accent or harsh surface tint with live gamut clamping and contrast math.',
     ],
-    ['Cover light', Image, 'Change the light on one photograph without moving the horizon.'],
     ['Mark', Flower, 'Pair a shape with a label so status stays clear without color.'],
     ['Superellipse', Squircle, 'Frame an icon or initials. A higher exponent squares the corners.'],
     ['Select', ListFilter, 'Pick one value from a short list.'],
@@ -425,12 +422,7 @@
       case 'Theme switcher':
         return [
           `let theme = $state<FieldTheme>('${demo.preset}');`,
-          `<div data-field-theme={theme}>\n${demo.sync ? '  <FieldCoverLight src="/meadow.webp" preset={theme} position="center 81%" />\n' : ''}  <FieldThemeSwitcher${demo.compactTheme ? ' compact' : ''} bind:value={theme} />\n</div>`,
-        ];
-      case 'Cover light':
-        return [
-          '',
-          `<FieldCoverLight src="/meadow.webp" position="center 81%" preset="${demo.preset}"${demo.fade ? '' : ' duration={0}'} />`,
+          `<div data-field-theme={theme}>\n  <FieldThemeSwitcher${demo.compactTheme ? ' compact' : ''} bind:value={theme} />\n</div>`,
         ];
       case 'Search':
         return [
@@ -563,7 +555,7 @@
           : selected === 'Toast' && demo.layout !== 'Single'
             ? 'FieldToastStack, type ToastItem'
             : selected === 'Theme switcher'
-              ? 'FieldThemeSwitcher, type FieldTheme' + (demo.sync ? ', FieldCoverLight' : '')
+              ? 'FieldThemeSwitcher, type FieldTheme'
               : selected === 'Nav item'
                 ? 'FieldNavItem'
                 : selected === 'Segmented toggle'
@@ -571,7 +563,7 @@
                   : selected === 'Color picker'
                     ? 'FreebornColorPicker, type ColorSeed' +
                       (demo.pickerMode === 'harsh' ? ', type HarshIntensity' : '')
-                    : 'Field' + (selected === 'Cover light' ? 'CoverLight' : selected);
+                    : 'Field' + selected;
     return `<script lang="ts">\n  import '@freeborn-labs/field/field.css';\n  import { ${imports} } from '@freeborn-labs/field';${state ? '\n  ' + state : ''}\n<\/script>\n\n${markup}`;
   });
   async function copy() {
@@ -710,7 +702,7 @@
           <a href={demo.youtubeUrl} target="_blank" rel="noopener noreferrer"> Open on YouTube </a>
         </div>{/if}
     {/if}
-    <div class={['stage', { cover: selected === 'Cover light' || selected === 'Theme switcher' }]}>
+    <div class={['stage', { cover: selected === 'Theme switcher' }]}>
       {#if selected === 'Sidebar'}
         <div class="cinema">
           <FieldSidebar label="Playback" width="192px" bind:collapsed={demo.collapsed}>
@@ -776,14 +768,6 @@
         </div>
       {:else if selected === 'Theme switcher'}
         <div class="theme-demo" data-field-theme={demo.preset}>
-          {#if demo.sync}
-            <FieldCoverLight
-              src="/meadow.webp"
-              position="center 81%"
-              preset={demo.preset}
-              height="clamp(110px,14vw,182px)"
-            />
-          {/if}
           <div class="theme-body">
             <FieldThemeSwitcher compact={demo.compactTheme} bind:value={demo.preset} />
             <div class="row"><strong>Field issues</strong><FieldAvatar name="Mika Chen" /></div>
@@ -791,13 +775,6 @@
             <FieldCheckbox label="Review cover artwork" bind:checked={demo.include} />
           </div>
         </div>
-      {:else if selected === 'Cover light'}
-        <FieldCoverLight
-          src="/meadow.webp"
-          position="center 81%"
-          preset={demo.preset}
-          duration={demo.fade ? 850 : 0}
-        />
       {:else if selected === 'Search'}
         <FieldSearch label="Search titles" bind:value={demo.query} disabled={demo.disabled} />
         <div class="results" aria-live="polite">
@@ -1133,11 +1110,7 @@
             }
           }
         />
-        <FieldSwitch label="Sync cover light" bind:checked={demo.sync} />
       </div>
-    {:else if selected === 'Cover light'}
-      <FieldThemeSwitcher label="Lighting presets" bind:value={demo.preset} />
-      <div class="options"><FieldSwitch label="Crossfade" bind:checked={demo.fade} /></div>
     {:else if selected === 'Toast'}
       <div class="options toast-options">
         <label>Layout<FieldSelect label="Layout" items={layouts} bind:value={demo.layout} /></label>

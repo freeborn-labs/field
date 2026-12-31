@@ -1,10 +1,62 @@
 <script lang="ts">
-  import { Pause, Play } from '@lucide/svelte';
+  import { Monitor, Moon, Pause, Play, RotateCcw, Square, Sun } from '@lucide/svelte';
   import { prefersReducedMotion } from 'svelte/motion';
   import { outline } from './curve.js';
   import tokens from './tokens.json';
   import Expression from './Expression.svelte';
+  import FieldSegmentedToggle, { type SegmentedToggleItem } from './FieldSegmentedToggle.svelte';
   import FieldSlider from './FieldSlider.svelte';
+  import FieldSwitch from './FieldSwitch.svelte';
+  import FreebornColorPicker from './FreebornColorPicker.svelte';
+  import type { BaseTheme, ColorSeed, HarshIntensity } from './colorEngine.js';
+
+  interface Props {
+    baseTheme?: BaseTheme;
+    harshAccent?: ColorSeed | null;
+    normalAccent?: ColorSeed | null;
+    harshIntensity?: HarshIntensity;
+    monoControlsOnHarsh?: boolean;
+    derivedColors?: { canvas: string; card: string; border: string } | null;
+    hasCustomAppearance?: boolean;
+    superellipse?: boolean;
+    circlify?: boolean;
+    onBaseThemeChange?: (value: BaseTheme) => void;
+    onHarshIntensityChange?: (value: HarshIntensity) => void;
+    onMonoControlsChange?: (value: boolean) => void;
+    onHarshPreview?: (seed: ColorSeed | null) => void;
+    onHarshChange?: (seed: ColorSeed | null) => void;
+    onNormalPreview?: (seed: ColorSeed | null) => void;
+    onNormalChange?: (seed: ColorSeed | null) => void;
+    onResetAppearance?: () => void;
+  }
+
+  let {
+    baseTheme = 'system',
+    harshAccent = null,
+    normalAccent = null,
+    harshIntensity = 'harsh',
+    monoControlsOnHarsh = false,
+    derivedColors = null,
+    hasCustomAppearance = false,
+    superellipse = $bindable(true),
+    circlify = $bindable(false),
+    onBaseThemeChange,
+    onHarshIntensityChange,
+    onMonoControlsChange,
+    onHarshPreview,
+    onHarshChange,
+    onNormalPreview,
+    onNormalChange,
+    onResetAppearance,
+  }: Props = $props();
+
+  const baseThemeItems: readonly SegmentedToggleItem<BaseTheme>[] = [
+    { value: 'system', label: 'System', icon: Monitor },
+    { value: 'daylight', label: 'Day', icon: Sun },
+    { value: 'night', label: 'Night', icon: Moon },
+    { value: 'nothing', label: 'Nothing', icon: Square },
+  ];
+
   let paused = $derived(prefersReducedMotion.current);
   const waveClip = $props.id();
   let amount = $state(55);
@@ -21,6 +73,113 @@
     return `M 6 ${44 + index * 8} q 37 ${-bend} 74 0 t 74 0 74 0 74 0`;
   }
 </script>
+
+<div class="appearance-panel" role="region" aria-label="Theme and color controls">
+  <div class="appearance-row">
+    <div class="appearance-group">
+      <span class="appearance-label">Base</span>
+      <FieldSegmentedToggle
+        label="Base theme"
+        items={baseThemeItems}
+        size={36}
+        bind:value={() => baseTheme, (v) => onBaseThemeChange?.(v)}
+      />
+    </div>
+
+    <div class="appearance-group appearance-toggles">
+      {#if harshAccent !== null}
+        <div class="intensity-pill" role="radiogroup" aria-label="Harsh intensity">
+          <button
+            type="button"
+            role="radio"
+            aria-checked={harshIntensity === 'subtle'}
+            class={{ active: harshIntensity === 'subtle' }}
+            onclick={() => onHarshIntensityChange?.('subtle')}
+          >
+            Subtle
+          </button>
+          <button
+            type="button"
+            role="radio"
+            aria-checked={harshIntensity === 'harsh'}
+            class={{ active: harshIntensity === 'harsh' }}
+            onclick={() => onHarshIntensityChange?.('harsh')}
+          >
+            Harsh
+          </button>
+        </div>
+      {/if}
+      <FieldSwitch
+        label="Mono controls"
+        bind:checked={() => monoControlsOnHarsh, (v) => onMonoControlsChange?.(v)}
+      />
+      <FieldSwitch label="Superellipse" bind:checked={superellipse} />
+      <FieldSwitch label="Circlify" bind:checked={circlify} />
+      {#if hasCustomAppearance}
+        <button
+          type="button"
+          class="appearance-reset"
+          onclick={() => onResetAppearance?.()}
+          aria-label="Reset appearance"
+          title="Reset appearance"
+        >
+          <RotateCcw size={15} />
+          <span>Reset</span>
+        </button>
+      {/if}
+    </div>
+  </div>
+
+  <div class="appearance-pickers">
+    <div class="appearance-picker-group">
+      <div class="appearance-heading">
+        <span class="appearance-label">Harsh Scheme</span>
+        <span class="appearance-desc">
+          Tints the entire UI: canvas, cards, borders, and surfaces.
+        </span>
+      </div>
+      <div class="appearance-picker-row">
+        <FreebornColorPicker
+          mode="harsh"
+          label="Harsh scheme"
+          value={harshAccent}
+          bind:intensity={() => harshIntensity, (v) => onHarshIntensityChange?.(v)}
+          onPreview={onHarshPreview}
+          onChange={onHarshChange}
+        />
+        {#if derivedColors}
+          <div class="derived-swatches" aria-label="Derived surface colors">
+            <span class="derived-chip">
+              <i style:background={derivedColors.canvas}></i>Canvas
+            </span>
+            <span class="derived-chip">
+              <i style:background={derivedColors.card}></i>Card
+            </span>
+            <span class="derived-chip">
+              <i style:background={derivedColors.border}></i>Border
+            </span>
+          </div>
+        {/if}
+      </div>
+    </div>
+
+    <div class="appearance-picker-group">
+      <div class="appearance-heading">
+        <span class="appearance-label">Normal Accent</span>
+        <span class="appearance-desc">
+          Colors only interactive controls: buttons, switches, and focus rings.
+        </span>
+      </div>
+      <FreebornColorPicker
+        mode="normal"
+        label="Normal accent"
+        value={normalAccent}
+        onPreview={onNormalPreview}
+        onChange={onNormalChange}
+      />
+    </div>
+  </div>
+</div>
 
 <div class="grid">
   {#each names as name, i}
@@ -74,6 +233,135 @@
 </details>
 
 <style>
+  .appearance-panel {
+    display: grid;
+    gap: 18px;
+    padding: clamp(16px, 2.4vw, 24px);
+    margin-bottom: 36px;
+    border-radius: 20px;
+    background: var(--bg-surface-1, var(--field-surface));
+    border: 1px solid var(--border-subtle, var(--field-divider));
+  }
+  .appearance-row,
+  .appearance-pickers {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 24px;
+  }
+  .appearance-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+  .appearance-toggles {
+    flex-wrap: wrap;
+    gap: 12px 18px;
+  }
+  .appearance-pickers {
+    align-items: flex-start;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-subtle, var(--field-divider));
+  }
+  .appearance-picker-group {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    min-width: 0;
+  }
+  .appearance-heading {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .appearance-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary, var(--field-ink));
+    white-space: nowrap;
+  }
+  .appearance-desc {
+    font-size: 12px;
+    line-height: 1.35;
+    color: var(--text-secondary, var(--field-secondary));
+  }
+  .appearance-picker-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+  }
+  .derived-swatches {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--bg-canvas, transparent);
+    border: 1px solid var(--border-subtle, var(--field-divider));
+  }
+  .derived-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-secondary, var(--field-secondary));
+    white-space: nowrap;
+  }
+  .derived-chip i {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong, var(--field-border));
+  }
+  .intensity-pill {
+    display: inline-grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 2px;
+    border-radius: 999px;
+    background: var(--bg-canvas, var(--field-mist));
+    border: 1px solid var(--border-subtle, var(--field-divider));
+  }
+  .intensity-pill button {
+    height: 28px;
+    min-height: 28px;
+    padding: 0 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--text-secondary, var(--field-secondary));
+    transition:
+      background-color 0.16s,
+      color 0.16s;
+  }
+  .intensity-pill button.active {
+    background: var(--text-primary, var(--field-ink));
+    color: var(--bg-surface-1, var(--field-surface));
+  }
+  .appearance-reset {
+    min-height: 32px;
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 550;
+    color: var(--text-secondary, var(--field-secondary));
+    border: 1px solid var(--border-subtle, var(--field-divider));
+    background: var(--bg-canvas, transparent);
+    transition:
+      color 0.16s,
+      border-color 0.16s;
+  }
+  .appearance-reset:hover {
+    color: var(--text-primary, var(--field-ink));
+    border-color: var(--border-strong, var(--field-border));
+  }
   .grid,
   .swatches {
     display: grid;

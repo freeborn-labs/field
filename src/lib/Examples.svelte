@@ -7,9 +7,7 @@
   import FieldButton from './FieldButton.svelte';
   import FieldSwitch from './FieldSwitch.svelte';
   import {
-    FieldCoverLight,
     FieldThemeSwitcher,
-    fieldThemes,
     type FieldTheme,
     FieldSelect,
     FieldCheckbox,
@@ -148,8 +146,6 @@
   );
   let nextId = 204;
   let theme = $state<FieldTheme>('System');
-  let sync = $state(false);
-  let cover = $state<FieldTheme>('System');
   onMount(() => {
     if (new URLSearchParams(location.search).get('preview') === 'cinema') demo = 'Cinema';
   });
@@ -161,7 +157,6 @@
 {#if demo === 'Cinema'}<Cinema {theme} />{:else}
   <div class="panel">
     <div class="preview" data-field-theme={theme}>
-      <FieldCoverLight src="/meadow.webp" position="center 81%" preset={sync ? theme : cover} />
       <div class="inside">
         {#if demo === 'Workspace'}
           <div class="row">
@@ -226,16 +221,6 @@
         {:else}
           <h3>Appearance</h3>
           <FieldThemeSwitcher label="Workspace and Cinema theme" bind:value={theme} />
-          <FieldSwitch label="Sync cover light" bind:checked={sync} />
-          <div class="row">
-            <span>Cover light</span>
-            <FieldSelect
-              label="Cover light"
-              items={fieldThemes}
-              disabled={sync}
-              bind:value={() => (sync ? theme : cover), (v) => (cover = v)}
-            />
-          </div>
           <FieldSwitch label="Compact issue rows" bind:checked={compact} />
           <p class="hint">Switch to Workspace to try the new row spacing.</p>
         {/if}

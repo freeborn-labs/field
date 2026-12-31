@@ -59,7 +59,6 @@ Import the shared stylesheet once in your layout or entry point. Field inherits 
 | FieldDialog                | title, bind:open, children                                                              |
 | FieldThemeSwitcher         | bind:value, label, compact                                                              |
 | FreebornColorPicker        | mode, bind:value, bind:intensity, onPreview, onChange, label, disabled                  |
-| FieldCoverLight            | src, preset, alt, position, height, duration                                            |
 | FieldToast                 | message, bind:open, action, onaction, superellipse                                      |
 | FieldToastStack            | bind:items, layout, position, duration, animation, animationDuration, superellipse      |
 | FieldMark                  | name, amount, active, complete, hover                                                   |
@@ -179,7 +178,7 @@ Timers restart when the folder closes. Each item can set its own `duration`,
 
 ### Theme switcher
 
-Set `data-field-theme` on the container you want to theme. Use `data-field-theme="System"` to follow OS changes immediately, including before hydration. System maps light to Daylight and dark to Midnight. Daylight, Dusk and Midnight pin a nested section until System is selected again. The switcher and Cover Light default to System. It works without an image and leaves the rest of the page alone.
+Set `data-field-theme` on the container you want to theme. Use `data-field-theme="System"` to follow OS changes immediately, including before hydration. System maps light to Day and dark to Night. Day, Night and Nothing pin a nested section until System is selected again. The switcher and Cover Light default to System. It works without an image and leaves the rest of the page alone.
 
 ```svelte
 <script lang="ts">
@@ -194,30 +193,7 @@ Set `data-field-theme` on the container you want to theme. Use `data-field-theme
 </div>
 ```
 
-Use `<FieldThemeSwitcher compact bind:value={theme} />` for the header's icon-only Day, Follow system and Night buttons. These bind to `Daylight`, `System` and `Midnight`. Use the full switcher for Dusk. Set `--field-theme-size` to change the compact button size (default 40px).
-
-To sync a cover, also import `FieldCoverLight` and use `<FieldCoverLight src="/cover.webp" preset={theme} />`. For an optional link, keep a separate manual preset and pass `preset={sync ? theme : manualPreset}`. The app controls persistence. Custom surfaces inside the theme can use `--field-surface`, `--field-ink`, `--field-divider` and `--field-secondary`.
-
-### Cover light
-
-Supply your own image URL. Changing the preset keeps the crop fixed and crossfades over 850 ms. Set `duration={0}` for an instant change. Reduced motion disables the transition. Give meaningful covers an `alt` description and omit it for decorative images.
-
-```svelte
-<script lang="ts">
-  import {
-    FieldCoverLight,
-    FieldSelect,
-    coverPresets,
-    type CoverPreset,
-  } from '@freeborn-labs/field';
-  let preset = $state<CoverPreset>('Daylight');
-</script>
-
-<FieldCoverLight src="/cover.webp" {preset} position="center 81%" height="240px" />
-<FieldSelect label="Cover light" items={coverPresets} bind:value={preset} />
-```
-
-Use `fieldThemes` and `FieldTheme` for all four choices. The original `coverPresets` and `CoverPreset` still contain only Daylight, Dusk and Midnight. Each cover has its own Midnight filter so multiple covers can share a page.
+Use `<FieldThemeSwitcher compact bind:value={theme} />` for the header's icon-only Day, Follow system and Night buttons. These bind to `Day`, `System` and `Night`. Use the full switcher for Nothing. Set `--field-theme-size` to change the compact button size (default 40px). Custom surfaces inside the theme can use `--field-surface`, `--field-ink`, `--field-divider` and `--field-secondary`.
 
 ### Tracker controls
 
@@ -347,9 +323,9 @@ playback when animation is enabled. Use `buttons={{ superellipse: true }}` for e
 use milliseconds. Set `buttons={{ hover: false }}` to disable pointer effects.
 Settings open inside the player. Click the picture or press Escape to close them. Reduced motion disables transitions.
 
-Open **Player settings → Theming** to choose System, Daylight, Dusk or Midnight. System follows the OS even inside a manually themed section.
+Open **Player settings → Theming** to choose System, Day, Night or Nothing. System follows the OS even inside a manually themed section.
 The default `theme="Sync"` follows the nearest `data-field-theme` and falls back
-to Midnight when no theme is present. Use `bind:theme` to share the selection.
+to Night when no theme is present. Use `bind:theme` to share the selection.
 The default `hoverColor="Theme"` follows the active preset. Choose Ocean,
 Lavender, Meadow or Slate for a fixed hover color, or supply a CSS color
 through the prop. Use `bind:hoverColor` to track changes made in the player.

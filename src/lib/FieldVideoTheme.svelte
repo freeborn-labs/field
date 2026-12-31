@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import { fieldThemes, type FieldTheme } from './FieldCoverLight.svelte';
+  import { fieldThemes, type FieldTheme } from './FieldThemeSwitcher.svelte';
   export type VideoTheme = 'Sync' | FieldTheme;
   const colors = {
     Ocean: '#285777',

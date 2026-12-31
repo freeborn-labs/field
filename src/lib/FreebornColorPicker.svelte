@@ -221,24 +221,11 @@
       for (let x = 0; x < pxW; x++) {
         const C = (x / (pxW - 1)) * MAX_CHROMA;
         const idx = (y * pxW + x) * 4;
-        const inGamut = C <= maxC + 1e-4;
         const [r, g, b] = oklchToRgb(L, Math.min(C, maxC), hNorm);
-
-        if (inGamut) {
-          data[idx] = Math.round(r * 255);
-          data[idx + 1] = Math.round(g * 255);
-          data[idx + 2] = Math.round(b * 255);
-          data[idx + 3] = 255;
-        } else {
-          // Subtly mask out-of-gamut region so the sRGB boundary stays clear.
-          const cell = (Math.floor(x / (4 * dpr)) + Math.floor(y / (4 * dpr))) & 1;
-          const veil = cell === 0 ? 0.56 : 0.44;
-          const bg = cell === 0 ? 115 : 140;
-          data[idx] = Math.round(r * 255 * veil + bg * (1 - veil));
-          data[idx + 1] = Math.round(g * 255 * veil + bg * (1 - veil));
-          data[idx + 2] = Math.round(b * 255 * veil + bg * (1 - veil));
-          data[idx + 3] = 255;
-        }
+        data[idx] = Math.round(r * 255);
+        data[idx + 1] = Math.round(g * 255);
+        data[idx + 2] = Math.round(b * 255);
+        data[idx + 3] = 255;
       }
     }
 
@@ -629,7 +616,7 @@
       {#each COLOR_PRESETS as preset (preset.id)}
         <button
           type="button"
-          class={['fcp-swatch', { active: isPresetActive(preset) }]}
+          class={['fcp-swatch', { active: !open && isPresetActive(preset) }]}
           style:background-color={preset.hex}
           title={`${preset.id[0].toUpperCase()}${preset.id.slice(1)} (${preset.hex})`}
           aria-label={`${preset.id} ${preset.hex}`}
@@ -820,26 +807,28 @@
             </span>
           </div>
 
-          <div class="fcp-intensity" role="radiogroup" aria-label="Tint intensity">
-            <button
-              type="button"
-              role="radio"
-              aria-checked={intensity === 'subtle'}
-              class={{ active: intensity === 'subtle' }}
-              onclick={() => setIntensity('subtle')}
-            >
-              Subtle
-            </button>
-            <button
-              type="button"
-              role="radio"
-              aria-checked={intensity === 'harsh'}
-              class={{ active: intensity === 'harsh' }}
-              onclick={() => setIntensity('harsh')}
-            >
-              Harsh
-            </button>
-          </div>
+          {#if value !== null}
+            <div class="fcp-intensity" role="radiogroup" aria-label="Tint intensity">
+              <button
+                type="button"
+                role="radio"
+                aria-checked={intensity === 'subtle'}
+                class={{ active: intensity === 'subtle' }}
+                onclick={() => setIntensity('subtle')}
+              >
+                Subtle
+              </button>
+              <button
+                type="button"
+                role="radio"
+                aria-checked={intensity === 'harsh'}
+                class={{ active: intensity === 'harsh' }}
+                onclick={() => setIntensity('harsh')}
+              >
+                Harsh
+              </button>
+            </div>
+          {/if}
         {:else}
           <div class="fcp-normal-footer">
             <span class="fcp-normal-label">Accent preview</span>
@@ -880,7 +869,9 @@
 
   .fcp-reset {
     height: 24px;
+    min-height: 24px;
     padding: 0 10px;
+    white-space: nowrap;
     border-radius: 999px;
     border: 1px solid var(--border-strong, var(--field-border, #c8d0d8));
     background: var(--bg-surface-1, var(--field-surface, #fff));
@@ -905,7 +896,7 @@
     display: inline-flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 7px;
+    gap: 8px;
   }
 
   .fcp-swatch,
@@ -913,6 +904,8 @@
     position: relative;
     width: 24px;
     height: 24px;
+    min-width: 24px;
+    min-height: 24px;
     padding: 0;
     border-radius: 999px;
     border: 1px solid rgb(0 0 0 / 14%);
@@ -953,14 +946,6 @@
     );
   }
 
-  .fcp-custom:not(.active)::after {
-    content: '';
-    width: 12px;
-    height: 12px;
-    border-radius: 999px;
-    background: var(--bg-surface-1, var(--field-surface, #fff));
-  }
-
   .fcp-swatch:focus-visible,
   .fcp-custom:focus-visible,
   .fcp-reset:focus-visible,
@@ -982,7 +967,7 @@
     box-sizing: border-box;
     padding: 12px;
     border-radius: 14px;
-    background: var(--bg-surface-1, var(--field-surface, #fff));
+    background: var(--bg-surface-1, var(--field-surface, #1e1f20));
     border: 1px solid var(--border-subtle, var(--field-divider, rgb(0 0 0 / 12%)));
     box-shadow:
       0 12px 32px rgb(0 0 0 / 18%),
@@ -1065,7 +1050,8 @@
   .fcp-oklch {
     flex: 1 1 auto;
     min-width: 0;
-    height: 30px;
+    height: 32px;
+    min-height: 32px;
     padding: 0 8px;
     border-radius: 8px;
     border: 1px solid var(--border-subtle, var(--field-divider, rgb(0 0 0 / 12%)));
@@ -1073,7 +1059,7 @@
     color: var(--text-primary, var(--field-ink, #111));
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     font-size: 12px;
-    line-height: 28px;
+    line-height: 30px;
     box-sizing: border-box;
   }
 
@@ -1090,8 +1076,9 @@
 
   .fcp-format,
   .fcp-eyedropper {
-    height: 30px;
-    padding: 0 8px;
+    height: 32px;
+    min-height: 32px;
+    padding: 0 10px;
     border-radius: 8px;
     border: 1px solid var(--border-subtle, var(--field-divider, rgb(0 0 0 / 12%)));
     background: var(--bg-surface-2, var(--field-canvas, rgb(0 0 0 / 4%)));
@@ -1107,7 +1094,7 @@
   }
 
   .fcp-eyedropper {
-    width: 30px;
+    width: 32px;
     padding: 0;
   }
 
@@ -1152,6 +1139,9 @@
 
   .fcp-intensity button {
     height: 24px;
+    min-height: 24px;
+    padding: 0 10px;
+    white-space: nowrap;
     border-radius: 6px;
     border: none;
     background: transparent;

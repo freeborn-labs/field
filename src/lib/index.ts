@@ -38,24 +38,16 @@ export { toastPositions, type ToastPosition } from './FieldToastRegion.svelte';
 export { default as FieldToastStack, type ToastItem } from './FieldToastStack.svelte';
 export { default as FieldDialog } from './FieldDialog.svelte';
 export {
-  default as FieldCoverLight,
-  coverPresets,
+  default as FieldThemeSwitcher,
   fieldThemes,
   type FieldTheme,
-  type CoverPreset,
-} from './FieldCoverLight.svelte';
-export { default as FieldThemeSwitcher } from './FieldThemeSwitcher.svelte';
+} from './FieldThemeSwitcher.svelte';
 export { default as FieldNavItem } from './FieldNavItem.svelte';
 export { default as FieldInfo, type InfoPosition } from './FieldInfo.svelte';
 export {
   default as FieldSegmentedToggle,
   type SegmentedToggleItem,
 } from './FieldSegmentedToggle.svelte';
-export {
-  default as Coverlight,
-  type CoverlightMediaObject,
-  type CoverlightProps,
-} from './Coverlight.svelte';
 export { default as FreebornColorPicker } from './FreebornColorPicker.svelte';
 export {
   COLOR_PRESETS,

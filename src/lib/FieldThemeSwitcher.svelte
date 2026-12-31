@@ -1,6 +1,10 @@
+<script module lang="ts">
+  export const fieldThemes = ['System', 'Day', 'Night', 'Nothing'] as const;
+  export type FieldTheme = (typeof fieldThemes)[number];
+</script>
+
 <script lang="ts">
   import { Sun, Moon, Monitor, Square } from '@lucide/svelte';
-  import { fieldThemes, type FieldTheme } from './FieldCoverLight.svelte';
   import FieldSegmentedToggle from './FieldSegmentedToggle.svelte';
   let {
     value = $bindable('System'),
