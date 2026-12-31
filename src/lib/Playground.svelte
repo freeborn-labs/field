@@ -234,6 +234,8 @@
     infoText: 'Changes sync across connected devices automatically.',
     viewMode: 'list' as 'list' | 'grid' | 'board',
     segmentSize: 40,
+    segmentSurface: false,
+    segmentLabels: false,
     pickerMode: 'normal' as 'normal' | 'harsh',
     pickerValue: null as ColorSeed | null,
     pickerIntensity: 'harsh' as HarshIntensity,
@@ -536,7 +538,7 @@
       case 'Segmented toggle':
         return [
           `let value = $state<'list' | 'grid' | 'board'>(${json(demo.viewMode)});\n  const items: SegmentedToggleItem<'list' | 'grid' | 'board'>[] = [\n    { value: 'list', label: 'List' },\n    { value: 'grid', label: 'Grid' },\n    { value: 'board', label: 'Board' },\n  ];`,
-          `<FieldSegmentedToggle label="View layout" {items} size={${demo.segmentSize}} bind:value${disabled} />`,
+          `<FieldSegmentedToggle label="View layout" {items} size={${demo.segmentSize}}${demo.segmentSurface ? ' surface' : ''}${demo.segmentLabels ? ' showLabels' : ''} bind:value${disabled} />`,
         ];
       case 'Color picker':
         return [
@@ -944,6 +946,8 @@
           label="View layout"
           items={segmentItems}
           size={demo.segmentSize}
+          surface={demo.segmentSurface}
+          showLabels={demo.segmentLabels}
           disabled={demo.disabled}
           bind:value={demo.viewMode}
         />
@@ -1257,6 +1261,8 @@
             bind:value={demo.segmentSize}
             display={demo.segmentSize + ' px'}
           />
+          <FieldSwitch label="Show background" bind:checked={demo.segmentSurface} />
+          <FieldSwitch label="Show labels" bind:checked={demo.segmentLabels} />
           <FieldSwitch label="Disabled" bind:checked={demo.disabled} />
         {:else if canDisable}
           <FieldSwitch label="Disabled" bind:checked={demo.disabled} />
