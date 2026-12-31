@@ -112,10 +112,7 @@ export type SuperellipseFallbackOptions = {
  * via `ResizeObserver` only when CSS `corner-shape: superellipse(2)` is unsupported.
  * Zero overhead in Chromium 139+ / native corner-shape browsers.
  */
-export function superellipseFallback(
-  node: HTMLElement,
-  options: SuperellipseFallbackOptions = {},
-) {
+export function superellipseFallback(node: HTMLElement, options: SuperellipseFallbackOptions = {}) {
   if (typeof CSS !== 'undefined' && typeof CSS.supports === 'function') {
     if (CSS.supports('corner-shape', 'superellipse(2)')) {
       return {};
@@ -134,7 +131,10 @@ export function superellipseFallback(
       (Number.isFinite(attrRaw) ? attrRaw : Number.isFinite(powerVar) ? 2 ** powerVar : undefined);
     return {
       radius: Number.isFinite(radiusRaw) ? radiusRaw : 16,
-      power: powerRaw !== undefined && Number.isFinite(powerRaw) ? powerRaw : tokens.shape.squareExponent,
+      power:
+        powerRaw !== undefined && Number.isFinite(powerRaw)
+          ? powerRaw
+          : tokens.shape.squareExponent,
       segments: current.segments ?? 16,
     };
   };

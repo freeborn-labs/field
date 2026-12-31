@@ -37,7 +37,9 @@
     {...curve(superellipse, 22)}
   >
     {#if icon}<span class="icon" aria-hidden="true">{@render icon()}</span>{/if}
-    <span class="label">{#if children}{@render children()}{:else}{label}{/if}</span>
+    <span class="label">
+      {#if children}{@render children()}{:else}{label}{/if}
+    </span>
     {#if badge !== undefined}
       {#if typeof badge === 'function'}
         <span class="badge-slot">{@render badge()}</span>
@@ -58,7 +60,9 @@
     {...curve(superellipse, 22)}
   >
     {#if icon}<span class="icon" aria-hidden="true">{@render icon()}</span>{/if}
-    <span class="label">{#if children}{@render children()}{:else}{label}{/if}</span>
+    <span class="label">
+      {#if children}{@render children()}{:else}{label}{/if}
+    </span>
     {#if badge !== undefined}
       {#if typeof badge === 'function'}
         <span class="badge-slot">{@render badge()}</span>

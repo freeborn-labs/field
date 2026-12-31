@@ -27,11 +27,7 @@
       <span aria-hidden="true" style:transform={'translateX(' + selected * 100 + '%)'}></span>
     {/if}
     {#each choices as { preset, Icon } (preset)}
-      <button
-        type="button"
-        aria-pressed={value === preset}
-        onclick={() => (value = preset)}
-      >
+      <button type="button" aria-pressed={value === preset} onclick={() => (value = preset)}>
         <Icon size={18} aria-hidden="true" />
         {preset}
       </button>
