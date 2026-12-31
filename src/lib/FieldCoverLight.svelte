@@ -1,5 +1,5 @@
 <script module lang="ts">
-  export const coverPresets = ['Daylight', 'Dusk', 'Midnight'] as const;
+  export const coverPresets = ['Daylight', 'Dusk', 'Night', 'Nothing'] as const;
   export const fieldThemes = ['System', ...coverPresets] as const;
   export type FieldTheme = (typeof fieldThemes)[number];
   export type CoverPreset = (typeof coverPresets)[number];
@@ -44,7 +44,7 @@
       data-light={light}
       style:background-image={image}
       style:background-position={position}
-      style:filter={light === 'Midnight' ? 'url(#' + filterId + ')' : undefined}
+      style:filter={light === 'Night' || light === 'Nothing' ? 'url(#' + filterId + ')' : undefined}
       style:opacity={preset === 'System' ? undefined : preset === light ? 1 : 0}
     ></div>
   {/each}
@@ -67,7 +67,7 @@
     .system [data-light='Daylight'] {
       opacity: 0;
     }
-    .system [data-light='Midnight'] {
+    .system [data-light='Night'] {
       opacity: 1;
     }
   }

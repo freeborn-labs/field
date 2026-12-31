@@ -225,7 +225,7 @@
     count: 0,
     navActive: 'inbox' as 'inbox' | 'projects' | 'alerts',
     navBadge: true,
-    infoPosition: 'top' as InfoPosition,
+    infoPosition: 'right' as InfoPosition,
     infoText: 'Changes sync across connected devices automatically.',
     viewMode: 'list' as 'list' | 'grid' | 'board',
     segmentSize: 40,

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Sun, Sunset, Moon, Monitor } from '@lucide/svelte';
+  import { Sun, Sunset, Moon, Monitor, Square } from '@lucide/svelte';
   import { fieldThemes, type FieldTheme } from './FieldCoverLight.svelte';
   import FieldSegmentedToggle from './FieldSegmentedToggle.svelte';
   let {
@@ -7,9 +7,15 @@
     label = 'Theme',
     compact = false,
   }: { value?: FieldTheme; label?: string; compact?: boolean } = $props();
-  const icons = { System: Monitor, Daylight: Sun, Dusk: Sunset, Midnight: Moon };
-  const labels = { System: 'Follow system', Daylight: 'Day', Dusk: 'Dusk', Midnight: 'Night' };
-  const shortModes: readonly FieldTheme[] = ['Daylight', 'System', 'Midnight'];
+  const icons = { System: Monitor, Daylight: Sun, Dusk: Sunset, Night: Moon, Nothing: Square };
+  const labels = {
+    System: 'Follow system',
+    Daylight: 'Day',
+    Dusk: 'Dusk',
+    Night: 'Night',
+    Nothing: 'Nothing',
+  };
+  const shortModes: readonly FieldTheme[] = ['Daylight', 'System', 'Night'];
   const compactItems = shortModes.map((preset) => ({
     value: preset,
     label: labels[preset],
@@ -42,7 +48,7 @@
     position: relative;
     isolation: isolate;
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     padding: 4px;
     background: var(--mist);
     border-radius: 26px;
@@ -50,7 +56,7 @@
   span {
     position: absolute;
     inset: 4px auto 4px 4px;
-    width: calc((100% - 8px) / 4);
+    width: calc((100% - 8px) / 5);
     border-radius: 22px;
     background: var(--selection);
     z-index: -1;

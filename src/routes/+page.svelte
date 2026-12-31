@@ -15,7 +15,8 @@
   let theme = $state<FieldTheme>('System');
   onMount(() => {
     const saved = document.documentElement.dataset.siteTheme;
-    if (saved === 'Daylight' || saved === 'Midnight') theme = saved;
+    if (saved === 'Daylight' || saved === 'Night' || saved === 'Midnight')
+      theme = saved === 'Midnight' ? 'Night' : saved;
   });
   function chooseTheme(value: FieldTheme) {
     theme = value;

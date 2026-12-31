@@ -113,8 +113,38 @@
   --field-avatar: #efc9e1;
   --field-track: #886575;
 }
+:where([data-field-theme='Night']),
 :where([data-field-theme='Midnight']) {
   color-scheme: dark;
+  --field-surface: #1e1f20;
+  --field-canvas: #131314;
+  --field-ink: #e3e2e6;
+  --field-secondary: #9ca3af;
+  --field-mist: #2a2b2d;
+  --field-action: #1c3a57;
+  --field-selection: #244b73;
+  --field-focus: #38bdf8;
+  --field-contrast: #131314;
+  --field-border: #333538;
+  --field-divider: #333538;
+  --field-avatar: #2a2b2d;
+  --field-track: #52555a;
+}
+:where([data-field-theme='Nothing']) {
+  color-scheme: dark;
+  --field-surface: #09090b;
+  --field-canvas: #000000;
+  --field-ink: #ffffff;
+  --field-secondary: #8e9196;
+  --field-mist: #121214;
+  --field-action: #0b3b2c;
+  --field-selection: #0d4a36;
+  --field-focus: #10b981;
+  --field-contrast: #000000;
+  --field-border: #1a1a1e;
+  --field-divider: #1a1a1e;
+  --field-avatar: #121214;
+  --field-track: #3f3f46;
 }
 @media (prefers-reduced-motion: no-preference) {
   :where([data-field-theme]) {

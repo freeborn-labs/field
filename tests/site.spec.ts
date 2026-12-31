@@ -112,10 +112,10 @@ test('reduced motion pauses Flow until played', async ({ page }) => {
   await expect(wave).toHaveCSS('animation-play-state', 'running');
 });
 
-test('Midnight fades from Dusk and stays selected in the workspace', async ({ page }, info) => {
+test('Night fades from Dusk and stays selected in the workspace', async ({ page }, info) => {
   await page.getByRole('button', { name: 'Appearance' }).click();
   const select = page.getByLabel('Cover light');
-  const night = page.locator('[data-light="Midnight"]');
+  const night = page.locator('[data-light="Night"]');
   const toggle = page.getByRole('switch', { name: 'Compact issue rows' });
   const toggleRight = await toggle
     .locator('span')
@@ -128,7 +128,7 @@ test('Midnight fades from Dusk and stays selected in the workspace', async ({ pa
   await expect(night).toHaveCSS('transition-duration', '0s');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await expect(night).toHaveCSS('transition-property', 'opacity');
-  await select.selectOption('Midnight');
+  await select.selectOption('Night');
   await expect
     .poll(() => night.evaluate((el) => Number(getComputedStyle(el).opacity)))
     .toBeGreaterThan(0);

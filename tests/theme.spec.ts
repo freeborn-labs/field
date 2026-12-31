@@ -16,9 +16,9 @@ test('a standalone theme can link a cover without changing the workspace', async
   compile(await panel.locator('code').innerText(), { generate: false });
   await panel.getByRole('switch', { name: 'Sync cover light' }).click();
   await expect(preview.locator('[data-light="Dusk"]')).toHaveCSS('opacity', '1');
-  await panel.getByRole('button', { name: 'Midnight' }).click();
-  await expect(preview.locator('[data-light="Midnight"]')).toHaveCSS('opacity', '1');
-  await expect(preview).toHaveCSS('background-color', 'rgb(16, 28, 51)');
+  await panel.getByRole('button', { name: 'Night' }).click();
+  await expect(preview.locator('[data-light="Night"]')).toHaveCSS('opacity', '1');
+  await expect(preview).toHaveCSS('background-color', 'rgb(30, 31, 32)');
   await expect(panel.locator('code')).toContainText('preset={theme}');
   compile(await panel.locator('code').innerText(), { generate: false });
   await expect(page.locator('#examples .preview')).toHaveAttribute('data-field-theme', 'System');
@@ -42,28 +42,28 @@ test('workspace keeps a manual cover while synced and themes the editor', async 
   const select = app.getByRole('combobox', { name: 'Cover light' });
   const sync = app.getByRole('switch', { name: 'Sync cover light' });
   await select.selectOption('Dusk');
-  await choose('Midnight');
+  await choose('Night');
   await expect(app.locator('[data-light="Dusk"]')).toHaveCSS('opacity', '1');
   await sync.click();
   await expect(select).toBeDisabled();
-  await expect(select).toHaveValue('Midnight');
-  await expect(app.locator('[data-light="Midnight"]')).toHaveCSS('opacity', '1');
+  await expect(select).toHaveValue('Night');
+  await expect(app.locator('[data-light="Night"]')).toHaveCSS('opacity', '1');
   await app.locator('.preview').screenshot({ path: info.outputPath('appearance.png') });
   await choose('Daylight');
   await expect(select).toHaveValue('Daylight');
   await sync.click();
   await expect(select).toBeEnabled();
   await expect(select).toHaveValue('Dusk');
-  await choose('Midnight');
+  await choose('Night');
   await choose('Workspace');
   await expect(app.locator('[data-light="Dusk"]')).toHaveCSS('opacity', '1');
-  await expect(app.getByRole('searchbox')).toHaveCSS('color', 'rgb(237, 244, 255)');
+  await expect(app.getByRole('searchbox')).toHaveCSS('color', 'rgb(227, 226, 230)');
   await app.locator('.inside').screenshot({ path: info.outputPath('night-workspace.png') });
   await choose('Refine the focus ring');
-  await expect(app.getByRole('dialog')).toHaveCSS('background-color', 'rgb(16, 28, 51)');
+  await expect(app.getByRole('dialog')).toHaveCSS('background-color', 'rgb(30, 31, 32)');
   await expect(app.getByRole('dialog').getByRole('textbox')).toHaveCSS(
     'color',
-    'rgb(237, 244, 255)',
+    'rgb(227, 226, 230)',
   );
 });
 
@@ -78,7 +78,7 @@ test('system appearance follows live OS changes and respects pinned themes', asy
   const choose = (name: string) => app.getByRole('button', { name, exact: true }).click();
   await expect(page.locator('.site')).toHaveCSS('color', 'rgb(237, 244, 255)');
   await expect(preview).toHaveCSS('background-color', night);
-  await expect(preview.locator('[data-light="Midnight"]')).toHaveCSS('opacity', '1');
+  await expect(preview.locator('[data-light="Night"]')).toHaveCSS('opacity', '1');
   await choose('Appearance');
   await expect(app.getByRole('button', { name: 'System', exact: true })).toHaveAttribute(
     'aria-pressed',
@@ -98,7 +98,7 @@ test('system appearance follows live OS changes and respects pinned themes', asy
   await expect(app.locator('.cinema')).toHaveAttribute('data-field-theme', 'System');
 });
 
-test('Midnight uses the cover filter across the hero and matches the Expression surface', async ({
+test('Night uses the cover filter across the hero and matches the Expression surface', async ({
   page,
 }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
@@ -132,7 +132,7 @@ test('header appearance overrides the OS, survives reload and can return to syst
   const picker = page.getByRole('radiogroup', { name: 'Site appearance' });
   const action = (name: string) => picker.getByRole('radio', { name, exact: true });
   const art = page.locator('.hero-art');
-  const night = page.locator('#examples [data-light="Midnight"]');
+  const night = page.locator('#examples [data-light="Night"]');
   await expect(action('Follow system')).toHaveAttribute('aria-checked', 'true');
   await action('Night').click();
   await expect(art).toHaveCSS('filter', /hero-midnight-tone/);
@@ -158,7 +158,7 @@ test('compact switcher demo uses the header controls independently', async ({ pa
   const preview = panel.locator('.theme-demo');
   await expect(panel.getByRole('switch', { name: 'Compact switcher' })).toBeChecked();
   await preview.getByRole('radio', { name: 'Night', exact: true }).click();
-  await expect(preview).toHaveCSS('background-color', 'rgb(16, 28, 51)');
+  await expect(preview).toHaveCSS('background-color', 'rgb(30, 31, 32)');
   await expect(
     page
       .getByRole('radiogroup', { name: 'Site appearance' })
@@ -167,7 +167,7 @@ test('compact switcher demo uses the header controls independently', async ({ pa
   await expect(panel.locator('code')).toContainText('FieldThemeSwitcher compact');
   compile(await panel.locator('code').innerText(), { generate: false });
   await panel.getByRole('switch', { name: 'Compact switcher' }).click();
-  await expect(preview.getByRole('button', { name: 'Midnight' })).toHaveAttribute(
+  await expect(preview.getByRole('button', { name: 'Night' })).toHaveAttribute(
     'aria-pressed',
     'true',
   );

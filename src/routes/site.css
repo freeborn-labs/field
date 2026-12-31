@@ -24,6 +24,8 @@ body {
 :root[data-site-theme='Daylight'] [data-field-theme='System'] {
   color-scheme: light;
 }
+:root[data-site-theme='Night'],
+:root[data-site-theme='Night'] [data-field-theme='System'],
 :root[data-site-theme='Midnight'],
 :root[data-site-theme='Midnight'] [data-field-theme='System'] {
   color-scheme: dark;
@@ -32,7 +34,8 @@ body {
   opacity: 0;
 }
 :root[data-site-theme='Daylight'] .site .sky.system [data-light='Daylight'],
-:root[data-site-theme='Midnight'] .site .sky.system [data-light='Midnight'] {
+:root[data-site-theme='Night'] .site .sky.system [data-light='Night'],
+:root[data-site-theme='Midnight'] .site .sky.system [data-light='Night'] {
   opacity: 1;
 }
 @media (prefers-color-scheme: dark) {
@@ -41,6 +44,7 @@ body {
     --brand-filter: brightness(0) invert(1);
   }
 }
+:root[data-site-theme='Night'],
 :root[data-site-theme='Midnight'] {
   --hero-filter: url('#hero-midnight-tone');
   --brand-filter: brightness(0) invert(1);

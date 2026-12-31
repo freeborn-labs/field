@@ -8,8 +8,8 @@
       // Apply a saved choice before the first paint.
       try {
         const theme = localStorage.getItem('field.site.theme');
-        if (theme === 'Daylight' || theme === 'Midnight')
-          document.documentElement.dataset.siteTheme = theme;
+        if (theme === 'Daylight' || theme === 'Night' || theme === 'Midnight')
+          document.documentElement.dataset.siteTheme = theme === 'Midnight' ? 'Night' : theme;
       } catch {
         // Storage can be disabled.
       }

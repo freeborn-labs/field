@@ -10,7 +10,7 @@
   let {
     text,
     label = 'More information',
-    position = 'top',
+    position = 'right',
     superellipse,
     children,
   }: {
