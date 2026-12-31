@@ -25,6 +25,13 @@
     Tag,
     MessageSquare,
     Bell,
+    Compass,
+    ToggleLeft,
+    Inbox,
+    Folder,
+    List,
+    LayoutGrid,
+    Columns2,
     Copy,
     RotateCcw,
   } from '@lucide/svelte';
@@ -40,6 +47,8 @@
     FieldSelect,
     FieldBadge,
     FieldNavItem,
+    FieldSegmentedToggle,
+    type SegmentedToggleItem,
     FieldDialog,
     FieldToast,
     FieldToastStack,
@@ -95,6 +104,12 @@
       'Show a confirmation or a form. Try Add issue in the Workspace example.',
     ],
     ['Toast', Bell, 'Confirm a change and offer a way to undo it.'],
+    ['Nav item', Compass, 'Highlight the current destination inside a sidebar or navigation list.'],
+    [
+      'Segmented toggle',
+      ToggleLeft,
+      'Switch between compact options with a sliding circular indicator.',
+    ],
   ] as const;
   let current = $state.raw<(typeof choices)[number]>(choices[0]);
   const selected = $derived(current[0]);
@@ -204,6 +219,10 @@
     shape: 0,
     hover: true,
     count: 0,
+    navActive: 'inbox' as 'inbox' | 'projects' | 'alerts',
+    navBadge: true,
+    viewMode: 'list' as 'list' | 'grid' | 'board',
+    segmentSize: 40,
   });
   let demo = $state(defaults());
 
@@ -241,6 +260,10 @@
       notify(3);
     } else if (preview === 'tabs') {
       current = choices.find(([name]) => name === 'Tabs')!;
+    } else if (preview === 'nav' || preview === 'nav-item') {
+      current = choices.find(([name]) => name === 'Nav item')!;
+    } else if (preview === 'segmented' || preview === 'segmented-toggle') {
+      current = choices.find(([name]) => name === 'Segmented toggle')!;
     } else if (preview === 'completion') {
       current = choices.find(([name]) => name === 'Slider')!;
     } else if (preview === 'progress' || preview === 'tapered') {
@@ -320,16 +343,31 @@
   const shape = $derived(shapes[demo.shape].name);
   const priorities = ['High', 'Medium', 'Low'] as const;
   const tones = { High: 'red', Medium: 'gold', Low: 'green' } as const;
+  const navItems = [
+    { id: 'inbox', label: 'Inbox', icon: Inbox, badge: 12 },
+    { id: 'projects', label: 'Projects', icon: Folder, badge: undefined },
+    { id: 'alerts', label: 'Alerts', icon: Bell, badge: 'New' },
+  ] as const;
+  const segmentItems: readonly SegmentedToggleItem<'list' | 'grid' | 'board'>[] = [
+    { value: 'list', label: 'List', icon: List },
+    { value: 'grid', label: 'Grid', icon: LayoutGrid },
+    { value: 'board', label: 'Board', icon: Columns2 },
+  ];
   const matches = $derived(
     ['Refine the focus ring', 'Tune page transitions', 'Build the color picker'].filter((text) =>
       text.toLowerCase().includes(demo.query.trim().toLowerCase()),
     ),
   );
   const canCurve = $derived(
-    ['Button', 'Switch', 'Checkbox', 'Text', 'Chips', 'Slider', 'Avatar'].includes(selected),
+    ['Button', 'Switch', 'Checkbox', 'Text', 'Chips', 'Slider', 'Avatar', 'Nav item'].includes(
+      selected,
+    ),
   );
   const canDisable = $derived(
-    (canCurve && selected !== 'Avatar') || selected === 'Search' || selected === 'Select',
+    (canCurve && selected !== 'Avatar') ||
+      selected === 'Search' ||
+      selected === 'Select' ||
+      selected === 'Segmented toggle',
   );
   const disabled = $derived(demo.disabled ? ' disabled' : '');
 
@@ -464,6 +502,16 @@
           '',
           `<div style="width: 80px; height: 80px;">\n  <FieldMark name="${shape}"${demo.hover ? ' hover' : ''} />\n</div>\n<span>${shape}</span>`,
         ];
+      case 'Nav item':
+        return [
+          `let active = $state(${json(demo.navActive)});`,
+          `<nav aria-label="Workspace">\n  <FieldNavItem label="Inbox"${demo.navBadge ? ' badge={12}' : ''}${curveProp}${disabled} active={active === 'inbox'} onclick={() => active = 'inbox'} />\n  <FieldNavItem label="Projects"${curveProp}${disabled} active={active === 'projects'} onclick={() => active = 'projects'} />\n  <FieldNavItem label="Alerts"${demo.navBadge ? ' badge="New"' : ''}${curveProp}${disabled} active={active === 'alerts'} onclick={() => active = 'alerts'} />\n</nav>`,
+        ];
+      case 'Segmented toggle':
+        return [
+          `let value = $state<'list' | 'grid' | 'board'>(${json(demo.viewMode)});\n  const items: SegmentedToggleItem<'list' | 'grid' | 'board'>[] = [\n    { value: 'list', label: 'List' },\n    { value: 'grid', label: 'Grid' },\n    { value: 'board', label: 'Board' },\n  ];`,
+          `<FieldSegmentedToggle label="View layout" {items} size={${demo.segmentSize}} bind:value${disabled} />`,
+        ];
     }
   }
   const code = $derived.by(() => {
@@ -477,7 +525,11 @@
             ? 'FieldToastStack, type ToastItem'
             : selected === 'Theme switcher'
               ? 'FieldThemeSwitcher, type FieldTheme' + (demo.sync ? ', FieldCoverLight' : '')
-              : 'Field' + (selected === 'Cover light' ? 'CoverLight' : selected);
+              : selected === 'Nav item'
+                ? 'FieldNavItem'
+                : selected === 'Segmented toggle'
+                  ? 'FieldSegmentedToggle, type SegmentedToggleItem'
+                  : 'Field' + (selected === 'Cover light' ? 'CoverLight' : selected);
     return `<script lang="ts">\n  import '@freeborn-labs/field/field.css';\n  import { ${imports} } from '@freeborn-labs/field';${state ? '\n  ' + state : ''}\n<\/script>\n\n${markup}`;
   });
   async function copy() {
@@ -846,6 +898,32 @@
         />
       {:else if selected === 'Superellipse'}
         <FieldSuperellipse power={previewPower} size={demo.size}>FL</FieldSuperellipse>
+      {:else if selected === 'Nav item'}
+        <div class="nav-demo" role="group" aria-label="Example navigation">
+          {#each navItems as item}
+            <FieldNavItem
+              label={item.label}
+              active={demo.navActive === item.id}
+              badge={demo.navBadge ? item.badge : undefined}
+              disabled={demo.disabled}
+              {superellipse}
+              onclick={() => (demo.navActive = item.id)}
+            >
+              {#snippet icon()}<item.icon size={18} />{/snippet}
+            </FieldNavItem>
+          {/each}
+        </div>
+      {:else if selected === 'Segmented toggle'}
+        <FieldSegmentedToggle
+          label="View layout"
+          items={segmentItems}
+          size={demo.segmentSize}
+          disabled={demo.disabled}
+          bind:value={demo.viewMode}
+        />
+        <small aria-live="polite">
+          {segmentItems.find((item) => item.value === demo.viewMode)?.label} view
+        </small>
       {:else}
         <div class="symbol"><FieldMark name={shape} hover={demo.hover} /></div>
         <small aria-live="polite">{shape}</small>
@@ -1055,6 +1133,10 @@
               bind:checked={demo.fullWidth}
             />{/if}
           {#if selected === 'Button'}<FieldSwitch label="Quiet" bind:checked={demo.quiet} />{/if}
+          {#if selected === 'Nav item'}<FieldSwitch
+              label="Show badge"
+              bind:checked={demo.navBadge}
+            />{/if}
           {#if selected === 'Checkbox'}<FieldSwitch
               label="Circle"
               bind:checked={
@@ -1084,7 +1166,17 @@
       </div>
     {:else if canDisable || ['Progress', 'Mark', 'Badge', 'Tabs'].includes(selected)}
       <div class="options">
-        {#if canDisable}
+        {#if selected === 'Segmented toggle'}
+          <FieldSlider
+            label="Size"
+            min={32}
+            max={52}
+            step={2}
+            bind:value={demo.segmentSize}
+            display={demo.segmentSize + ' px'}
+          />
+          <FieldSwitch label="Disabled" bind:checked={demo.disabled} />
+        {:else if canDisable}
           <FieldSwitch label="Disabled" bind:checked={demo.disabled} />
         {:else if selected === 'Badge'}
           <FieldSelect label="Priority" items={priorities} bind:value={demo.priority} />
@@ -1193,6 +1285,11 @@
     display: grid;
     gap: 4px;
     width: min(100%, 320px);
+  }
+  .nav-demo {
+    display: grid;
+    gap: 5px;
+    width: min(100%, 260px);
   }
   .panel {
     min-width: 0;
