@@ -531,7 +531,7 @@
   .swatches {
     padding-top: 20px;
   }
-  span {
+  .swatches span {
     display: block;
     height: 56px;
     border-radius: 14px;
