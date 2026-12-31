@@ -56,7 +56,8 @@ body {
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-site-theme]) {
-    --hero-filter: url('#hero-midnight-tone');
+    --hero-day-opacity: 0;
+    --hero-night-opacity: 1;
     --brand-filter: brightness(0) invert(1);
   }
   :root:not([data-site-theme]),
@@ -76,13 +77,16 @@ body {
     --field-track: #52555a;
   }
 }
+:root[data-site-theme='Day'],
+:root[data-site-theme='Daylight'] {
+  --hero-day-opacity: 1;
+  --hero-night-opacity: 0;
+}
 :root[data-site-theme='Night'],
 :root[data-site-theme='Midnight'] {
-  --hero-filter: url('#hero-midnight-tone');
+  --hero-day-opacity: 0;
+  --hero-night-opacity: 1;
   --brand-filter: brightness(0) invert(1);
-}
-.hero-art {
-  filter: var(--hero-filter, none);
 }
 .brand img {
   filter: var(--brand-filter, none);
@@ -135,6 +139,7 @@ button:disabled {
   position: absolute;
   inset: 0;
   z-index: -1;
+  isolation: isolate;
   pointer-events: none;
   background: #d5eaff;
 }
@@ -145,6 +150,19 @@ button:disabled {
   height: 100%;
   object-fit: cover;
   object-position: right 78%;
+  mix-blend-mode: plus-lighter;
+}
+.landscape[data-hero-light='Day'] {
+  opacity: var(--hero-day-opacity, 1);
+}
+.landscape[data-hero-light='Night'] {
+  filter: url('#hero-midnight-tone');
+  opacity: var(--hero-night-opacity, 0);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .landscape {
+    transition: opacity 0.85s cubic-bezier(0.4, 0, 0.2, 1);
+  }
 }
 header,
 .caption,

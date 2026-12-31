@@ -60,11 +60,20 @@
     <div class="hero-art">
       <img
         class="landscape"
+        data-hero-light="Day"
         src="/meadow.webp"
         width="1774"
         height="887"
         alt=""
         fetchpriority="high"
+      />
+      <img
+        class="landscape"
+        data-hero-light="Night"
+        src="/meadow.webp"
+        width="1774"
+        height="887"
+        alt=""
       />
     </div>
     <header>

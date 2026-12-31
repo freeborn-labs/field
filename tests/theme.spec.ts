@@ -103,9 +103,11 @@ test('Night uses the cover filter across the hero and matches the Expression sur
 }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto('/');
-  const art = page.locator('.hero-art');
-  await expect(art).toHaveCSS('filter', /hero-midnight-tone/);
-  await expect(art.locator('.landscape')).toBeVisible();
+  const heroDay = page.locator('.hero-art [data-hero-light="Day"]');
+  const heroNight = page.locator('.hero-art [data-hero-light="Night"]');
+  await expect(heroNight).toHaveCSS('filter', /hero-midnight-tone/);
+  await expect(heroNight).toHaveCSS('opacity', '1');
+  await expect(heroDay).toHaveCSS('opacity', '0');
   await expect(page.locator('.hero header')).toHaveCSS('filter', 'none');
   const cover = page.locator('#examples .sky filter');
   await expect(page.locator('#hero-midnight-tone')).toHaveJSProperty(
@@ -120,7 +122,8 @@ test('Night uses the cover filter across the hero and matches the Expression sur
     await expect(tile.locator('[data-shape] > span')).toHaveCSS('background-color', surface);
     await expect(page.locator('.sample > svg').first()).toHaveCSS('background-color', surface);
   }
-  await expect(art).toHaveCSS('filter', 'none');
+  await expect(heroNight).toHaveCSS('opacity', '0');
+  await expect(heroDay).toHaveCSS('opacity', '1');
 });
 
 test('header appearance overrides the OS, survives reload and can return to system', async ({
@@ -131,25 +134,28 @@ test('header appearance overrides the OS, survives reload and can return to syst
   await page.waitForLoadState('networkidle');
   const picker = page.getByRole('radiogroup', { name: 'Site appearance' });
   const action = (name: string) => picker.getByRole('radio', { name, exact: true });
-  const art = page.locator('.hero-art');
+  const heroDay = page.locator('.hero-art [data-hero-light="Day"]');
+  const heroNight = page.locator('.hero-art [data-hero-light="Night"]');
   const night = page.locator('#examples [data-light="Night"]');
   await expect(action('Follow system')).toHaveAttribute('aria-checked', 'true');
   await action('Night').click();
-  await expect(art).toHaveCSS('filter', /hero-midnight-tone/);
+  await expect(heroNight).toHaveCSS('filter', /hero-midnight-tone/);
+  await expect(heroNight).toHaveCSS('opacity', '1');
   await expect(night).toHaveCSS('opacity', '1');
   await expect(page.locator('.site')).toHaveCSS('color', 'rgb(227, 226, 230)');
   await page.reload();
   await expect(action('Night')).toHaveAttribute('aria-checked', 'true');
-  await expect(art).toHaveCSS('filter', /hero-midnight-tone/);
+  await expect(heroNight).toHaveCSS('opacity', '1');
   await page.emulateMedia({ colorScheme: 'dark' });
   await action('Day').click();
   await expect(night).toHaveCSS('opacity', '0');
-  await expect(art).toHaveCSS('filter', 'none');
+  await expect(heroNight).toHaveCSS('opacity', '0');
+  await expect(heroDay).toHaveCSS('opacity', '1');
   await expect(page.locator('.site')).toHaveCSS('color', 'rgb(17, 38, 50)');
   await action('Follow system').click();
-  await expect(art).toHaveCSS('filter', /hero-midnight-tone/);
+  await expect(heroNight).toHaveCSS('opacity', '1');
   await page.emulateMedia({ colorScheme: 'light' });
-  await expect(art).toHaveCSS('filter', 'none');
+  await expect(heroNight).toHaveCSS('opacity', '0');
 });
 
 test('compact switcher demo uses the header controls independently', async ({ page }) => {

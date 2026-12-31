@@ -5,7 +5,7 @@ test.beforeEach(async ({ page }) => {
 });
 test('artwork loads and sections fit', async ({ page }, info) => {
   await expect(page.getByRole('heading', { name: 'Field', exact: true })).toBeVisible();
-  const photo = page.locator('.landscape');
+  const photo = page.locator('.landscape[data-hero-light="Day"]');
   await photo.evaluate((image: HTMLImageElement) => image.decode());
   await expect(photo).toHaveAttribute('src', '/meadow.webp');
   await expect(page.locator('[data-light="Day"]')).toHaveCSS('background-image', /meadow\.webp/);

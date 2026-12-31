@@ -3,6 +3,12 @@
   export const fieldThemes = ['System', ...coverPresets] as const;
   export type FieldTheme = (typeof fieldThemes)[number];
   export type CoverPreset = (typeof coverPresets)[number];
+  type LegacyTheme = FieldTheme | 'Daylight' | 'Midnight';
+  function normalizePreset(value: LegacyTheme): FieldTheme {
+    if (value === 'Daylight') return 'Day';
+    if (value === 'Midnight') return 'Night';
+    return value;
+  }
 </script>
 
 <script lang="ts">
@@ -16,7 +22,7 @@
     duration = 850,
   }: {
     src: string;
-    preset?: FieldTheme;
+    preset?: LegacyTheme;
     alt?: string;
     position?: string;
     height?: string;
@@ -26,11 +32,12 @@
   const id = $props.id();
   const filterId = 'midnight-tone-' + id;
   const image = $derived('url(' + JSON.stringify(src) + ')');
+  const active = $derived(normalizePreset(preset));
 </script>
 
 <div
   data-field
-  class={['sky', { system: preset === 'System' }]}
+  class={['sky', { system: active === 'System' }]}
   style:height
   role={alt ? 'img' : undefined}
   aria-label={alt || undefined}
@@ -44,8 +51,12 @@
       data-light={light}
       style:background-image={image}
       style:background-position={position}
-      style:filter={light === 'Night' || light === 'Nothing' ? 'url(#' + filterId + ')' : undefined}
-      style:opacity={preset === 'System' ? undefined : preset === light ? 1 : 0}
+      style:filter={light === 'Night'
+        ? 'url(#' + filterId + ')'
+        : light === 'Nothing'
+          ? 'url(#' + filterId + ') brightness(0.55) contrast(1.15)'
+          : undefined}
+      style:opacity={active === 'System' ? undefined : active === light ? 1 : 0}
     ></div>
   {/each}
 </div>

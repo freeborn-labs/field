@@ -4,7 +4,7 @@ test('the hero and Foundations follow scroll progress only when motion is enable
   page,
 }, info) => {
   await page.goto('/');
-  const landscape = page.locator('.landscape');
+  const landscape = page.locator('.landscape[data-hero-light="Day"]');
   const intro = page.locator('.intro');
   const heading = page.locator('#foundations h2');
   await page.evaluate(() => window.scrollTo({ top: innerHeight * 0.3, behavior: 'instant' }));
