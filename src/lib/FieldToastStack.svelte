@@ -15,6 +15,7 @@
   import { ChevronDown } from '@lucide/svelte';
   import FieldToast from './FieldToast.svelte';
   import FieldToastRegion, { type ToastPosition } from './FieldToastRegion.svelte';
+  import { curve } from './curve.js';
 
   let {
     items = $bindable([]),
@@ -23,6 +24,7 @@
     duration = 0,
     animation = 'slide',
     animationDuration = 300,
+    superellipse,
   }: {
     items: ToastItem[];
     layout?: 'separate' | 'folder';
@@ -30,6 +32,7 @@
     duration?: number;
     animation?: 'slide' | 'none';
     animationDuration?: number;
+    superellipse?: boolean | number;
   } = $props();
 
   const motion = $derived(
@@ -106,7 +109,13 @@
       {/if}
       <div class="cards">
         {#each items as item, i (item.id)}
-          <div class="card" style:z-index={items.length - i} inert={folded && i > 0} out:removeCard>
+          <div
+            class="card"
+            style:z-index={items.length - i}
+            inert={folded && i > 0}
+            out:removeCard
+            {...curve(superellipse, 20)}
+          >
             <div class="content">
               <FieldToast
                 message={item.message}
@@ -115,6 +124,7 @@
                 duration={folder && expanded ? 0 : (item.duration ?? duration)}
                 {animation}
                 {animationDuration}
+                {superellipse}
                 bind:open={
                   () => true,
                   (open) => {

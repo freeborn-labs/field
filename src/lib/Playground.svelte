@@ -34,6 +34,7 @@
     Columns2,
     Copy,
     RotateCcw,
+    Info,
   } from '@lucide/svelte';
   import {
     FieldSidebar,
@@ -47,6 +48,8 @@
     FieldSelect,
     FieldBadge,
     FieldNavItem,
+    FieldInfo,
+    type InfoPosition,
     FieldSegmentedToggle,
     type SegmentedToggleItem,
     FieldDialog,
@@ -105,6 +108,7 @@
     ],
     ['Toast', Bell, 'Confirm a change and offer a way to undo it.'],
     ['Nav item', Compass, 'Highlight the current destination inside a sidebar or navigation list.'],
+    ['Info', Info, 'Reveal concise context on hover or keyboard focus.'],
     [
       'Segmented toggle',
       ToggleLeft,
@@ -221,6 +225,8 @@
     count: 0,
     navActive: 'inbox' as 'inbox' | 'projects' | 'alerts',
     navBadge: true,
+    infoPosition: 'top' as InfoPosition,
+    infoText: 'Changes sync across connected devices automatically.',
     viewMode: 'list' as 'list' | 'grid' | 'board',
     segmentSize: 40,
   });
@@ -262,6 +268,8 @@
       current = choices.find(([name]) => name === 'Tabs')!;
     } else if (preview === 'nav' || preview === 'nav-item') {
       current = choices.find(([name]) => name === 'Nav item')!;
+    } else if (preview === 'info') {
+      current = choices.find(([name]) => name === 'Info')!;
     } else if (preview === 'segmented' || preview === 'segmented-toggle') {
       current = choices.find(([name]) => name === 'Segmented toggle')!;
     } else if (preview === 'completion') {
@@ -359,12 +367,20 @@
     ),
   );
   const canCurve = $derived(
-    ['Button', 'Switch', 'Checkbox', 'Text', 'Chips', 'Slider', 'Avatar', 'Nav item'].includes(
-      selected,
-    ),
+    [
+      'Button',
+      'Switch',
+      'Checkbox',
+      'Text',
+      'Chips',
+      'Slider',
+      'Avatar',
+      'Nav item',
+      'Info',
+    ].includes(selected),
   );
   const canDisable = $derived(
-    (canCurve && selected !== 'Avatar') ||
+    (canCurve && selected !== 'Avatar' && selected !== 'Info') ||
       selected === 'Search' ||
       selected === 'Select' ||
       selected === 'Segmented toggle',
@@ -446,11 +462,11 @@
         if (demo.layout !== 'Single')
           return [
             'let items = $state<ToastItem[]>([]);\n  let id = 0;',
-            `<button onclick={() => items.unshift({ id: ++id, message: "Issue saved" })}>Show notification</button>\n<FieldToastStack bind:items layout="${stackLayout}"\n  position="${position}" duration={${duration}}\n  ${animationDuration ? `animationDuration={${animationDuration}}` : 'animation="none"'} />`,
+            `<button onclick={() => items.unshift({ id: ++id, message: "Issue saved" })}>Show notification</button>\n<FieldToastStack bind:items layout="${stackLayout}"\n  position="${position}" duration={${duration}}${curveProp}\n  ${animationDuration ? `animationDuration={${animationDuration}}` : 'animation="none"'} />`,
           ];
         return [
           'let open = $state(false);',
-          `<button onclick={() => open = true}>Show notification</button>\n<FieldToast message="Issue saved" bind:open\n  position="${position}" duration={${duration}}\n  ${animationDuration ? `animationDuration={${animationDuration}}` : 'animation="none"'} />`,
+          `<button onclick={() => open = true}>Show notification</button>\n<FieldToast message="Issue saved" bind:open\n  position="${position}" duration={${duration}}${curveProp}\n  ${animationDuration ? `animationDuration={${animationDuration}}` : 'animation="none"'} />`,
         ];
       case 'Button':
         return [
@@ -506,6 +522,11 @@
         return [
           `let active = $state(${json(demo.navActive)});`,
           `<nav aria-label="Workspace">\n  <FieldNavItem label="Inbox"${demo.navBadge ? ' badge={12}' : ''}${curveProp}${disabled} active={active === 'inbox'} onclick={() => active = 'inbox'} />\n  <FieldNavItem label="Projects"${curveProp}${disabled} active={active === 'projects'} onclick={() => active = 'projects'} />\n  <FieldNavItem label="Alerts"${demo.navBadge ? ' badge="New"' : ''}${curveProp}${disabled} active={active === 'alerts'} onclick={() => active = 'alerts'} />\n</nav>`,
+        ];
+      case 'Info':
+        return [
+          '',
+          `<span>\n  Sync settings\n  <FieldInfo text={${json(demo.infoText)}} position="${demo.infoPosition}"${curveProp} />\n</span>`,
         ];
       case 'Segmented toggle':
         return [
@@ -806,6 +827,7 @@
               {position}
               {duration}
               {animationDuration}
+              {superellipse}
               animation={animationDuration ? 'slide' : 'none'}
               message="Issue saved"
               bind:open={demo.open}
@@ -821,6 +843,7 @@
             {position}
             {duration}
             {animationDuration}
+            {superellipse}
             animation={animationDuration ? 'slide' : 'none'}
           />
           <small>{demo.changes ? demo.changes + ' saved' : 'No changes'}</small>
@@ -913,6 +936,11 @@
             </FieldNavItem>
           {/each}
         </div>
+      {:else if selected === 'Info'}
+        <span class="info-demo">
+          Sync settings
+          <FieldInfo text={demo.infoText} position={demo.infoPosition} {superellipse} />
+        </span>
       {:else if selected === 'Segmented toggle'}
         <FieldSegmentedToggle
           label="View layout"
@@ -1082,6 +1110,17 @@
         <label>
           Duration<FieldSelect label="Duration" items={durations} bind:value={demo.duration} />
         </label>
+        <FieldSwitch label="Superellipse" bind:checked={demo.curved} />
+        {#if demo.curved}
+          <FieldSlider
+            label="Corner exponent"
+            min={2}
+            max={6}
+            step={0.1}
+            bind:value={demo.power}
+            display={demo.power.toFixed(1)}
+          />
+        {/if}
       </div>
     {:else if canCurve || standalone}
       <div class="options shape-controls">
@@ -1137,6 +1176,16 @@
               label="Show badge"
               bind:checked={demo.navBadge}
             />{/if}
+          {#if selected === 'Info'}
+            <label class="track-choice">
+              Position
+              <FieldSelect
+                label="Position"
+                items={['top', 'bottom', 'left', 'right'] as const}
+                bind:value={demo.infoPosition}
+              />
+            </label>
+          {/if}
           {#if selected === 'Checkbox'}<FieldSwitch
               label="Circle"
               bind:checked={
@@ -1290,6 +1339,13 @@
     display: grid;
     gap: 5px;
     width: min(100%, 260px);
+  }
+  .info-demo {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 16px;
+    font-weight: 500;
   }
   .panel {
     min-width: 0;

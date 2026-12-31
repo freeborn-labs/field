@@ -1,5 +1,6 @@
 <script lang="ts">
   import FieldToastRegion, { type ToastPosition } from './FieldToastRegion.svelte';
+  import { curve } from './curve.js';
   import { X } from '@lucide/svelte';
   let {
     message,
@@ -10,6 +11,7 @@
     duration = 0,
     animation = 'slide',
     animationDuration = 300,
+    superellipse,
   }: {
     message: string;
     open?: boolean;
@@ -19,6 +21,7 @@
     duration?: number;
     animation?: 'slide' | 'none';
     animationDuration?: number;
+    superellipse?: boolean | number;
   } = $props();
 
   let hovered = $state(false);
@@ -49,6 +52,7 @@
       <div
         class={['toast', { slide: animation === 'slide' && animationDuration > 0 }]}
         style:--slide-time={animationDuration + 'ms'}
+        {...curve(superellipse, 20)}
       >
         <span>{message}</span>
         {#if action && onaction}<button

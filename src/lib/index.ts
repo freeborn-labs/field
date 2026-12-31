@@ -46,6 +46,7 @@ export {
 } from './FieldCoverLight.svelte';
 export { default as FieldThemeSwitcher } from './FieldThemeSwitcher.svelte';
 export { default as FieldNavItem } from './FieldNavItem.svelte';
+export { default as FieldInfo, type InfoPosition } from './FieldInfo.svelte';
 export {
   default as FieldSegmentedToggle,
   type SegmentedToggleItem,

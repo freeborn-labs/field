@@ -50,6 +50,7 @@ Import the shared stylesheet once in your layout or entry point. Field inherits 
 | FieldSelect                | label, items, bind:value, disabled                                                      |
 | FieldSearch                | label, bind:value, disabled                                                             |
 | FieldBadge                 | label, tone (neutral, red, gold, green or blue)                                         |
+| FieldInfo                  | text, label, position (top, bottom, left or right), superellipse, children              |
 | FieldAvatar                | name, size, superellipse                                                                |
 | FieldSidebar               | label, children, footer, width, bind:collapsed, superellipse                            |
 | FieldNavItem               | label, active, href, onclick, disabled, icon, children, badge, superellipse             |
@@ -58,8 +59,8 @@ Import the shared stylesheet once in your layout or entry point. Field inherits 
 | FieldDialog                | title, bind:open, children                                                              |
 | FieldThemeSwitcher         | bind:value, label, compact                                                              |
 | FieldCoverLight            | src, preset, alt, position, height, duration                                            |
-| FieldToast                 | message, bind:open, action, onaction                                                    |
-| FieldToastStack            | bind:items, layout, position, duration, animation, animationDuration                    |
+| FieldToast                 | message, bind:open, action, onaction, superellipse                                      |
+| FieldToastStack            | bind:items, layout, position, duration, animation, animationDuration, superellipse      |
 | FieldMark                  | name, amount, active, complete, hover                                                   |
 
 ### Dialog forms
@@ -154,7 +155,7 @@ Choose `inline` (default) or `top-left`, `top-center`, `top-right`,
 top layer. Set `duration` in milliseconds, or use `0` (default) to keep the
 toast open. Hover and keyboard focus suspend automatic dismissal. The full
 timer restarts when both leave. Set `animation="none"` to disable sliding.
-The default slide takes 300 ms and respects reduced motion.
+The default slide takes 300 ms and respects reduced motion. Pass `superellipse` (or a corner exponent from 2 to 6) to shape toast corners.
 
 ### Notification stacks
 
