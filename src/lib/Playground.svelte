@@ -39,6 +39,7 @@
     FieldAvatar,
     FieldSelect,
     FieldBadge,
+    FieldNavItem,
     FieldDialog,
     FieldToast,
     FieldToastStack,
@@ -551,8 +552,9 @@
 <div class="play">
   <div class="choices" role="group" aria-label="Components">
     {#each choices as [name, Icon], i}
-      <button
-        aria-pressed={name === selected}
+      <FieldNavItem
+        label={name}
+        active={name === selected}
         onclick={() => {
           if (selected !== name) {
             current = choices[i];
@@ -561,8 +563,8 @@
           }
         }}
       >
-        <Icon size={18} aria-hidden="true" />{name}
-      </button>
+        {#snippet icon()}<Icon size={18} />{/snippet}
+      </FieldNavItem>
     {/each}
   </div>
   <div class={['panel', { 'progress-panel': selected === 'Progress' }]}>
@@ -1174,18 +1176,15 @@
     flex-direction: column;
     gap: 5px;
   }
-  .choices button,
   .options button {
     justify-content: start;
     padding: 0 18px;
     border-radius: 30px;
     gap: 12px;
   }
-  .choices button:hover,
   .options button:hover {
     background: var(--mist);
   }
-  .choices button[aria-pressed='true'],
   .options button[aria-pressed='true'] {
     background: var(--selection);
     font-weight: 550;
@@ -1414,7 +1413,7 @@
       margin-bottom: 16px;
     }
 
-    .choices button {
+    .choices :global(.field-nav-item) {
       font-size: 14px;
       padding: 0 3px;
       justify-content: center;

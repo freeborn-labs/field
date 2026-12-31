@@ -10,7 +10,14 @@ export type { VideoTheme } from './FieldVideoTheme.svelte';
 export { default as FieldSidebar } from './FieldSidebar.svelte';
 export { default as FieldVideo } from './FieldVideo.svelte';
 export { default as FieldRange } from './FieldRange.svelte';
-export type { ToggleCurve } from './curve.js';
+export {
+  superellipseClipPath,
+  superellipseCorners,
+  superellipseFallback,
+  superellipseMask,
+  type SuperellipseFallbackOptions,
+  type ToggleCurve,
+} from './curve.js';
 export { default as FieldButton } from './FieldButton.svelte';
 export { default as FieldCheckbox } from './FieldCheckbox.svelte';
 export { default as FieldChips } from './FieldChips.svelte';
@@ -38,3 +45,8 @@ export {
   type CoverPreset,
 } from './FieldCoverLight.svelte';
 export { default as FieldThemeSwitcher } from './FieldThemeSwitcher.svelte';
+export { default as FieldNavItem } from './FieldNavItem.svelte';
+export {
+  default as FieldSegmentedToggle,
+  type SegmentedToggleItem,
+} from './FieldSegmentedToggle.svelte';

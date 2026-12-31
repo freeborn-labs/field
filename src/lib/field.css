@@ -63,6 +63,18 @@
   }
 }
 
+/* Progressive fallback for browsers/runtimes without CSS corner-shape (e.g. Safari, Firefox, Chromium < 139). */
+@supports not (corner-shape: superellipse(2)) {
+  [data-field-curve] {
+    border-radius: var(--field-corner, calc(var(--field-radius, 16px) * 0.5));
+  }
+  [data-field-curve][data-field-mask] {
+    mask-image: var(--field-mask);
+    mask-size: 100% 100%;
+    mask-repeat: no-repeat;
+  }
+}
+
 /* Each theme boundary owns its colors, including nested previews and dialogs. */
 :where([data-field-theme]) {
   color-scheme: light;

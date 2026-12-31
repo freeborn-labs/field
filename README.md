@@ -15,11 +15,11 @@ The `Deploy Field Pages` GitHub Actions workflow builds and deploys pushes to `m
 Use a Svelte 5.63+ project with Svelte-aware bundling, such as SvelteKit. Choose one command for the versioned GitHub release.
 
 ```sh
-pnpm add https://github.com/freeborn-labs/field/releases/download/v0.19.0/freeborn-labs-field-0.19.0.tgz
+pnpm add https://github.com/freeborn-labs/field/releases/download/v0.20.0/freeborn-labs-field-0.20.0.tgz
 ```
 
 ```sh
-npm install https://github.com/freeborn-labs/field/releases/download/v0.19.0/freeborn-labs-field-0.19.0.tgz
+npm install https://github.com/freeborn-labs/field/releases/download/v0.20.0/freeborn-labs-field-0.20.0.tgz
 ```
 
 Import the shared stylesheet once in your layout or entry point. Field inherits the app font. The showcase uses Inter.
@@ -52,6 +52,8 @@ Import the shared stylesheet once in your layout or entry point. Field inherits 
 | FieldBadge                 | label, tone (neutral, red, gold, green or blue)                                         |
 | FieldAvatar                | name, size, superellipse                                                                |
 | FieldSidebar               | label, children, footer, width, bind:collapsed, superellipse                            |
+| FieldNavItem               | label, active, href, onclick, disabled, icon, children, badge, superellipse             |
+| FieldSegmentedToggle       | label, items, bind:value, size, disabled                                                |
 | FieldVideo                 | label, src, aspect, fit, bind:paused, bind:muted, superellipse, native video attributes |
 | FieldDialog                | title, bind:open, children                                                              |
 | FieldThemeSwitcher         | bind:value, label, compact                                                              |
@@ -221,7 +223,7 @@ Use `<FieldCheckbox variant="circle" label="Complete issue" bind:checked />` for
 
 The issue example supports searching by ID, title and assignee. Select a title to edit its details. Escape discards the draft. The latest edit or creation can be undone until the notification is dismissed or replaced. Demo data resets on reload.
 
-Use `<FieldButton superellipse>Save</FieldButton>` for the default exponent of 4 or `superellipse={5}` for squarer corners. Button, Switch, Checkbox, Text, Chips and the Slider value badge accept this prop. Omit it or set it to false to keep the original shape. The range runs from 2 (round) to 6 (squarer). Browsers without CSS corner-shape use a rounded approximation.
+Use `<FieldButton superellipse>Save</FieldButton>` for the default exponent of 4 or `superellipse={5}` for squarer corners. Button, Switch, Checkbox, Text, Chips and the Slider value badge accept this prop. Omit it or set it to false to keep the original shape. The range runs from 2 (round) to 6 (squarer). Browsers without CSS `corner-shape` (such as Safari, Firefox, and Chromium < 139) automatically receive a scaled rounded approximation that preserves borders and focus rings. For exact aspect-ratio-aware superellipse corners on browsers without `corner-shape`, attach `use:superellipseFallback` (or call `superellipseCorners(width, height, radius, power)`), which computes the `|x|^n + |y|^n = 1` corner polygon with a `ResizeObserver` and is a zero-overhead no-op in native `corner-shape` browsers. Square surfaces can also use `superellipseMask(power)` (with `data-field-mask` and `--field-mask`) or `superellipseClipPath(power)`.
 
 Switch, Checkbox and Chips also accept independent shapes for each state.
 Pass a number from 2 to 6, `true` for the Field default, or `false` for the control's original shape.

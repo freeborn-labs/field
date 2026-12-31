@@ -129,17 +129,17 @@ test('header appearance overrides the OS, survives reload and can return to syst
   await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('/');
   await page.waitForLoadState('networkidle');
-  const picker = page.getByRole('group', { name: 'Site appearance' });
-  const action = (name: string) => picker.getByRole('button', { name, exact: true });
+  const picker = page.getByRole('radiogroup', { name: 'Site appearance' });
+  const action = (name: string) => picker.getByRole('radio', { name, exact: true });
   const art = page.locator('.hero-art');
   const night = page.locator('#examples [data-light="Midnight"]');
-  await expect(action('Follow system')).toHaveAttribute('aria-pressed', 'true');
+  await expect(action('Follow system')).toHaveAttribute('aria-checked', 'true');
   await action('Night').click();
   await expect(art).toHaveCSS('filter', /hero-midnight-tone/);
   await expect(night).toHaveCSS('opacity', '1');
   await expect(page.locator('.site')).toHaveCSS('color', 'rgb(237, 244, 255)');
   await page.reload();
-  await expect(action('Night')).toHaveAttribute('aria-pressed', 'true');
+  await expect(action('Night')).toHaveAttribute('aria-checked', 'true');
   await expect(art).toHaveCSS('filter', /hero-midnight-tone/);
   await page.emulateMedia({ colorScheme: 'dark' });
   await action('Day').click();
@@ -157,13 +157,13 @@ test('compact switcher demo uses the header controls independently', async ({ pa
   const panel = page.locator('#components');
   const preview = panel.locator('.theme-demo');
   await expect(panel.getByRole('switch', { name: 'Compact switcher' })).toBeChecked();
-  await preview.getByRole('button', { name: 'Night', exact: true }).click();
+  await preview.getByRole('radio', { name: 'Night', exact: true }).click();
   await expect(preview).toHaveCSS('background-color', 'rgb(16, 28, 51)');
   await expect(
     page
-      .getByRole('group', { name: 'Site appearance' })
-      .getByRole('button', { name: 'Follow system' }),
-  ).toHaveAttribute('aria-pressed', 'true');
+      .getByRole('radiogroup', { name: 'Site appearance' })
+      .getByRole('radio', { name: 'Follow system' }),
+  ).toHaveAttribute('aria-checked', 'true');
   await expect(panel.locator('code')).toContainText('FieldThemeSwitcher compact');
   compile(await panel.locator('code').innerText(), { generate: false });
   await panel.getByRole('switch', { name: 'Compact switcher' }).click();

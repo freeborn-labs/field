@@ -126,7 +126,7 @@
       overflow: hidden;
       height: 6px;
       border-radius: 6px;
-      background: var(--field-slider-track, #c5d7e1);
+      background: var(--field-slider-track, color-mix(in srgb, var(--ink) 18%, transparent));
     }
     .buffer {
       position: absolute;
@@ -151,6 +151,10 @@
       border-radius: 999px;
       background: currentColor;
     }
+    input:hover:not(:disabled) + .track .dot,
+    input:active:not(:disabled) + .track .dot {
+      transform: translateY(-50%) scale(1.12);
+    }
     input:focus-visible + .track .dot {
       outline: 2px solid currentColor;
       outline-offset: 3px;
@@ -158,6 +162,11 @@
     input:disabled + .track {
       color: var(--secondary);
       opacity: 0.55;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .dot {
+        transition: transform 0.14s ease;
+      }
     }
   }
 </style>

@@ -4,6 +4,7 @@
   import { outline } from './curve.js';
   import tokens from './tokens.json';
   import Expression from './Expression.svelte';
+  import FieldSlider from './FieldSlider.svelte';
   let paused = $derived(prefersReducedMotion.current);
   const waveClip = $props.id();
   let amount = $state(55);
@@ -60,9 +61,9 @@
     </div>
   {/each}
 </div>
-<label>
-  Adjust the shapes <input type="range" bind:value={amount} /><output>{amount}%</output>
-</label>
+<div class="adjust">
+  <FieldSlider label="Adjust the shapes" bind:value={amount} />
+</div>
 <details>
   <summary>Color tokens</summary>
   <div class="swatches">
@@ -138,11 +139,7 @@
     max-width: 26ch;
     margin-top: 6px;
   }
-  label {
-    display: grid;
-    grid-template-columns: auto minmax(60px, 300px) 48px;
-    gap: 20px;
-    align-items: center;
+  .adjust {
     margin: 30px 0;
   }
   summary {
@@ -171,10 +168,6 @@
     }
     h3 {
       font-size: 20px;
-    }
-    label {
-      gap: 8px;
-      font-size: 14px;
     }
     code {
       display: block;
