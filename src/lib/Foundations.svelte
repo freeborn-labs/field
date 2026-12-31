@@ -4,6 +4,7 @@
   import { outline } from './curve.js';
   import tokens from './tokens.json';
   import Expression from './Expression.svelte';
+  import FieldInfo from './FieldInfo.svelte';
   import FieldSegmentedToggle, { type SegmentedToggleItem } from './FieldSegmentedToggle.svelte';
   import FieldSlider from './FieldSlider.svelte';
   import FieldSwitch from './FieldSwitch.svelte';
@@ -140,9 +141,11 @@
     <div class="appearance-picker-group">
       <div class="appearance-heading">
         <span class="appearance-label">Harsh Scheme</span>
-        <span class="appearance-desc">
-          Tints the entire UI: canvas, cards, borders, and surfaces.
-        </span>
+        <FieldInfo
+          label="About Harsh Scheme"
+          text="Tints the entire UI: canvas, cards, borders, and surfaces."
+          position="right"
+        />
       </div>
       <div class="appearance-picker-row">
         <FreebornColorPicker
@@ -172,9 +175,11 @@
     <div class="appearance-picker-group">
       <div class="appearance-heading">
         <span class="appearance-label">Normal Accent</span>
-        <span class="appearance-desc">
-          Colors only interactive controls: buttons, switches, and focus rings.
-        </span>
+        <FieldInfo
+          label="About Normal Accent"
+          text="Colors only interactive controls: buttons, switches, and focus rings."
+          position="right"
+        />
       </div>
       <FreebornColorPicker
         mode="normal"
@@ -312,20 +317,15 @@
     min-width: 0;
   }
   .appearance-heading {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
   }
   .appearance-label {
     font-size: 13px;
     font-weight: 600;
     color: var(--text-primary, var(--field-ink));
     white-space: nowrap;
-  }
-  .appearance-desc {
-    font-size: 12px;
-    line-height: 1.35;
-    color: var(--text-secondary, var(--field-secondary));
   }
   .appearance-picker-row {
     display: flex;
