@@ -198,7 +198,6 @@
 <div class="site" style={colors}>
   <section id="top" class="hero">
     <img class="hero-bg" src="/meadow.webp" alt="" />
-    <div class="hero-scrim" aria-hidden="true"></div>
     <header>
       <a href="#top" class="brand" onclick={() => (open = false)}>
         <img src="/field.svg" alt="" width="39" />Freeborn Field
