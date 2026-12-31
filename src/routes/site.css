@@ -141,7 +141,7 @@ button:disabled {
   z-index: -1;
   isolation: isolate;
   pointer-events: none;
-  background: #131314;
+  background: transparent;
 }
 .landscape {
   position: absolute;
@@ -150,7 +150,6 @@ button:disabled {
   height: 100%;
   object-fit: cover;
   object-position: right 78%;
-  mix-blend-mode: plus-lighter;
 }
 .landscape[data-hero-light='Day'] {
   opacity: var(--hero-day-opacity, 1);

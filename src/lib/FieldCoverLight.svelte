@@ -67,7 +67,7 @@
     width: 100%;
     isolation: isolate;
     overflow: hidden;
-    background: #131314;
+    background: transparent;
   }
   .system .light {
     opacity: 0;
@@ -87,8 +87,6 @@
     grid-area: 1/1;
     background-size: cover;
     background-repeat: no-repeat;
-    /* Keep brightness steady as the two exposures overlap. */
-    mix-blend-mode: plus-lighter;
   }
   .light[data-light='Dusk'] {
     filter: sepia(0.5) hue-rotate(305deg) saturate(1.6);
