@@ -303,6 +303,7 @@
     position: absolute;
     inset: 0 0 auto;
     height: var(--cover-top-stop);
+    opacity: var(--cover-top-opacity, light-dark(0.62, 1));
     background: linear-gradient(to bottom, var(--cover-top-color) 0%, transparent 100%);
   }
   .coverlight-bleed-bottom {
@@ -367,6 +368,17 @@
     align-items: center;
     justify-content: space-between;
     gap: 14px;
+  }
+  .coverlight[data-has-media='true'] .coverlight-footer {
+    min-height: 96px;
+    align-items: flex-end;
+    padding-top: 36px;
+    background: linear-gradient(
+      to bottom,
+      transparent 0%,
+      light-dark(color-mix(in oklch, var(--cover-canvas) 68%, transparent), oklch(0 0 0 / 0.56))
+        100%
+    );
   }
 
   /* Low-effects fallback: disable blur, radial glow washes, and image transitions. */

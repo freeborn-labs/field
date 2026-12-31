@@ -237,7 +237,7 @@
             />
           </div>
           <FieldSwitch label="Compact issue rows" bind:checked={compact} />
-          <p>Switch to Workspace to try the new row spacing.</p>
+          <p class="hint">Switch to Workspace to try the new row spacing.</p>
         {/if}
       </div>
     </div>
@@ -307,6 +307,9 @@
   .empty {
     text-align: center;
     color: var(--secondary);
+  }
+  .hint {
+    text-align: center;
   }
   .group {
     --field-ring: var(--field-border);

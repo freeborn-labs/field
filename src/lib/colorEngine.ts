@@ -697,6 +697,7 @@ export function resolveTheme(config: AppearanceConfig, systemPrefersDark = false
     '--surface-highlight': surfaceHighlight,
     '--surface-glow': surfaceGlow,
     '--surface-shadow': surfaceShadow,
+    '--accent-harsh': harsh ? harsh.hex : 'transparent',
 
     // Exact OKLCH diagnostics / advanced CSS usage
     '--accent-solid-oklch': fmtOklch(...accentSolidOklch),

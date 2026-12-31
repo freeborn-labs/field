@@ -7,11 +7,23 @@
     <script>
       // Apply a saved choice before the first paint.
       try {
-        const theme = localStorage.getItem('field.site.theme');
-        if (theme === 'Day' || theme === 'Daylight')
+        const raw = localStorage.getItem('field.site.appearance');
+        let base = null;
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed.baseTheme === 'string') base = parsed.baseTheme;
+        }
+        const theme = base || localStorage.getItem('field.site.theme');
+        if (theme === 'Day' || theme === 'Daylight' || theme === 'daylight') {
           document.documentElement.dataset.siteTheme = 'Day';
-        else if (theme === 'Night' || theme === 'Midnight')
+          document.documentElement.dataset.theme = 'daylight';
+        } else if (theme === 'Night' || theme === 'Midnight' || theme === 'night') {
           document.documentElement.dataset.siteTheme = 'Night';
+          document.documentElement.dataset.theme = 'night';
+        } else if (theme === 'Nothing' || theme === 'nothing') {
+          document.documentElement.dataset.siteTheme = 'Nothing';
+          document.documentElement.dataset.theme = 'nothing';
+        }
       } catch {
         // Storage can be disabled.
       }
