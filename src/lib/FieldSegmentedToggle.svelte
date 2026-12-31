@@ -16,12 +16,18 @@
     label,
     size,
     disabled = false,
+    surface = false,
+    showLabels = false,
   }: {
     items: readonly SegmentedToggleItem<T>[];
     value?: T;
     label: string;
     size?: number;
     disabled?: boolean;
+    /** Show a subtle pill track background behind the toggle (default: false / transparent). */
+    surface?: boolean;
+    /** Render text labels alongside icons and stretch full width (default: false / icon-only). */
+    showLabels?: boolean;
   } = $props();
 
   const selected = $derived(items.findIndex((item) => item.value === value));
@@ -72,7 +78,7 @@
   role="radiogroup"
   aria-label={label}
   aria-disabled={disabled ? 'true' : undefined}
-  class="segmented-toggle"
+  class={['segmented-toggle', { surface, 'with-labels': showLabels }]}
   style:--count={items.length}
   style:--toggle-size={size !== undefined ? `${size}px` : undefined}
 >
@@ -100,7 +106,8 @@
     >
       {#if item.icon}
         <item.icon size={18} aria-hidden="true" />
-      {:else}
+      {/if}
+      {#if showLabels || !item.icon}
         {item.label}
       {/if}
     </button>
@@ -117,7 +124,29 @@
     grid-template-columns: repeat(var(--count), var(--item-size));
     padding: 3px;
     border-radius: 999px;
-    background: color-mix(in srgb, var(--field-surface, white) 50%, transparent);
+    background: transparent;
+  }
+  .segmented-toggle.surface {
+    background: var(--mist, color-mix(in srgb, var(--field-surface, white) 18%, transparent));
+    border: 1px solid color-mix(in srgb, var(--field-divider, transparent) 55%, transparent);
+  }
+  .segmented-toggle.with-labels {
+    width: 100%;
+    grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+    padding: 4px;
+  }
+  .segmented-toggle.with-labels span {
+    inset: 4px auto 4px 4px;
+    width: calc((100% - 8px) / var(--count));
+  }
+  .segmented-toggle.with-labels button {
+    gap: 8px;
+    padding: 0 12px;
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .segmented-toggle.with-labels button[aria-checked='true'] {
+    font-weight: 600;
   }
   span {
     position: absolute;
