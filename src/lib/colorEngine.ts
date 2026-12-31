@@ -557,18 +557,12 @@ export function resolveTheme(config: AppearanceConfig, systemPrefersDark = false
       : clamp(surface1Oklch[0] + 0.08, 0.2, 0.38);
     accentSoftOklch = [softL, Math.min(ac * 0.35, maxGamutChroma(softL, ah)), ah];
 
-    // --on-accent: dark ink if L >= 0.68 else crisp white, contrast-verified >= 4.5:1
-    const preferDarkOnAccent = al >= 0.68;
-    const initialOnL = preferDarkOnAccent ? 0.14 : 0.99;
-    const initialOnC = preferDarkOnAccent ? 0.02 : 0.01;
-    onAccentOklch = ensureContrast(
-      initialOnL,
-      initialOnC,
-      ah,
-      accentSolidRgb,
-      4.5,
-      preferDarkOnAccent,
-    );
+    // --on-accent: crisp white if it clears 4.5:1 against accent-solid, else crisp dark
+    const crispWhiteRgb = quantizeRgb(oklchToRgb(0.99, 0.01, ah));
+    const useWhiteOnAccent = contrastRatio(crispWhiteRgb, accentSolidRgb) >= 4.5;
+    onAccentOklch = useWhiteOnAccent
+      ? ensureContrast(0.99, 0.01, ah, accentSolidRgb, 4.5, false)
+      : ensureContrast(0.14, 0.02, ah, accentSolidRgb, 4.5, true);
 
     // --accent-text: contrast-verified >= 4.5:1 against bg-surface-1 (and canvas)
     accentTextOklch = ensureContrastAgainstBoth(
