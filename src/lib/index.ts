@@ -49,6 +49,13 @@ export {
   type SegmentedToggleItem,
 } from './FieldSegmentedToggle.svelte';
 export { default as FreebornColorPicker } from './FreebornColorPicker.svelte';
+export {
+  default as ChatBubble,
+  type BubbleDirection,
+  type BubbleGroupPosition,
+  type ChatBubbleProps,
+  type MessageDeliveryStatus,
+} from './ChatBubble.svelte';
 export { default as Strand, type StrandProps } from './Strand.svelte';
 export { default as Stasis, type StasisProps, type StasisState } from './Stasis.svelte';
 export {

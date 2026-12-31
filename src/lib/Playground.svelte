@@ -40,6 +40,7 @@
     FieldVideo,
     FieldThemeSwitcher,
     FreebornColorPicker,
+    ChatBubble,
     type ColorSeed,
     type HarshIntensity,
     type FieldTheme,
@@ -114,6 +115,11 @@
     ['Toast', Bell, 'Confirm a change and offer a way to undo it.'],
     ['Nav item', Compass, 'Highlight the current destination inside a sidebar or navigation list.'],
     ['Info', Info, 'Reveal concise context on hover or keyboard focus.'],
+    [
+      'Chat bubble',
+      MessageSquare,
+      'Group incoming, outgoing, and system messages with smart corner tucking.',
+    ],
     [
       'Segmented toggle',
       ToggleLeft,
@@ -535,6 +541,11 @@
           '',
           `<span>\n  Sync settings\n  <FieldInfo text={${json(demo.infoText)}} position="${demo.infoPosition}"${curveProp} />\n</span>`,
         ];
+      case 'Chat bubble':
+        return [
+          '',
+          `<ChatBubble direction="incoming" position="solo" sender="Home Pi 5" body="Connected over Weave." timestamp="10:31 AM" copyable />\n<ChatBubble direction="system" body="End-to-end encrypted · X25519-MLKEM768" />\n<ChatBubble direction="outgoing" position="first" body="Nice — checking latency now." copyable />\n<ChatBubble direction="outgoing" position="last" body="Looking crisp." timestamp="10:32 AM" badge="Direct" copyable />\n<ChatBubble direction="outgoing" position="solo" body="Offline retry example" status="failed" onRetry={() => {}} />`,
+        ];
       case 'Segmented toggle':
         return [
           `let value = $state<'list' | 'grid' | 'board'>(${json(demo.viewMode)});\n  const items: SegmentedToggleItem<'list' | 'grid' | 'board'>[] = [\n    { value: 'list', label: 'List' },\n    { value: 'grid', label: 'Grid' },\n    { value: 'board', label: 'Board' },\n  ];`,
@@ -941,6 +952,39 @@
           Sync settings
           <FieldInfo text={demo.infoText} position={demo.infoPosition} {superellipse} />
         </span>
+      {:else if selected === 'Chat bubble'}
+        <div class="chat-demo" style="width:100%; max-width:460px;">
+          <ChatBubble
+            direction="incoming"
+            position="solo"
+            sender="Home Pi 5"
+            body="Connected over Weave."
+            timestamp="10:31 AM"
+            copyable
+          />
+          <ChatBubble direction="system" body="End-to-end encrypted · X25519-MLKEM768" />
+          <ChatBubble
+            direction="outgoing"
+            position="first"
+            body="Nice — checking latency now."
+            copyable
+          />
+          <ChatBubble
+            direction="outgoing"
+            position="last"
+            body="Looking crisp."
+            timestamp="10:32 AM"
+            badge="Direct"
+            copyable
+          />
+          <ChatBubble
+            direction="outgoing"
+            position="solo"
+            body="Offline retry example"
+            status="failed"
+            onRetry={() => {}}
+          />
+        </div>
       {:else if selected === 'Segmented toggle'}
         <FieldSegmentedToggle
           label="View layout"
