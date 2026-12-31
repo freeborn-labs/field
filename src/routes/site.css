@@ -141,7 +141,7 @@ button:disabled {
   z-index: -1;
   isolation: isolate;
   pointer-events: none;
-  background: #d5eaff;
+  background: #131314;
 }
 .landscape {
   position: absolute;

@@ -54,7 +54,7 @@
       style:filter={light === 'Night'
         ? 'url(#' + filterId + ')'
         : light === 'Nothing'
-          ? 'url(#' + filterId + ') brightness(0.55) contrast(1.15)'
+          ? 'url(#' + filterId + ') brightness(0.45) contrast(1.25)'
           : undefined}
       style:opacity={active === 'System' ? undefined : active === light ? 1 : 0}
     ></div>
@@ -67,6 +67,7 @@
     width: 100%;
     isolation: isolate;
     overflow: hidden;
+    background: #131314;
   }
   .system .light {
     opacity: 0;
