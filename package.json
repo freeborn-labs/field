@@ -31,7 +31,7 @@
     "@lucide/svelte": "1.96.0"
   },
   "packageManager": "pnpm@10.34.10",
-  "version": "0.26.7",
+  "version": "0.27.0",
   "description": "Freeborn Field components, shapes and design tokens for Svelte 5",
   "repository": {
     "type": "git",
@@ -60,7 +60,9 @@
     "dist/types/curve.d.ts",
     "dist/types/shapes.d.ts",
     "dist/src/tokens.json",
-    "dist/src/field.css"
+    "dist/src/field.css",
+    "dist/src/fonts.css",
+    "dist/src/fonts/**"
   ],
   "svelte": "./dist/src/index.js",
   "types": "./dist/types/index.d.ts",
@@ -71,7 +73,8 @@
       "default": "./dist/src/index.js"
     },
     "./tokens.json": "./dist/src/tokens.json",
-    "./field.css": "./dist/src/field.css"
+    "./field.css": "./dist/src/field.css",
+    "./fonts.css": "./dist/src/fonts.css"
   },
   "sideEffects": [
     "**/*.css"
