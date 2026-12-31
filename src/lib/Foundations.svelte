@@ -232,7 +232,7 @@
   {/each}
 </div>
 <div class="adjust">
-  <FieldSlider label="Adjust the shapes" bind:value={amount} />
+  <FieldSlider label="Adjust the shapes" bind:value={amount} fullWidth />
 </div>
 <div class="kinetic-grid">
   <article class="kinetic-card">
