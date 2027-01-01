@@ -91,16 +91,16 @@
     position: absolute;
     z-index: 60;
     width: max-content;
-    max-width: 260px;
-    padding: 8px 12px;
-    border-radius: 14px;
+    max-width: 240px;
+    padding: 6px 10px;
+    border-radius: min(var(--field-radius-control, 10px), 10px);
     border: 1px solid var(--border-strong, var(--divider, var(--field-border, #cfd4d9)));
     background: var(--bg-surface-2, var(--field-surface, #fff));
     color: var(--text-primary, var(--ink, var(--field-ink)));
     font-size: 12px;
-    font-weight: 450;
-    line-height: 1.45;
-    box-shadow: 0 12px 32px rgb(0 0 0 / 42%);
+    font-weight: 400;
+    line-height: 1.4;
+    box-shadow: 0 6px 20px oklch(0 0 0 / 0.45);
     pointer-events: none;
     white-space: normal;
     opacity: 0;
@@ -113,36 +113,36 @@
   }
 
   .field-info-tip.top {
-    bottom: calc(100% + 8px);
+    bottom: calc(100% + 6px);
     left: 50%;
-    transform: translateX(-50%) translateY(4px);
+    transform: translateX(-50%) translateY(2px);
   }
   .field-info-tip.top.open {
     transform: translateX(-50%) translateY(0);
   }
 
   .field-info-tip.bottom {
-    top: calc(100% + 8px);
+    top: calc(100% + 6px);
     left: 50%;
-    transform: translateX(-50%) translateY(-4px);
+    transform: translateX(-50%) translateY(-2px);
   }
   .field-info-tip.bottom.open {
     transform: translateX(-50%) translateY(0);
   }
 
   .field-info-tip.right {
-    left: calc(100% + 8px);
+    left: calc(100% + 6px);
     top: 50%;
-    transform: translateY(-50%) translateX(-4px);
+    transform: translateY(-50%) translateX(-2px);
   }
   .field-info-tip.right.open {
     transform: translateY(-50%) translateX(0);
   }
 
   .field-info-tip.left {
-    right: calc(100% + 8px);
+    right: calc(100% + 6px);
     top: 50%;
-    transform: translateY(-50%) translateX(4px);
+    transform: translateY(-50%) translateX(2px);
   }
   .field-info-tip.left.open {
     transform: translateY(-50%) translateX(0);
@@ -151,15 +151,15 @@
   @media (prefers-reduced-motion: no-preference) {
     .field-info-trigger {
       transition:
-        background-color 140ms ease,
-        color 140ms ease;
+        background-color 120ms ease,
+        color 120ms ease;
     }
 
     .field-info-tip {
       transition:
-        opacity 180ms cubic-bezier(0.22, 0.8, 0.28, 1),
-        transform 180ms cubic-bezier(0.22, 0.8, 0.28, 1),
-        visibility 180ms cubic-bezier(0.22, 0.8, 0.28, 1);
+        opacity 120ms ease,
+        transform 120ms ease,
+        visibility 120ms ease;
     }
   }
 </style>

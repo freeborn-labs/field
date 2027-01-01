@@ -870,7 +870,11 @@
   .fcp-reset {
     height: 24px;
     min-height: 24px;
+    min-width: 48px;
     padding: 0 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     white-space: nowrap;
     border-radius: 999px;
     border: 1px solid var(--border-strong, var(--field-border, #c8d0d8));
