@@ -96,7 +96,7 @@ test('Flow travels, pauses and responds to the shape slider', async ({ page }) =
   await page.getByRole('button', { name: 'Pause Flow' }).click();
   await expect(wave).toHaveCSS('animation-play-state', 'paused');
   const before = await wave.getAttribute('d');
-  await page.getByRole('slider').press('End');
+  await page.getByRole('slider', { name: 'Adjust the shapes' }).press('End');
   await expect(wave).not.toHaveAttribute('d', before!);
   await page.getByRole('button', { name: 'Play Flow' }).click();
   await expect(wave).toHaveCSS('animation-play-state', 'running');
