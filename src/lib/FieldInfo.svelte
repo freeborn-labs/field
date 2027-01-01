@@ -91,7 +91,7 @@
     position: absolute;
     z-index: 60;
     width: max-content;
-    max-width: 240px;
+    max-width: min(240px, calc(100vw - 32px));
     padding: 6px 10px;
     border-radius: min(var(--field-radius-control, 10px), 10px);
     border: 1px solid var(--border-strong, var(--divider, var(--field-border, #cfd4d9)));
@@ -146,6 +146,21 @@
   }
   .field-info-tip.left.open {
     transform: translateY(-50%) translateX(0);
+  }
+
+  @media (max-width: 640px) {
+    .field-info-tip.right,
+    .field-info-tip.left {
+      top: calc(100% + 6px);
+      bottom: auto;
+      left: 50%;
+      right: auto;
+      transform: translateX(-50%) translateY(-2px);
+    }
+    .field-info-tip.right.open,
+    .field-info-tip.left.open {
+      transform: translateX(-50%) translateY(0);
+    }
   }
 
   @media (prefers-reduced-motion: no-preference) {

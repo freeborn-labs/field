@@ -18,7 +18,7 @@ test('Expression cycles through five contours and responds to the slider', async
   expect(shapes.size).toBe(5);
   expect(colors.size).toBe(5);
   expect(await contour()).toBe(original);
-  await page.getByRole('slider').press('End');
+  await page.getByRole('slider', { name: 'Adjust the shapes' }).press('End');
   await expect.poll(contour).not.toBe(original);
   await button.press('Enter');
   await expect(button).toHaveAccessibleName(/Glint/);
